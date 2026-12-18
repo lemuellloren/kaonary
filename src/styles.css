@@ -1803,3 +1803,53 @@ html[data-theme='light'] .celebration-icon {
     transform: translateY(0) scale(1);
   }
 }
+
+
+/* Kaonary final UI fixes: consistent lime actions and native select arrows */
+.primary,
+.secondary,
+.sidebar-add,
+.quick-add-btn,
+.mobile-nav .nav-add {
+  background: #d5ff5f !important;
+  color: #101010 !important;
+  border: 1px solid #d5ff5f !important;
+}
+
+.primary:hover,
+.secondary:hover,
+.sidebar-add:hover,
+.quick-add-btn:hover {
+  background: #e2ff8e !important;
+  border-color: #e2ff8e !important;
+  color: #101010 !important;
+}
+
+.primary:disabled,
+.secondary:disabled,
+.sidebar-add:disabled,
+.quick-add-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Keep destructive actions visually distinct from normal actions. */
+.danger-confirm {
+  background: #dc4d4d !important;
+  border-color: #dc4d4d !important;
+  color: #fff !important;
+}
+
+/* Use the browser's single native select indicator to avoid duplicate arrows. */
+.field select,
+html[data-theme='light'] .field select {
+  appearance: auto !important;
+  -webkit-appearance: auto !important;
+  -moz-appearance: auto !important;
+  background-image: none !important;
+  padding-right: 13px;
+}
+
+.field select::-ms-expand {
+  display: inline;
+}
