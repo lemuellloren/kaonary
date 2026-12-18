@@ -328,7 +328,7 @@ function App() {
                 <p className="eyebrow">YOUR DAILY CHECK-IN</p>
                 <h1>
                   Good day, {data.profile.name.trim().split(' ')[0] || 'there'}.{' '}
-                  <em>Let’s fuel up.</em>
+                  <em>Let's fuel up.</em>
                 </h1>
                 <p className="muted">Small, consistent choices add up.</p>
               </div>
@@ -392,7 +392,7 @@ function App() {
             </section>
             <section className="section-head">
               <div>
-                <p className="eyebrow">TODAY’S FUEL</p>
+                <p className="eyebrow">TODAY'S FUEL</p>
                 <h2>Food diary</h2>
               </div>
               <button
@@ -647,7 +647,7 @@ function Onboarding({
         )}
         {step === 1 && (
           <>
-            <p className="eyebrow">LET’S GET TO KNOW YOU</p>
+            <p className="eyebrow">LET'S GET TO KNOW YOU</p>
             <h1>
               Your starting <em>point.</em>
             </h1>
@@ -775,9 +775,9 @@ function Onboarding({
             <div className="welcome-symbol success">
               <Check size={38} />
             </div>
-            <p className="eyebrow">YOU’RE ALL SET</p>
+            <p className="eyebrow">YOU'RE ALL SET</p>
             <h1>
-              Let’s make every
+              Let's make every
               <br />
               <em>meal count.</em>
             </h1>
