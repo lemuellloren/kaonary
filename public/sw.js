@@ -1,4 +1,4 @@
-const CACHE = 'kaonary-shell-v1.2.2';
+const CACHE = 'kaonary-shell-v__APP_VERSION__';
 
 const CORE = [
   '/',

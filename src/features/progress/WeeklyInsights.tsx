@@ -63,22 +63,47 @@ export function WeeklyInsights({ foods, target }: { foods: Food[]; target: numbe
       </div>
       <div className="insights-metrics">
         <div>
-          <span><CalendarCheck size={14} /> DAYS LOGGED</span>
-          <strong>{count}<small> / 7</small></strong>
+          <span>
+            <CalendarCheck size={14} /> DAYS LOGGED
+          </span>
+          <strong>
+            {count}
+            <small> / 7</small>
+          </strong>
           <i>{consistency}% consistency</i>
         </div>
         <div>
-          <span><Flame size={14} /> AVG. CALORIES</span>
-          <strong>{fmt(averageCalories)}<small> kcal</small></strong>
-          <i>{count ? `${fmt(Math.abs(target - averageCalories))} kcal ${averageCalories > target ? 'above' : 'below'} target` : 'No entries yet'}</i>
+          <span>
+            <Flame size={14} /> AVG. CALORIES
+          </span>
+          <strong>
+            {fmt(averageCalories)}
+            <small> kcal</small>
+          </strong>
+          <i>
+            {count
+              ? `${fmt(Math.abs(target - averageCalories))} kcal ${averageCalories > target ? 'above' : 'below'} target`
+              : 'No entries yet'}
+          </i>
         </div>
       </div>
       <div className="insights-macros">
-        <div><span>AVG. PROTEIN</span><b>{fmt(averageProtein)} g</b></div>
-        <div><span>AVG. CARBS</span><b>{fmt(averageCarbs)} g</b></div>
-        <div><span>AVG. FAT</span><b>{fmt(averageFat)} g</b></div>
+        <div>
+          <span>AVG. PROTEIN</span>
+          <b>{fmt(averageProtein)} g</b>
+        </div>
+        <div>
+          <span>AVG. CARBS</span>
+          <b>{fmt(averageCarbs)} g</b>
+        </div>
+        <div>
+          <span>AVG. FAT</span>
+          <b>{fmt(averageFat)} g</b>
+        </div>
       </div>
-      <p className="insight-message" role="status">{message}</p>
+      <p className="insight-message" role="status">
+        {message}
+      </p>
     </section>
   );
 }

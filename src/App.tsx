@@ -89,7 +89,9 @@ function App() {
       id: food.id && food.id.length <= 80 ? food.id : crypto.randomUUID(),
       date,
       name: food.name.trim().slice(0, 80),
-      meal: ['Breakfast', 'Lunch', 'Dinner', 'Snack'].includes(food.meal) ? food.meal as Food['meal'] : 'Snack',
+      meal: ['Breakfast', 'Lunch', 'Dinner', 'Snack'].includes(food.meal)
+        ? (food.meal as Food['meal'])
+        : 'Snack',
       calories: safeNumber(String(food.calories), 0, 10000),
       protein: safeNumber(String(food.protein), 0, 1000),
       carbs: safeNumber(String(food.carbs), 0, 1000),
@@ -249,10 +251,7 @@ function App() {
                     <strong>{fmt(Math.max(0, data.profile.calories - totals.calories))}</strong>
                     <span>kcal remaining</span>
                   </div>
-                  <div
-                    className="ring"
-                    style={{ '--progress': `${progress}%` } as CSSProperties}
-                  >
+                  <div className="ring" style={{ '--progress': `${progress}%` } as CSSProperties}>
                     <div>
                       <b>{progress}%</b>
                       <small>consumed</small>

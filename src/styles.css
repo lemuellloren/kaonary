@@ -1804,7 +1804,6 @@ html[data-theme='light'] .celebration-icon {
   }
 }
 
-
 /* Kaonary final UI fixes: consistent lime actions and native select arrows */
 .primary,
 .secondary,
@@ -1853,7 +1852,6 @@ html[data-theme='light'] .field select {
 .field select::-ms-expand {
   display: inline;
 }
-
 
 /* Weekly Insights */
 .weekly-insights {

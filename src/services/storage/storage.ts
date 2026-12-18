@@ -36,11 +36,19 @@ const normalizeProfile = (value: unknown): Profile => {
   return {
     name: typeof input.name === 'string' ? input.name.trim().slice(0, 40) : defaults.profile.name,
     gender: input.gender === 'Female' ? 'Female' : 'Male',
-    age: typeof input.age === 'string' || typeof input.age === 'number' ? String(input.age).slice(0, 3) : '',
-    height: typeof input.height === 'string' || typeof input.height === 'number' ? String(input.height).slice(0, 5) : '',
+    age:
+      typeof input.age === 'string' || typeof input.age === 'number'
+        ? String(input.age).slice(0, 3)
+        : '',
+    height:
+      typeof input.height === 'string' || typeof input.height === 'number'
+        ? String(input.height).slice(0, 5)
+        : '',
     weight: safeNumber(numericInput(input.weight, defaults.profile.weight), 1, 500),
     goalWeight: safeNumber(numericInput(input.goalWeight, defaults.profile.goalWeight), 1, 500),
-    goal: goals.includes(input.goal as Profile['goal']) ? (input.goal as Profile['goal']) : defaults.profile.goal,
+    goal: goals.includes(input.goal as Profile['goal'])
+      ? (input.goal as Profile['goal'])
+      : defaults.profile.goal,
     calories: safeNumber(numericInput(input.calories, defaults.profile.calories), 500, 10000),
     protein: safeNumber(numericInput(input.protein, defaults.profile.protein), 0, 1000),
     carbs: safeNumber(numericInput(input.carbs, defaults.profile.carbs), 0, 1000),
@@ -54,7 +62,10 @@ const normalizeFood = (value: unknown): Food | null => {
   const name = typeof input.name === 'string' ? input.name.trim().slice(0, 80) : '';
   if (!name) return null;
   return {
-    id: typeof input.id === 'string' && input.id.length > 0 && input.id.length <= 80 ? input.id : crypto.randomUUID(),
+    id:
+      typeof input.id === 'string' && input.id.length > 0 && input.id.length <= 80
+        ? input.id
+        : crypto.randomUUID(),
     name,
     meal: meals.includes(input.meal as Meal) ? (input.meal as Meal) : 'Snack',
     calories: safeNumber(input.calories as number, 0, 10000),
@@ -76,12 +87,16 @@ const normalizeWeight = (value: unknown): { date: string; weight: number } | nul
 export const normalizeAppState = (value: unknown): AppState => {
   if (!value || typeof value !== 'object') throw new Error('Invalid backup data');
   const input = value as Record<string, unknown>;
-  if (!Array.isArray(input.foods) || !Array.isArray(input.weights)) throw new Error('Invalid backup data');
-  if (input.foods.length > 20000 || input.weights.length > 5000) throw new Error('Backup contains too many records');
+  if (!Array.isArray(input.foods) || !Array.isArray(input.weights))
+    throw new Error('Invalid backup data');
+  if (input.foods.length > 20000 || input.weights.length > 5000)
+    throw new Error('Backup contains too many records');
 
   const profile = normalizeProfile(input.profile);
   const foods = input.foods.map(normalizeFood).filter((food): food is Food => food !== null);
-  const weights = input.weights.map(normalizeWeight).filter((entry): entry is { date: string; weight: number } => entry !== null);
+  const weights = input.weights
+    .map(normalizeWeight)
+    .filter((entry): entry is { date: string; weight: number } => entry !== null);
 
   return {
     onboarded: input.onboarded === true,
