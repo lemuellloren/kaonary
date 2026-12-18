@@ -1,0 +1,163 @@
+import { Download, LockKeyhole, Moon, ShieldCheck, Sun, Target, Trash2 } from 'lucide-react';
+import type { Profile } from '../../types/profile';
+import { Field } from '../../components/ui/Field';
+import { safeNumber } from '../../utils/number';
+
+export function SettingsPage({
+  profile,
+  update,
+  theme,
+  setTheme,
+  exportData,
+  importData,
+  reset,
+}: {
+  profile: Profile;
+  update: (p: Partial<Profile>) => void;
+  theme: 'dark' | 'light';
+  setTheme: (v: 'dark' | 'light') => void;
+  exportData: () => void;
+  importData: (f: File) => void;
+  reset: () => void;
+}) {
+  return (
+    <>
+      <div className="page-head">
+        <div>
+          <p className="eyebrow">MAKE KAONARY YOURS</p>
+          <h1>
+            App <em>settings.</em>
+          </h1>
+          <p className="muted">Manage your profile, goals, and personal data.</p>
+        </div>
+      </div>
+      <div className="settings-section card">
+        <div className="settings-title">
+          <div>
+            <h2>Profile & goals</h2>
+            <p className="muted">Update your personal details and daily targets.</p>
+          </div>
+          <Target size={19} />
+        </div>
+        <div className="field-grid">
+          <Field
+            label="Name"
+            value={profile.name}
+            onChange={(v) => update({ name: v.slice(0, 40) })}
+            placeholder="e.g. Alex"
+          />
+          <label className="field">
+            <span>Gender</span>
+            <select
+              value={profile.gender}
+              onChange={(e) => update({ gender: e.target.value as Profile['gender'] })}
+            >
+              <option>Male</option>
+              <option>Female</option>
+            </select>
+          </label>
+          <Field label="Age (optional)" value={profile.age} onChange={(v) => update({ age: v })} />
+          <Field
+            label="Height in cm (optional)"
+            value={profile.height}
+            onChange={(v) => update({ height: v })}
+          />
+          <Field
+            label="Current weight (kg)"
+            value={String(profile.weight)}
+            onChange={(v) => update({ weight: safeNumber(v, 1, 500) })}
+            type="number"
+          />
+          <Field
+            label="Goal weight (kg)"
+            value={String(profile.goalWeight)}
+            onChange={(v) => update({ goalWeight: safeNumber(v, 1, 500) })}
+            type="number"
+          />
+          <label className="field">
+            <span>Goal</span>
+            <select
+              value={profile.goal}
+              onChange={(e) => update({ goal: e.target.value as Profile['goal'] })}
+            >
+              {['Build muscle', 'Lose weight', 'Maintain weight'].map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+          {(
+            [
+              ['Calories (kcal)', 'calories'],
+              ['Protein (g)', 'protein'],
+              ['Carbs (g)', 'carbs'],
+              ['Fat (g)', 'fat'],
+            ] as const
+          ).map(([label, key]) => (
+            <Field
+              key={key}
+              label={label}
+              value={String(profile[key])}
+              onChange={(v) => update({ [key]: safeNumber(v, 0, 10000) } as Partial<Profile>)}
+              type="number"
+            />
+          ))}
+        </div>
+      </div>
+      <div className="settings-section card">
+        <div className="settings-title">
+          <div>
+            <h2>Appearance</h2>
+            <p className="muted">Choose the theme that feels right.</p>
+          </div>
+          <Sun size={19} />
+        </div>
+        <div className="theme-options">
+          <button className={theme === 'dark' ? 'chosen' : ''} onClick={() => setTheme('dark')}>
+            <Moon size={17} /> Dark mode
+          </button>
+          <button className={theme === 'light' ? 'chosen' : ''} onClick={() => setTheme('light')}>
+            <Sun size={17} /> Light mode
+          </button>
+        </div>
+      </div>
+      <div className="settings-section card">
+        <div className="settings-title">
+          <div>
+            <h2>Data & privacy</h2>
+            <p className="muted">Your data is stored in this browser on this device.</p>
+          </div>
+          <ShieldCheck size={19} />
+        </div>
+        <div className="privacy-note">
+          <LockKeyhole size={18} />
+          <p>
+            <b>Private by design.</b> Kaonary does not use accounts, analytics, or a remote
+            database. Browser storage is not encrypted by default. Keep your device locked and
+            protect exported backups.
+          </p>
+        </div>
+        <div className="settings-actions">
+          <button className="secondary" onClick={exportData}>
+            <Download size={16} /> Export backup
+          </button>
+          <label className="secondary upload-btn">
+            Import backup
+            <input
+              type="file"
+              accept="application/json,.json"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) importData(f);
+                e.currentTarget.value = '';
+              }}
+            />
+          </label>
+        </div>
+        <button className="danger-action" onClick={reset}>
+          <Trash2 size={16} /> Delete all app data
+        </button>
+      </div>
+      <p className="version-note">KAONARY · VERSION 1.2.0 · YOUR DATA STAYS YOURS</p>
+    </>
+  );
+}

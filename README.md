@@ -6,40 +6,33 @@
 
 1. Install Node.js 20 or newer.
 2. Extract this folder.
-3. Run `npm install`.
+3. Run `npm install` to install dependencies and refresh the lockfile if needed.
 4. Run `npm run dev` and open the local URL printed by Vite.
-5. For a production build, run `npm run build` then `npm run preview`.
+5. Run `npm run build` for a production build, then `npm run preview` to preview it locally.
+
+The development and preview servers bind to `127.0.0.1` by default. Avoid exposing the development server to public or untrusted networks.
 
 ## Included
 
-- First-launch onboarding for display name, optional email, profile, goal, and daily calorie/macronutrient targets.
-- Display name and optional email can be updated later in Settings.
-- Prominent center Add Food action in the mobile navigation, matching the supplied reference.
-- Clickable date control opens the native calendar picker.
-- Search diary entries and search previously logged foods.
-- Quick-add previously logged foods without re-entering nutrition values.
-- Seven-day calorie statistics and logged-entry summaries.
-- Dark and light themes, with the choice saved locally.
-- Add/edit food dialogs and responsive navigation using Lucide and React Icons.
-- Daily dashboard and date-based food diary.
-- Add, edit, and delete food entries.
-- Weight check-ins and history.
-- Profile and target editing.
-- JSON backup export and validated import.
+- First-launch onboarding for profile details, goals, and editable calorie/macronutrient targets.
+- Dashboard, date-based food diary, search, add/edit/delete, and quick-add previously logged foods.
+- Progress tracking with weight check-ins and history.
+- Weekly calorie statistics and the new Weekly Insights summary (logged days, average calories, macro averages, and consistency).
+- Dark and light themes, with lime action buttons in both themes.
+- JSON backup export and size-limited, validated import.
 - Local browser storage; no account, analytics, or application backend.
-- Basic same-origin app-shell caching for production PWA use.
-- Responsive layout designed for mobile and desktop.
+- Responsive mobile-first PWA layout and same-origin app-shell caching.
+- Feature-based source folders for onboarding, dashboard, food, progress, settings, shared UI, storage, types, and utilities.
 
-## Update notes (V1.1)
+## Security and privacy
 
-The original local-first data model is retained. Existing V1 records are migrated in place with defaults for the new display name, email, and theme fields. Food history remains available for quick re-logging.
+- Vite is pinned to the patched `6.4.6` release line. The development and preview servers bind to localhost by default rather than all network interfaces.
+- A Content Security Policy restricts scripts, connections, images, fonts, and embedded objects to the app's own origin (plus the app's local development HMR websocket).
+- Backup import checks the file extension and 5 MB size limit, parses JSON, validates the expected structure, limits record counts, and normalizes profile, food, and weight values before replacing app data.
+- The service worker only handles same-origin GET requests, caches the app shell and static assets, and uses a network-first strategy for navigation.
+- `npm run security:audit` runs `npm audit --audit-level=moderate` across the dependency tree. Run it regularly because new advisories can be published after any release.
+- No software can be guaranteed permanently vulnerability-free. Dependency audits only report vulnerabilities known to the registry/advisory sources at the time they are run.
 
-## Privacy and security notes
-
-Kaonary stores information in this browser's local storage. It is not sent to a Kaonary server, but browser storage is **not encrypted by default**. Anyone with access to your unlocked device and browser profile may be able to access it. Use a device lock, keep backups private, and export backups periodically. Imported JSON is size-limited and validated before replacing current data. Deleting all data requires confirmation.
+Kaonary stores information in this browser. It is not sent to a Kaonary server, but browser storage is **not encrypted by default**. Anyone with access to your unlocked device and browser profile may be able to access it. Keep your device locked and exported backups private.
 
 This is a personal tracking tool, not medical advice. Calorie and macro targets are editable estimates.
-
-## PWA note
-
-The project includes a web app manifest and a basic service worker. To install as a PWA in production, deploy over HTTPS and add suitable app icons to `public/manifest.webmanifest`. Poppins is used when available on the device; a system sans-serif fallback avoids loading a third-party font service.

@@ -1,0 +1,126 @@
+import { useState } from 'react';
+import { ArrowRight, Plus, Search, X } from 'lucide-react';
+import type { Food } from '../../types/food';
+import { safeNumber } from '../../utils/number';
+import { Field } from '../../components/ui/Field';
+
+export function FoodModal({
+  initial,
+  recentFoods,
+  onQuickAdd,
+  onClose,
+  onSave,
+}: {
+  initial: Food | null;
+  recentFoods: Food[];
+  onQuickAdd: (f: Food) => void;
+  onClose: () => void;
+  onSave: (f: any) => void;
+}) {
+  const [name, setName] = useState(initial?.name || '');
+  const [meal, setMeal] = useState(initial?.meal || 'Breakfast');
+  const [calories, setCalories] = useState(String(initial?.calories ?? ''));
+  const [protein, setProtein] = useState(String(initial?.protein ?? ''));
+  const [carbs, setCarbs] = useState(String(initial?.carbs ?? ''));
+  const [fat, setFat] = useState(String(initial?.fat ?? ''));
+  const [query, setQuery] = useState('');
+  const unique = Array.from(
+    new Map(
+      recentFoods.map((f) => [
+        `${f.name.toLowerCase()}|${f.calories}|${f.protein}|${f.carbs}|${f.fat}`,
+        f,
+      ]),
+    ).values(),
+  )
+    .filter((f) => f.name.toLowerCase().includes(query.toLowerCase()))
+    .slice(0, 6);
+  return (
+    <div
+      className="modal-backdrop"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <form
+        className="modal"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSave({
+            id: initial?.id,
+            name,
+            meal,
+            calories,
+            protein,
+            carbs,
+            fat,
+          });
+        }}
+      >
+        <div className="modal-head">
+          <div>
+            <p className="eyebrow">FOOD ENTRY</p>
+            <h2>{initial ? 'Edit food' : 'Add food'}</h2>
+          </div>
+          <button type="button" className="icon-btn" onClick={onClose}>
+            <X size={19} />
+          </button>
+        </div>
+        {!initial && (
+          <div className="previous-foods">
+            <div className="search-box">
+              <Search size={16} />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search your previous foods..."
+              />
+            </div>
+            {unique.length > 0 && (
+              <div className="quick-food-list">
+                {unique.map((f) => (
+                  <button type="button" key={f.id} onClick={() => onQuickAdd(f)}>
+                    <span>
+                      <b>{f.name}</b>
+                      <small>
+                        {f.calories} kcal · P {f.protein}g · C {f.carbs}g · F {f.fat}g
+                      </small>
+                    </span>
+                    <Plus size={17} />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        <label className="field full">
+          <span>Food name</span>
+          <input
+            autoFocus
+            maxLength={80}
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. Chicken breast"
+          />
+        </label>
+        <label className="field full">
+          <span>Meal</span>
+          <select value={meal} onChange={(e) => setMeal(e.target.value)}>
+            {['Breakfast', 'Lunch', 'Dinner', 'Snack'].map((m) => (
+              <option key={m}>{m}</option>
+            ))}
+          </select>
+        </label>
+        <div className="field-grid">
+          <Field label="Calories (kcal)" value={calories} onChange={setCalories} type="number" />
+          <Field label="Protein (g)" value={protein} onChange={setProtein} type="number" />
+          <Field label="Carbs (g)" value={carbs} onChange={setCarbs} type="number" />
+          <Field label="Fat (g)" value={fat} onChange={setFat} type="number" />
+        </div>
+        <button className="primary full-btn" type="submit">
+          Save food entry <ArrowRight size={16} />
+        </button>
+      </form>
+    </div>
+  );
+}

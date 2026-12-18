@@ -41,3 +41,7 @@ coverage/
 
 # TypeScript
 *.tsbuildinfo
+
+# Local nutrition backups may contain personal data
+kaonary-backup-*.json
+*.backup.json
