@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { ArrowRight, Plus, Search, X } from 'lucide-react';
 import type { Food } from '../../types/food';
-import { safeNumber } from '../../utils/number';
 import { Field } from '../../components/ui/Field';
+import { safeNumber } from '../../utils/number';
+
+type MealType = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
 
 export function FoodModal({
   initial,
@@ -13,27 +15,29 @@ export function FoodModal({
 }: {
   initial: Food | null;
   recentFoods: Food[];
-  onQuickAdd: (f: Food) => void;
+  onQuickAdd: (food: Food) => void;
   onClose: () => void;
-  onSave: (f: any) => void;
+  onSave: (food: Omit<Food, 'id' | 'date'> & { id?: string }) => void;
 }) {
   const [name, setName] = useState(initial?.name || '');
-  const [meal, setMeal] = useState(initial?.meal || 'Breakfast');
+  const [meal, setMeal] = useState<MealType>((initial?.meal as MealType) || 'Breakfast');
   const [calories, setCalories] = useState(String(initial?.calories ?? ''));
   const [protein, setProtein] = useState(String(initial?.protein ?? ''));
   const [carbs, setCarbs] = useState(String(initial?.carbs ?? ''));
   const [fat, setFat] = useState(String(initial?.fat ?? ''));
   const [query, setQuery] = useState('');
+
   const unique = Array.from(
     new Map(
-      recentFoods.map((f) => [
-        `${f.name.toLowerCase()}|${f.calories}|${f.protein}|${f.carbs}|${f.fat}`,
-        f,
+      recentFoods.map((food) => [
+        `${food.name.toLowerCase()}|${food.calories}|${food.protein}|${food.carbs}|${food.fat}`,
+        food,
       ]),
     ).values(),
   )
-    .filter((f) => f.name.toLowerCase().includes(query.toLowerCase()))
+    .filter((food) => food.name.toLowerCase().includes(query.toLowerCase()))
     .slice(0, 6);
+
   return (
     <div
       className="modal-backdrop"
@@ -45,14 +49,15 @@ export function FoodModal({
         className="modal"
         onSubmit={(e) => {
           e.preventDefault();
+
           onSave({
             id: initial?.id,
             name,
             meal,
-            calories,
-            protein,
-            carbs,
-            fat,
+            calories: safeNumber(calories),
+            protein: safeNumber(protein),
+            carbs: safeNumber(carbs),
+            fat: safeNumber(fat),
           });
         }}
       >
@@ -61,10 +66,12 @@ export function FoodModal({
             <p className="eyebrow">FOOD ENTRY</p>
             <h2>{initial ? 'Edit food' : 'Add food'}</h2>
           </div>
+
           <button type="button" className="icon-btn" onClick={onClose}>
             <X size={19} />
           </button>
         </div>
+
         {!initial && (
           <div className="previous-foods">
             <div className="search-box">
@@ -75,14 +82,15 @@ export function FoodModal({
                 placeholder="Search your previous foods..."
               />
             </div>
+
             {unique.length > 0 && (
               <div className="quick-food-list">
-                {unique.map((f) => (
-                  <button type="button" key={f.id} onClick={() => onQuickAdd(f)}>
+                {unique.map((food) => (
+                  <button type="button" key={food.id} onClick={() => onQuickAdd(food)}>
                     <span>
-                      <b>{f.name}</b>
+                      <b>{food.name}</b>
                       <small>
-                        {f.calories} kcal · P {f.protein}g · C {f.carbs}g · F {f.fat}g
+                        {food.calories} kcal · P {food.protein}g · C {food.carbs}g · F {food.fat}g
                       </small>
                     </span>
                     <Plus size={17} />
@@ -92,6 +100,7 @@ export function FoodModal({
             )}
           </div>
         )}
+
         <label className="field full">
           <span>Food name</span>
           <input
@@ -103,20 +112,25 @@ export function FoodModal({
             placeholder="e.g. Chicken breast"
           />
         </label>
+
         <label className="field full">
           <span>Meal</span>
-          <select value={meal} onChange={(e) => setMeal(e.target.value)}>
-            {['Breakfast', 'Lunch', 'Dinner', 'Snack'].map((m) => (
-              <option key={m}>{m}</option>
+          <select value={meal} onChange={(e) => setMeal(e.target.value as MealType)}>
+            {(['Breakfast', 'Lunch', 'Dinner', 'Snack'] as const).map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
             ))}
           </select>
         </label>
+
         <div className="field-grid">
           <Field label="Calories (kcal)" value={calories} onChange={setCalories} type="number" />
           <Field label="Protein (g)" value={protein} onChange={setProtein} type="number" />
           <Field label="Carbs (g)" value={carbs} onChange={setCarbs} type="number" />
           <Field label="Fat (g)" value={fat} onChange={setFat} type="number" />
         </div>
+
         <button className="primary full-btn" type="submit">
           Save food entry <ArrowRight size={16} />
         </button>
