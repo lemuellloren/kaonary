@@ -2254,3 +2254,23 @@ html[data-theme='light'] .week-calendar .week-day.is-selected .week-day-name,
 html[data-theme='light'] .week-calendar .week-day.is-selected .week-day-today {
   color: #17200b !important;
 }
+
+html[data-theme='light'] .side-bottom svg,
+html[data-theme='light'] .card-top svg,
+html[data-theme='light'] .settings-title > svg,
+html[data-theme='light'] .progress-cards .card > svg,
+html[data-theme='light'] .weekly-insights .settings-title > svg,
+html[data-theme='light'] .insights-metrics span svg,
+html[data-theme='light'] .onboarding .feature-pills svg,
+html[data-theme='light'] .onboarding .goal-option > svg,
+html[data-theme='light'] .onboarding .goal-icon svg,
+html[data-theme='light'] .theme-toggle svg,
+html[data-theme='light'] .nav-item.active svg,
+html[data-theme='light'] .mobile-nav button.selected svg,
+html[data-theme='light'] .theme-options button.chosen svg,
+html[data-theme='light'] .calendar-head button svg,
+html[data-theme='light'] .calendar-foot button svg,
+html[data-theme='light'] .week-calendar-controls button svg,
+html[data-theme='light'] .quick-food-list button svg {
+  color: #5c7e12;
+}
