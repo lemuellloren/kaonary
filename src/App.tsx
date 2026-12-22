@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import {
   ArrowRight,
   BookOpen,
+  Droplets,
   Flame,
   Home,
   House,
@@ -16,7 +17,7 @@ import {
   UserRound,
   X,
 } from 'lucide-react';
-import type { AppState as State } from './types/app';
+import type { AppState as State, WaterEntry } from './types/app';
 import type { Food } from './types/food';
 import type { Profile } from './types/profile';
 import { defaults, readState, STORAGE_KEY, normalizeAppState } from './services/storage/storage';
@@ -30,12 +31,14 @@ import { Progress } from './features/progress/Progress';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { ConfirmModal, CelebrationModal } from './components/ui/Modals';
 import { MealPresets } from './features/meals/MealPresets';
+import { WaterTracker } from './features/water/WaterTracker';
+import { WaterSummary } from './features/dashboard/components/WaterSummary';
 
 const normalizeFoodName = (name: string) => name.trim().toLowerCase();
 
 function App() {
   const [data, setData] = useState<State>(readState);
-  const [tab, setTab] = useState<'home' | 'diary' | 'progress' | 'settings'>('home');
+  const [tab, setTab] = useState<'home' | 'diary' | 'water' | 'progress' | 'settings'>('home');
   const [date, setDate] = useState(today());
   const [modal, setModal] = useState(false);
   const [editing, setEditing] = useState<Food | null>(null);
@@ -43,16 +46,19 @@ function App() {
   const [search, setSearch] = useState('');
   const [diaryPage, setDiaryPage] = useState(1);
   const diaryPageSize = 5;
+
   const [confirmAction, setConfirmAction] = useState<{
     title: string;
     message: string;
     confirmLabel: string;
     onConfirm: () => void;
   } | null>(null);
+
   const [celebration, setCelebration] = useState(false);
 
   useEffect(() => {
     document.documentElement.dataset.theme = data.theme;
+
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch {
@@ -78,6 +84,7 @@ function App() {
     setData((d) => ({ ...d, profile: { ...d.profile, ...patch } }));
 
   const dayFoods = data.foods.filter((f) => f.date === date);
+  const dayWaterEntries = data.waterIntakes.filter((entry) => entry.date === date);
 
   const filteredDayFoods = dayFoods.filter((food) =>
     food.name.toLowerCase().includes(search.trim().toLowerCase()),
@@ -101,27 +108,78 @@ function App() {
     { calories: 0, protein: 0, carbs: 0, fat: 0 },
   );
 
-  const progress = Math.min(
-    100,
-    Math.round((totals.calories / Math.max(1, data.profile.calories)) * 100),
-  );
+  const calorieGoal = Math.max(1, data.profile.calories);
+  const actualCalorieProgress = Math.round((totals.calories / calorieGoal) * 100);
+  const progress = Math.min(100, actualCalorieProgress);
   const overGoal = totals.calories > data.profile.calories;
 
+  const calorieStatusText =
+    totals.calories > data.profile.calories
+      ? `${fmt(totals.calories - data.profile.calories)} kcal over your goal`
+      : totals.calories === data.profile.calories
+        ? 'Daily calorie goal reached.'
+        : `${fmt(data.profile.calories - totals.calories)} kcal left to reach your goal`;
+
   useEffect(() => {
-    if (date !== today() || totals.calories < data.profile.calories || totals.calories <= 0) {
+    const goalReached = totals.calories >= data.profile.calories && totals.calories > 0;
+
+    if (date !== today() || !goalReached) {
       return;
     }
 
     const key = `kaonary.goal-celebrated.${date}`;
+
     try {
-      if (!localStorage.getItem(key)) {
-        localStorage.setItem(key, '1');
-        setCelebration(true);
-      }
+      if (localStorage.getItem(key)) return;
+
+      localStorage.setItem(key, '1');
     } catch {
-      setCelebration(true);
+      // Continue showing the celebration if storage is unavailable.
     }
+
+    setCelebration(true);
   }, [totals.calories, data.profile.calories, date]);
+
+  const addWater = (amount: number) => {
+    const entry: WaterEntry = {
+      id: crypto.randomUUID(),
+      date,
+      amount: safeNumber(amount, 1, 5000),
+      createdAt: new Date().toISOString(),
+    };
+
+    setData((d) => ({
+      ...d,
+      waterIntakes: [entry, ...d.waterIntakes],
+    }));
+
+    setNotice(`${fmt(entry.amount)} mL water added.`);
+  };
+
+  const deleteWater = (id: string) => {
+    setConfirmAction({
+      title: 'Delete water entry?',
+      message: 'This water intake entry will be permanently removed.',
+      confirmLabel: 'Delete entry',
+      onConfirm: () => {
+        setData((d) => ({
+          ...d,
+          waterIntakes: d.waterIntakes.filter((entry) => entry.id !== id),
+        }));
+
+        setNotice('Water entry deleted.');
+      },
+    });
+  };
+
+  const updateWaterGoal = (goal: number) => {
+    setData((d) => ({
+      ...d,
+      waterGoal: goal,
+    }));
+
+    setNotice('Daily water goal updated.');
+  };
 
   const saveFood = (food: Omit<Food, 'id' | 'date'> & { id?: string }): string | null => {
     const item: Food = {
@@ -256,13 +314,17 @@ function App() {
     const blob = new Blob([JSON.stringify(data, null, 2)], {
       type: 'application/json',
     });
+
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
+
     a.href = url;
     a.download = `kaonary-backup-${today()}.json`;
+
     document.body.appendChild(a);
     a.click();
     a.remove();
+
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
@@ -273,7 +335,9 @@ function App() {
     }
 
     const reader = new FileReader();
+
     reader.onerror = () => setNotice('The backup file could not be read.');
+
     reader.onload = () => {
       try {
         const parsed: unknown = JSON.parse(String(reader.result));
@@ -281,7 +345,7 @@ function App() {
 
         setConfirmAction({
           title: 'Import backup?',
-          message: `This will replace your current Kaonary data with ${imported.foods.length} food entries and ${imported.weights.length} weight records.`,
+          message: `This will replace your current Kaonary data with ${imported.foods.length} food entries, ${imported.weights.length} weight records, and ${imported.waterIntakes.length} water entries.`,
           confirmLabel: 'Import backup',
           onConfirm: () => {
             setData({ ...imported, onboarded: true });
@@ -328,6 +392,7 @@ function App() {
             [
               ['home', Home, 'Overview'],
               ['diary', Utensils, 'Food diary'],
+              ['water', Droplets, 'Water tracker'],
               ['progress', TrendingUp, 'Progress'],
               ['settings', Settings, 'Settings'],
             ] as const
@@ -365,7 +430,9 @@ function App() {
             <img className="brand-logo" src="/favicon.svg" alt="Kaonary" />
             <b>KAONARY</b>
           </div>
+
           <div className="top-tag">EAT SMART. TRACK BETTER.</div>
+
           <button
             className="avatar"
             onClick={() => setTab('settings')}
@@ -386,30 +453,43 @@ function App() {
                 </h1>
                 <p className="muted">Small, consistent choices add up.</p>
               </div>
+
               <DateNav date={date} setDate={setDate} />
             </div>
 
             <section className="overview-grid">
               <div className={`card calorie-card ${overGoal ? 'over-goal' : ''}`}>
-                <div className="card-top">
-                  <span>DAILY CALORIES</span>
-                  <Flame size={18} />
+                <div className="card-top calorie-card-top">
+                  <div className="calorie-card-heading">
+                    <div className="calorie-card-icon">
+                      <Flame size={20} />
+                    </div>
+                    <div>
+                      <span className="eyebrow">DAILY NUTRITION</span>
+                      <h2>Calories</h2>
+                    </div>
+                  </div>
                 </div>
+
                 <div className="calorie-row">
                   <div>
                     <strong>{fmt(Math.max(0, data.profile.calories - totals.calories))}</strong>
                     <span>kcal remaining</span>
+                    <p className="muted calorie-status">{calorieStatusText}</p>
                   </div>
+
                   <div className="ring" style={{ '--progress': `${progress}%` } as CSSProperties}>
                     <div>
-                      <b>{progress}%</b>
+                      <b>{actualCalorieProgress}%</b>
                       <small>consumed</small>
                     </div>
                   </div>
                 </div>
+
                 <div className="bar">
                   <i style={{ width: `${progress}%` }} />
                 </div>
+
                 <div className="bar-label">
                   <span>{fmt(totals.calories)} eaten</span>
                   <span>{fmt(data.profile.calories)} goal</span>
@@ -421,35 +501,48 @@ function App() {
                   <span>YOUR DAILY TARGET</span>
                   <Target size={18} />
                 </div>
+
                 <h2>
                   {fmt(data.profile.calories)} <small>kcal</small>
                 </h2>
+
                 <p className="muted">
                   {data.profile.goal} · {data.profile.goalWeight} kg goal weight
                 </p>
+
                 <button className="text-action" onClick={() => setTab('settings')}>
                   Edit targets <ArrowRight size={14} />
                 </button>
               </div>
             </section>
 
-            <section className="macro-grid">
-              {(
-                [
-                  ['Protein', totals.protein, data.profile.protein, 'g'],
-                  ['Carbs', totals.carbs, data.profile.carbs, 'g'],
-                  ['Fat', totals.fat, data.profile.fat, 'g'],
-                ] as const
-              ).map(([label, value, target, unit]) => (
-                <MacroCard key={label} label={label} value={value} target={target} unit={unit} />
-              ))}
-            </section>
+            <div className="home-hydration-section">
+              <section className="macro-grid">
+                {(
+                  [
+                    ['Protein', totals.protein, data.profile.protein, 'g'],
+                    ['Carbs', totals.carbs, data.profile.carbs, 'g'],
+                    ['Fat', totals.fat, data.profile.fat, 'g'],
+                  ] as const
+                ).map(([label, value, target, unit]) => (
+                  <MacroCard key={label} label={label} value={value} target={target} unit={unit} />
+                ))}
+              </section>
+
+              <WaterSummary
+                goal={data.waterGoal}
+                entries={dayWaterEntries}
+                onAdd={addWater}
+                onOpen={() => setTab('water')}
+              />
+            </div>
 
             <section className="section-head">
               <div>
                 <p className="eyebrow">TODAY'S FUEL</p>
                 <h2>Food diary</h2>
               </div>
+
               <button
                 className="primary small"
                 onClick={() => {
@@ -494,6 +587,7 @@ function App() {
                 </h1>
                 <p className="muted">Keep track of what keeps you going.</p>
               </div>
+
               <DateNav date={date} setDate={setDate} />
             </div>
 
@@ -504,6 +598,7 @@ function App() {
                   {fmt(totals.calories)} <small>/ {fmt(data.profile.calories)} kcal</small>
                 </h2>
               </div>
+
               <button
                 className="primary"
                 onClick={() => {
@@ -517,11 +612,13 @@ function App() {
 
             <div className="search-box card">
               <Search size={17} />
+
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search foods in this diary..."
               />
+
               <button className="icon-btn" onClick={() => setSearch('')}>
                 <X size={15} />
               </button>
@@ -590,6 +687,31 @@ function App() {
           </>
         )}
 
+        {tab === 'water' && (
+          <>
+            <div className="page-head">
+              <div>
+                <p className="eyebrow">STAY HYDRATED</p>
+                <h1>
+                  Water <em>tracker.</em>
+                </h1>
+                <p className="muted">Every sip counts. Keep your hydration on track.</p>
+              </div>
+
+              <DateNav date={date} setDate={setDate} />
+            </div>
+
+            <WaterTracker
+              date={date}
+              goal={data.waterGoal}
+              entries={dayWaterEntries}
+              onAdd={addWater}
+              onDelete={deleteWater}
+              onGoalChange={updateWaterGoal}
+            />
+          </>
+        )}
+
         {tab === 'progress' && <Progress data={data} setData={setData} />}
 
         {tab === 'settings' && (
@@ -604,7 +726,7 @@ function App() {
               setConfirmAction({
                 title: 'Delete all app data?',
                 message:
-                  'This permanently removes your profile, food diary, and weight history from this device. Export a backup first if needed.',
+                  'This permanently removes your profile, food diary, weight history, and water history from this device. Export a backup first if needed.',
                 confirmLabel: 'Delete all data',
                 onConfirm: () => {
                   try {
@@ -612,6 +734,7 @@ function App() {
                   } catch {
                     // State is still reset in memory if browser storage is unavailable.
                   }
+
                   setData(defaults);
                 },
               })
@@ -634,10 +757,12 @@ function App() {
           <House size={19} />
           <span>Today</span>
         </button>
+
         <button className={tab === 'diary' ? 'selected' : ''} onClick={() => setTab('diary')}>
           <BookOpen size={19} />
           <span>Diary</span>
         </button>
+
         <button
           className="nav-add"
           aria-label="Add food"
@@ -648,13 +773,15 @@ function App() {
         >
           <Plus size={25} />
         </button>
+
+        <button className={tab === 'water' ? 'selected' : ''} onClick={() => setTab('water')}>
+          <Droplets size={19} />
+          <span>Water</span>
+        </button>
+
         <button className={tab === 'progress' ? 'selected' : ''} onClick={() => setTab('progress')}>
           <TrendingUp size={19} />
           <span>Progress</span>
-        </button>
-        <button className={tab === 'settings' ? 'selected' : ''} onClick={() => setTab('settings')}>
-          <UserRound size={19} />
-          <span>You</span>
         </button>
       </nav>
 

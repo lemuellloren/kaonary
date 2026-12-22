@@ -1,4 +1,4 @@
-import type { AppState, MealPreset } from '../../types/app';
+import type { AppState, MealPreset, WaterEntry } from '../../types/app';
 import type { Food, Meal } from '../../types/food';
 import type { Profile } from '../../types/profile';
 import { isValidDateKey, today } from '../../utils/date';
@@ -25,6 +25,8 @@ export const defaults: AppState = {
   foods: [],
   weights: [],
   mealPresets: [],
+  waterGoal: 2000,
+  waterIntakes: [],
 };
 
 const meals: Meal[] = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
@@ -123,6 +125,37 @@ const normalizeMealPreset = (value: unknown): MealPreset | null => {
   };
 };
 
+const normalizeWaterEntry = (value: unknown): WaterEntry | null => {
+  if (!value || typeof value !== 'object') return null;
+
+  const input = value as Record<string, unknown>;
+
+  if (
+    typeof input.id !== 'string' ||
+    input.id.length === 0 ||
+    input.id.length > 80 ||
+    !isValidDateKey(input.date)
+  ) {
+    return null;
+  }
+
+  if (typeof input.amount !== 'number' || !Number.isFinite(input.amount)) return null;
+
+  const amount = safeNumber(input.amount, 1, 5000);
+
+  if (amount <= 0) return null;
+
+  return {
+    id: input.id,
+    date: input.date,
+    amount,
+    createdAt:
+      typeof input.createdAt === 'string' && input.createdAt.length <= 40
+        ? input.createdAt
+        : new Date().toISOString(),
+  };
+};
+
 export const normalizeAppState = (value: unknown): AppState => {
   if (!value || typeof value !== 'object') throw new Error('Invalid backup data');
 
@@ -134,7 +167,8 @@ export const normalizeAppState = (value: unknown): AppState => {
   if (
     input.foods.length > 20000 ||
     input.weights.length > 5000 ||
-    (Array.isArray(input.mealPresets) && input.mealPresets.length > 500)
+    (Array.isArray(input.mealPresets) && input.mealPresets.length > 500) ||
+    (Array.isArray(input.waterIntakes) && input.waterIntakes.length > 20000)
   ) {
     throw new Error('Backup contains too many records');
   }
@@ -153,6 +187,14 @@ export const normalizeAppState = (value: unknown): AppState => {
         .filter((preset): preset is MealPreset => preset !== null)
     : [];
 
+  const waterGoal = safeNumber(numericInput(input.waterGoal, defaults.waterGoal), 250, 10000);
+
+  const waterIntakes = Array.isArray(input.waterIntakes)
+    ? input.waterIntakes
+        .map(normalizeWaterEntry)
+        .filter((entry): entry is WaterEntry => entry !== null)
+    : [];
+
   return {
     onboarded: input.onboarded === true,
     theme: input.theme === 'light' ? 'light' : 'dark',
@@ -160,6 +202,8 @@ export const normalizeAppState = (value: unknown): AppState => {
     foods,
     weights,
     mealPresets,
+    waterGoal,
+    waterIntakes,
   };
 };
 

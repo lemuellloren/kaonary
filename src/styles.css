@@ -2672,3 +2672,369 @@ html[data-theme='light'] .diary-pagination-controls > span {
   font-size: 12px;
   line-height: 1.5;
 }
+.home-hydration-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+}
+
+.home-hydration-section .macro-grid,
+.home-hydration-section > * {
+  width: 100%;
+  min-width: 0;
+}
+
+.water-summary.card {
+  padding: 22px;
+  background: #1d1d1d;
+  border: 1px solid #2b2b2b;
+  border-radius: 15px;
+}
+
+.water-summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.water-summary-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.water-summary-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #292e20;
+  color: #d5ff5f;
+}
+
+.water-summary-heading .eyebrow {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.water-summary-heading h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.water-summary-top .text-action {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.water-summary-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  margin: 25px 5px 20px;
+}
+
+.water-summary-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.water-summary-total {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 43px;
+  font-weight: 600;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+
+.water-summary-total span {
+  color: #8d9699;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.water-summary-info .muted {
+  margin-top: 9px;
+}
+
+.water-summary-progress {
+  margin-top: 19px;
+}
+
+.water-summary-progress-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #383b36;
+}
+
+.water-summary-progress-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: #d5ff5f;
+  transition: width 0.2s ease;
+}
+
+.water-summary-progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 9px;
+  color: #858d90;
+  font-size: 9px;
+}
+
+.water-summary-ring {
+  width: 100px;
+  height: 100px;
+  flex: 0 0 100px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(#d5ff5f var(--water-progress), #393d34 0);
+  position: relative;
+}
+
+.water-summary-ring::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: #1d1d1d;
+}
+
+.water-summary-ring-inner {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: #d5ff5f;
+}
+
+.water-summary-ring-inner strong {
+  font-size: 16px;
+}
+
+.water-summary-actions {
+  display: flex;
+  gap: 9px;
+}
+
+.water-summary-actions button {
+  min-height: 36px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #d5ff5f;
+  border-radius: 9px;
+  background: #d5ff5f;
+  color: #101010;
+  font-size: 10px;
+  font-weight: 600;
+  transition: background 0.15s ease;
+}
+
+.water-summary-actions button:hover {
+  background: #e2ff8e;
+}
+
+/* Light theme */
+html[data-theme='light'] .water-summary.card {
+  background: #fff;
+  border-color: #e1e5dc;
+  color: #171a14;
+}
+
+html[data-theme='light'] .water-summary-icon {
+  background: #edf3dc;
+  color: #5c7e12;
+}
+
+html[data-theme='light'] .water-summary-total {
+  color: #171a14;
+}
+
+html[data-theme='light'] .water-summary-total span,
+html[data-theme='light'] .water-summary-progress-label {
+  color: #697264;
+}
+
+html[data-theme='light'] .water-summary-progress-track {
+  background: #e7ebdf;
+}
+
+html[data-theme='light'] .water-summary-progress-fill {
+  background: #789d1c;
+}
+
+html[data-theme='light'] .water-summary-ring {
+  background: conic-gradient(#789d1c var(--water-progress), #e7ebdf 0);
+}
+
+html[data-theme='light'] .water-summary-ring::before {
+  background: #fff;
+}
+
+html[data-theme='light'] .water-summary-ring-inner {
+  color: #5c7e12;
+}
+
+html[data-theme='light'] .water-summary-actions button {
+  background: #d5ff5f;
+  border-color: #d5ff5f;
+  color: #17200b;
+}
+
+.ring,
+.bar,
+.bar i {
+  box-shadow: none !important;
+}
+
+.over-goal .ring,
+.over-goal .bar,
+.over-goal .bar i {
+  box-shadow: none !important;
+}
+
+.calorie-card-top,
+.water-summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calorie-card-heading,
+.water-summary-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.calorie-card-icon,
+.water-summary-icon {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(213, 255, 95, 0.1);
+  color: #d5ff5f;
+  border: 1px solid rgba(213, 255, 95, 0.12);
+}
+
+.calorie-card-heading .eyebrow,
+.water-summary-heading .eyebrow {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+}
+
+.calorie-card-heading h2,
+.water-summary-heading h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text, #f7fbff);
+}
+
+.over-goal .calorie-card-icon {
+  color: #ef6666;
+  background: rgba(230, 83, 83, 0.1);
+  border-color: rgba(230, 83, 83, 0.15);
+}
+
+.water-summary-icon {
+  color: #55b9f5;
+  background: rgba(85, 185, 245, 0.12);
+  border-color: rgba(85, 185, 245, 0.15);
+}
+
+.water-summary-ring {
+  background: conic-gradient(#55b9f5 var(--water-progress), #303a40 0);
+}
+
+.water-summary-progress-fill {
+  background: #55b9f5;
+}
+
+.water-summary-ring-inner strong {
+  color: #55b9f5;
+}
+
+html[data-theme='light'] .water-summary-icon {
+  color: #2586c5;
+  background: rgba(37, 134, 197, 0.1);
+  border-color: rgba(37, 134, 197, 0.15);
+}
+
+html[data-theme='light'] .water-summary-ring {
+  background: conic-gradient(#2586c5 var(--water-progress), #e2eaf0 0);
+}
+
+html[data-theme='light'] .water-summary-progress-fill {
+  background: #2586c5;
+}
+
+html[data-theme='light'] .water-summary-ring-inner strong {
+  color: #2586c5;
+}
+
+.calorie-card .ring,
+.water-summary-ring {
+  width: 86px;
+  height: 86px;
+  flex-basis: 86px;
+  flex-shrink: 0;
+}
+
+.calorie-card .ring::before,
+.water-summary-ring::before {
+  inset: 7px;
+}
+
+@media (max-width: 640px) {
+  .calorie-card .ring,
+  .water-summary-ring {
+    width: 76px;
+    height: 76px;
+    flex-basis: 76px;
+  }
+}
+
+.calorie-card .ring,
+.water-summary-ring {
+  width: 100px;
+  height: 100px;
+  flex: 0 0 100px;
+}
+
+.calorie-card .ring::before,
+.water-summary-ring::before {
+  inset: 8px;
+}
+
+@media (max-width: 640px) {
+  .calorie-card .ring,
+  .water-summary-ring {
+    width: 88px;
+    height: 88px;
+    flex-basis: 88px;
+  }
+}

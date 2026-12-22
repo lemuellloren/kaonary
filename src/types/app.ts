@@ -8,13 +8,25 @@ export type MealPreset = {
   createdAt: string;
 };
 
+export type WaterEntry = {
+  id: string;
+  date: string;
+  amount: number;
+  createdAt: string;
+};
+
 export type AppState = {
   onboarded: boolean;
   profile: Profile;
   foods: Food[];
   weights: WeightEntry[];
   mealPresets: MealPreset[];
+  waterGoal: number;
+  waterIntakes: WaterEntry[];
   theme: 'dark' | 'light';
 };
 
-export type WeightEntry = { date: string; weight: number };
+export type WeightEntry = {
+  date: string;
+  weight: number;
+};
