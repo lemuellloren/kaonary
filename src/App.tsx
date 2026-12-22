@@ -29,6 +29,9 @@ import { FoodModal } from './features/food/FoodModal';
 import { Progress } from './features/progress/Progress';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { ConfirmModal, CelebrationModal } from './components/ui/Modals';
+import { MealPresets } from './features/meals/MealPresets';
+
+const normalizeFoodName = (name: string) => name.trim().toLowerCase();
 
 function App() {
   const [data, setData] = useState<State>(readState);
@@ -38,6 +41,8 @@ function App() {
   const [editing, setEditing] = useState<Food | null>(null);
   const [notice, setNotice] = useState('');
   const [search, setSearch] = useState('');
+  const [diaryPage, setDiaryPage] = useState(1);
+  const diaryPageSize = 5;
   const [confirmAction, setConfirmAction] = useState<{
     title: string;
     message: string;
@@ -45,6 +50,7 @@ function App() {
     onConfirm: () => void;
   } | null>(null);
   const [celebration, setCelebration] = useState(false);
+
   useEffect(() => {
     document.documentElement.dataset.theme = data.theme;
     try {
@@ -53,9 +59,28 @@ function App() {
       setNotice('Storage is full. Export a backup and remove older records.');
     }
   }, [data]);
+
+  useEffect(() => {
+    setDiaryPage(1);
+  }, [date, search]);
+
   const updateProfile = (patch: Partial<Profile>) =>
     setData((d) => ({ ...d, profile: { ...d.profile, ...patch } }));
+
   const dayFoods = data.foods.filter((f) => f.date === date);
+
+  const filteredDayFoods = dayFoods.filter((food) =>
+    food.name.toLowerCase().includes(search.trim().toLowerCase()),
+  );
+
+  const totalDiaryPages = Math.max(1, Math.ceil(filteredDayFoods.length / diaryPageSize));
+  const currentDiaryPage = Math.min(diaryPage, totalDiaryPages);
+
+  const paginatedDayFoods = filteredDayFoods.slice(
+    (currentDiaryPage - 1) * diaryPageSize,
+    currentDiaryPage * diaryPageSize,
+  );
+
   const totals = dayFoods.reduce(
     (a, f) => ({
       calories: a.calories + f.calories,
@@ -65,15 +90,18 @@ function App() {
     }),
     { calories: 0, protein: 0, carbs: 0, fat: 0 },
   );
+
   const progress = Math.min(
     100,
     Math.round((totals.calories / Math.max(1, data.profile.calories)) * 100),
   );
   const overGoal = totals.calories > data.profile.calories;
+
   useEffect(() => {
     if (date !== today() || totals.calories < data.profile.calories || totals.calories <= 0) {
       return;
     }
+
     const key = `kaonary.goal-celebrated.${date}`;
     try {
       if (!localStorage.getItem(key)) {
@@ -84,6 +112,7 @@ function App() {
       setCelebration(true);
     }
   }, [totals.calories, data.profile.calories, date]);
+
   const saveFood = (food: Omit<Food, 'id' | 'date'> & { id?: string }) => {
     const item: Food = {
       id: food.id && food.id.length <= 80 ? food.id : crypto.randomUUID(),
@@ -97,24 +126,135 @@ function App() {
       carbs: safeNumber(String(food.carbs), 0, 1000),
       fat: safeNumber(String(food.fat), 0, 1000),
     };
+
     if (!item.name) {
       setNotice('Please enter a food name.');
       return;
     }
+
+    const duplicate = data.foods.some(
+      (food) =>
+        food.date === date &&
+        normalizeFoodName(food.name) === normalizeFoodName(item.name) &&
+        food.id !== item.id,
+    );
+
+    if (duplicate) {
+      setNotice(`${item.name} is already logged for this date.`);
+      return;
+    }
+
     setData((d) => ({
       ...d,
       foods: food.id ? d.foods.map((f) => (f.id === food.id ? item : f)) : [item, ...d.foods],
     }));
+
     setModal(false);
     setEditing(null);
   };
+
+  const saveMealPreset = (name: string, foods: Omit<Food, 'id' | 'date'>[]) => {
+    const cleanName = name.trim().slice(0, 40);
+    const uniqueFoods = foods.filter(
+      (food, index, list) =>
+        list.findIndex((item) => normalizeFoodName(item.name) === normalizeFoodName(food.name)) ===
+        index,
+    );
+
+    if (!cleanName || !uniqueFoods.length) return;
+
+    setData((d) => ({
+      ...d,
+      mealPresets: [
+        {
+          id: crypto.randomUUID(),
+          name: cleanName,
+          foods: uniqueFoods,
+          createdAt: new Date().toISOString(),
+        },
+        ...d.mealPresets,
+      ],
+    }));
+
+    setNotice(
+      uniqueFoods.length < foods.length
+        ? 'Preset saved. Duplicate foods were skipped.'
+        : 'Meal preset saved successfully.',
+    );
+  };
+
+  const addMealPreset = (preset: State['mealPresets'][number]) => {
+    const existingNames = new Set(
+      data.foods.filter((food) => food.date === date).map((food) => normalizeFoodName(food.name)),
+    );
+
+    const uniqueFoods = preset.foods.filter((food) => {
+      const key = normalizeFoodName(food.name);
+
+      if (!key || existingNames.has(key)) return false;
+
+      existingNames.add(key);
+      return true;
+    });
+
+    if (!uniqueFoods.length) {
+      setNotice('All foods in this preset are already in your diary.');
+      return;
+    }
+
+    const newFoods: Food[] = uniqueFoods.map((food) => ({
+      ...food,
+      id: crypto.randomUUID(),
+      date,
+    }));
+
+    setData((current) => ({
+      ...current,
+      foods: [...newFoods, ...current.foods],
+    }));
+
+    setSearch('');
+    setTab('diary');
+
+    setNotice(
+      uniqueFoods.length < preset.foods.length
+        ? `Added ${uniqueFoods.length} food(s). Duplicates were skipped.`
+        : `${preset.name} added to your diary.`,
+    );
+  };
+
+  const updateMealPreset = (preset: State['mealPresets'][number]) => {
+    setData((d) => ({
+      ...d,
+      mealPresets: d.mealPresets.map((item) =>
+        item.id === preset.id ? { ...item, name: preset.name.trim().slice(0, 40) } : item,
+      ),
+    }));
+
+    setNotice('Meal preset updated.');
+  };
+
+  const deleteMealPreset = (id: string) => {
+    setData((d) => ({
+      ...d,
+      mealPresets: d.mealPresets.filter((preset) => preset.id !== id),
+    }));
+
+    setNotice('Meal preset deleted.');
+  };
+
   const removeFood = (id: string) =>
     setConfirmAction({
       title: 'Delete food entry?',
       message: 'This food entry will be permanently removed from your diary.',
       confirmLabel: 'Delete entry',
-      onConfirm: () => setData((d) => ({ ...d, foods: d.foods.filter((f) => f.id !== id) })),
+      onConfirm: () =>
+        setData((d) => ({
+          ...d,
+          foods: d.foods.filter((f) => f.id !== id),
+        })),
     });
+
   const exportData = () => {
     const blob = new Blob([JSON.stringify(data, null, 2)], {
       type: 'application/json',
@@ -128,17 +268,20 @@ function App() {
     a.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+
   const importData = (file: File) => {
     if (!file.name.toLowerCase().endsWith('.json') || file.size > 5 * 1024 * 1024) {
       setNotice('Choose a valid JSON backup no larger than 5 MB.');
       return;
     }
+
     const reader = new FileReader();
     reader.onerror = () => setNotice('The backup file could not be read.');
     reader.onload = () => {
       try {
         const parsed: unknown = JSON.parse(String(reader.result));
         const imported = normalizeAppState(parsed);
+
         setConfirmAction({
           title: 'Import backup?',
           message: `This will replace your current Kaonary data with ${imported.foods.length} food entries and ${imported.weights.length} weight records.`,
@@ -152,8 +295,10 @@ function App() {
         setNotice('That backup file is invalid or unsupported.');
       }
     };
+
     reader.readAsText(file);
   };
+
   if (!data.onboarded)
     return (
       <Onboarding
@@ -169,6 +314,7 @@ function App() {
         }}
       />
     );
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -179,6 +325,7 @@ function App() {
             <small>YOUR NUTRITION COMPANION</small>
           </div>
         </div>
+
         <nav>
           {(
             [
@@ -198,6 +345,7 @@ function App() {
             </button>
           ))}
         </nav>
+
         <button
           className="sidebar-add"
           onClick={() => {
@@ -207,11 +355,13 @@ function App() {
         >
           <Plus size={19} /> Add food
         </button>
+
         <div className="side-bottom">
           <ShieldCheck size={17} />
           <span>Your data stays on this device.</span>
         </div>
       </aside>
+
       <main className="main">
         <header className="topbar">
           <div className="mobile-brand">
@@ -227,6 +377,7 @@ function App() {
             <UserRound size={18} />
           </button>
         </header>
+
         {tab === 'home' && (
           <>
             <div className="page-head">
@@ -240,6 +391,7 @@ function App() {
               </div>
               <DateNav date={date} setDate={setDate} />
             </div>
+
             <section className="overview-grid">
               <div className={`card calorie-card ${overGoal ? 'over-goal' : ''}`}>
                 <div className="card-top">
@@ -266,6 +418,7 @@ function App() {
                   <span>{fmt(data.profile.calories)} goal</span>
                 </div>
               </div>
+
               <div className="card target-card">
                 <div className="card-top">
                   <span>YOUR DAILY TARGET</span>
@@ -282,6 +435,7 @@ function App() {
                 </button>
               </div>
             </section>
+
             <section className="macro-grid">
               {(
                 [
@@ -293,6 +447,7 @@ function App() {
                 <MacroCard key={label} label={label} value={value} target={target} unit={unit} />
               ))}
             </section>
+
             <section className="section-head">
               <div>
                 <p className="eyebrow">TODAY'S FUEL</p>
@@ -308,23 +463,30 @@ function App() {
                 <Plus size={16} /> Add food
               </button>
             </section>
+
             <FoodList
-              foods={dayFoods}
+              foods={dayFoods.slice(0, 5)}
               onEdit={(f) => {
                 setEditing(f);
                 setModal(true);
               }}
               onDelete={removeFood}
             />
-            <section className="section-head">
-              <div>
-                <p className="eyebrow">QUICK REPEAT</p>
-                <h2>Recently logged foods</h2>
-              </div>
-            </section>
-            <RecentFoods foods={data.foods} onAdd={(f) => saveFood({ ...f, id: undefined })} />
+
+            {dayFoods.length > 5 && (
+              <button
+                className="text-action"
+                onClick={() => {
+                  setSearch('');
+                  setTab('diary');
+                }}
+              >
+                View all foods <ArrowRight size={14} />
+              </button>
+            )}
           </>
         )}
+
         {tab === 'diary' && (
           <>
             <div className="page-head">
@@ -337,6 +499,7 @@ function App() {
               </div>
               <DateNav date={date} setDate={setDate} />
             </div>
+
             <div className="diary-summary card">
               <div>
                 <span className="muted">CALORIES LOGGED</span>
@@ -354,6 +517,7 @@ function App() {
                 <Plus size={16} /> Add food
               </button>
             </div>
+
             <div className="search-box card">
               <Search size={17} />
               <input
@@ -365,24 +529,72 @@ function App() {
                 <X size={15} />
               </button>
             </div>
+
             <FoodList
-              foods={dayFoods.filter((f) => f.name.toLowerCase().includes(search.toLowerCase()))}
+              foods={paginatedDayFoods}
               onEdit={(f) => {
                 setEditing(f);
                 setModal(true);
               }}
               onDelete={removeFood}
             />
+
+            {filteredDayFoods.length > 0 && (
+              <div className="diary-pagination">
+                <span>
+                  Showing {(currentDiaryPage - 1) * diaryPageSize + 1}–
+                  {Math.min(currentDiaryPage * diaryPageSize, filteredDayFoods.length)} of{' '}
+                  {filteredDayFoods.length} entries
+                </span>
+
+                {totalDiaryPages > 1 && (
+                  <div className="diary-pagination-controls">
+                    <button
+                      className="secondary"
+                      disabled={currentDiaryPage === 1}
+                      onClick={() => setDiaryPage(currentDiaryPage - 1)}
+                    >
+                      Previous
+                    </button>
+
+                    <span>
+                      {currentDiaryPage} / {totalDiaryPages}
+                    </span>
+
+                    <button
+                      className="secondary"
+                      disabled={currentDiaryPage === totalDiaryPages}
+                      onClick={() => setDiaryPage(currentDiaryPage + 1)}
+                    >
+                      Next
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
             <section className="section-head">
               <div>
                 <p className="eyebrow">YOUR FOOD LIBRARY</p>
                 <h2>Previously logged</h2>
               </div>
             </section>
+
             <RecentFoods foods={data.foods} onAdd={(f) => saveFood({ ...f, id: undefined })} />
+
+            <MealPresets
+              presets={data.mealPresets}
+              dayFoods={dayFoods}
+              onSavePreset={saveMealPreset}
+              onAddPreset={addMealPreset}
+              onUpdatePreset={updateMealPreset}
+              onDeletePreset={deleteMealPreset}
+            />
           </>
         )}
+
         {tab === 'progress' && <Progress data={data} setData={setData} />}
+
         {tab === 'settings' && (
           <SettingsPage
             profile={data.profile}
@@ -409,6 +621,7 @@ function App() {
             }
           />
         )}
+
         {notice && (
           <div className="toast" role="status">
             {notice}
@@ -418,6 +631,7 @@ function App() {
           </div>
         )}
       </main>
+
       <nav className="mobile-nav">
         <button className={tab === 'home' ? 'selected' : ''} onClick={() => setTab('home')}>
           <House size={19} />
@@ -446,6 +660,7 @@ function App() {
           <span>You</span>
         </button>
       </nav>
+
       {confirmAction && (
         <ConfirmModal
           {...confirmAction}
@@ -456,7 +671,9 @@ function App() {
           }}
         />
       )}
+
       {celebration && <CelebrationModal onClose={() => setCelebration(false)} />}
+
       {modal && (
         <FoodModal
           initial={editing}
@@ -472,4 +689,5 @@ function App() {
     </div>
   );
 }
+
 export default App;

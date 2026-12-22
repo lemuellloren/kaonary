@@ -1,4 +1,4 @@
-import type { AppState } from '../../types/app';
+import type { AppState, MealPreset } from '../../types/app';
 import type { Food, Meal } from '../../types/food';
 import type { Profile } from '../../types/profile';
 import { isValidDateKey, today } from '../../utils/date';
@@ -24,15 +24,18 @@ export const defaults: AppState = {
   },
   foods: [],
   weights: [],
+  mealPresets: [],
 };
 
 const meals: Meal[] = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
 const goals: Profile['goal'][] = ['Build muscle', 'Lose weight', 'Maintain weight'];
+
 const numericInput = (value: unknown, fallback: number): string | number =>
   typeof value === 'number' || typeof value === 'string' ? value : fallback;
 
 const normalizeProfile = (value: unknown): Profile => {
   const input = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+
   return {
     name: typeof input.name === 'string' ? input.name.trim().slice(0, 40) : defaults.profile.name,
     gender: input.gender === 'Female' ? 'Female' : 'Male',
@@ -58,9 +61,12 @@ const normalizeProfile = (value: unknown): Profile => {
 
 const normalizeFood = (value: unknown): Food | null => {
   if (!value || typeof value !== 'object') return null;
+
   const input = value as Record<string, unknown>;
   const name = typeof input.name === 'string' ? input.name.trim().slice(0, 80) : '';
+
   if (!name) return null;
+
   return {
     id:
       typeof input.id === 'string' && input.id.length > 0 && input.id.length <= 80
@@ -78,25 +84,74 @@ const normalizeFood = (value: unknown): Food | null => {
 
 const normalizeWeight = (value: unknown): { date: string; weight: number } | null => {
   if (!value || typeof value !== 'object') return null;
+
   const input = value as Record<string, unknown>;
   const weight = safeNumber(input.weight as number, 1, 500);
+
   if (!weight || !isValidDateKey(input.date)) return null;
+
   return { date: input.date, weight };
+};
+
+const normalizeMealPreset = (value: unknown): MealPreset | null => {
+  if (!value || typeof value !== 'object') return null;
+
+  const input = value as Record<string, unknown>;
+  const name = typeof input.name === 'string' ? input.name.trim().slice(0, 40) : '';
+
+  if (!name || !Array.isArray(input.foods) || input.foods.length === 0) return null;
+  if (input.foods.length > 100) return null;
+
+  const foods = input.foods
+    .map(normalizeFood)
+    .filter((food): food is Food => food !== null)
+    .map(({ id, date, ...food }) => food);
+
+  if (foods.length === 0) return null;
+
+  return {
+    id:
+      typeof input.id === 'string' && input.id.length > 0 && input.id.length <= 80
+        ? input.id
+        : crypto.randomUUID(),
+    name,
+    foods,
+    createdAt:
+      typeof input.createdAt === 'string' && input.createdAt.length <= 40
+        ? input.createdAt
+        : new Date().toISOString(),
+  };
 };
 
 export const normalizeAppState = (value: unknown): AppState => {
   if (!value || typeof value !== 'object') throw new Error('Invalid backup data');
+
   const input = value as Record<string, unknown>;
+
   if (!Array.isArray(input.foods) || !Array.isArray(input.weights))
     throw new Error('Invalid backup data');
-  if (input.foods.length > 20000 || input.weights.length > 5000)
+
+  if (
+    input.foods.length > 20000 ||
+    input.weights.length > 5000 ||
+    (Array.isArray(input.mealPresets) && input.mealPresets.length > 500)
+  ) {
     throw new Error('Backup contains too many records');
+  }
 
   const profile = normalizeProfile(input.profile);
+
   const foods = input.foods.map(normalizeFood).filter((food): food is Food => food !== null);
+
   const weights = input.weights
     .map(normalizeWeight)
     .filter((entry): entry is { date: string; weight: number } => entry !== null);
+
+  const mealPresets = Array.isArray(input.mealPresets)
+    ? input.mealPresets
+        .map(normalizeMealPreset)
+        .filter((preset): preset is MealPreset => preset !== null)
+    : [];
 
   return {
     onboarded: input.onboarded === true,
@@ -104,16 +159,23 @@ export const normalizeAppState = (value: unknown): AppState => {
     profile,
     foods,
     weights,
+    mealPresets,
   };
 };
 
 export const readState = (): AppState => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
+
     if (!raw) return defaults;
+
     const parsed: unknown = JSON.parse(raw);
     const normalized = normalizeAppState(parsed);
-    return { ...normalized, onboarded: (parsed as Record<string, unknown>)?.onboarded === true };
+
+    return {
+      ...normalized,
+      onboarded: (parsed as Record<string, unknown>)?.onboarded === true,
+    };
   } catch {
     return defaults;
   }

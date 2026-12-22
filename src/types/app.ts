@@ -1,11 +1,19 @@
 import type { Profile } from './profile';
 import type { Food } from './food';
 
+export type MealPreset = {
+  id: string;
+  name: string;
+  foods: Omit<Food, 'id' | 'date'>[];
+  createdAt: string;
+};
+
 export type AppState = {
   onboarded: boolean;
   profile: Profile;
   foods: Food[];
   weights: WeightEntry[];
+  mealPresets: MealPreset[];
   theme: 'dark' | 'light';
 };
 
