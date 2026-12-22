@@ -2,125 +2,222 @@ import { useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { today } from '../../utils/date';
 
-export function DateNav({ date, setDate }: { date: string; setDate: (v: string) => void }) {
+type DateNavProps = {
+  date: string;
+  setDate: (value: string) => void;
+};
+
+const toDateKey = (value: Date): string => {
+  const year = value.getFullYear();
+  const month = String(value.getMonth() + 1).padStart(2, '0');
+  const day = String(value.getDate()).padStart(2, '0');
+
+  return `${year}-${month}-${day}`;
+};
+
+export function DateNav({ date, setDate }: DateNavProps) {
   const [open, setOpen] = useState(false);
-  const [month, setMonth] = useState(() => new Date(date + 'T12:00:00'));
-  const shift = (n: number) => {
-    const d = new Date(date + 'T12:00:00');
-    d.setDate(d.getDate() + n);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    setDate(key);
-    setMonth(new Date(d.getFullYear(), d.getMonth(), 1));
-  };
-  const first = new Date(month.getFullYear(), month.getMonth(), 1);
-  const startDay = first.getDay();
-  const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-  const currentMonth = new Date();
-  const isFutureMonth =
-    month.getFullYear() > currentMonth.getFullYear() ||
-    (month.getFullYear() === currentMonth.getFullYear() &&
-      month.getMonth() > currentMonth.getMonth());
-  const cells = Array.from({ length: Math.ceil((startDay + days) / 7) * 7 }, (_, i) => {
-    const day = i - startDay + 1;
-    return day > 0 && day <= days ? day : null;
+  const [month, setMonth] = useState(() => new Date(`${date}T12:00:00`));
+
+  const todayKey = today();
+  const selectedDate = new Date(`${date}T12:00:00`);
+
+  const weekStart = new Date(selectedDate);
+  weekStart.setDate(selectedDate.getDate() - selectedDate.getDay());
+
+  const weekDays = Array.from({ length: 7 }, (_, index) => {
+    const day = new Date(weekStart);
+    day.setDate(weekStart.getDate() + index);
+    return day;
   });
-  const key = (d: number) =>
-    `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+  const nextWeekStart = new Date(weekStart);
+  nextWeekStart.setDate(weekStart.getDate() + 7);
+  const canGoNext = toDateKey(nextWeekStart) <= todayKey;
+
+  const shiftWeek = (amount: number) => {
+    const nextDate = new Date(selectedDate);
+    nextDate.setDate(selectedDate.getDate() + amount * 7);
+
+    const nextKey = toDateKey(nextDate);
+    setDate(nextKey > todayKey ? todayKey : nextKey);
+  };
+
+  const firstDay = new Date(month.getFullYear(), month.getMonth(), 1);
+  const startDay = firstDay.getDay();
+  const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+
+  const calendarCells = Array.from(
+    { length: Math.ceil((startDay + daysInMonth) / 7) * 7 },
+    (_, index) => {
+      const day = index - startDay + 1;
+      return day > 0 && day <= daysInMonth ? day : null;
+    },
+  );
+
+  const monthKey = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`;
+
+  const currentMonthKey = todayKey.slice(0, 7);
+  const isFutureMonth = monthKey > currentMonthKey;
+
+  const calendarDateKey = (day: number) => `${monthKey}-${String(day).padStart(2, '0')}`;
+
+  const openCalendar = () => {
+    setMonth(new Date(`${date}T12:00:00`));
+    setOpen((value) => !value);
+  };
+
   return (
-    <div className="date-nav-wrap">
-      <div className="date-nav">
-        <button onClick={() => shift(-1)} aria-label="Previous day">
-          <ChevronLeft size={17} />
-        </button>
-        <button
-          className="date-picker-trigger"
-          onClick={() => {
-            setMonth(new Date(date + 'T12:00:00'));
-            setOpen((v) => !v);
-          }}
-          aria-expanded={open}
-        >
-          <CalendarDays size={15} />
-          <span>
-            {date === today()
-              ? 'Today'
-              : new Date(date + 'T12:00:00').toLocaleDateString('en', {
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric',
-                })}
-          </span>
-          <ChevronRight className="calendar-caret" size={13} />
-        </button>
-        <button disabled={date >= today()} onClick={() => shift(1)} aria-label="Next day">
-          <ChevronRight size={17} />
-        </button>
+    <section className="date-nav-wrap" aria-label="Daily calendar">
+      <div className="week-calendar-head">
+        <strong>
+          {selectedDate.toLocaleDateString('en', {
+            month: 'long',
+            year: 'numeric',
+          })}
+        </strong>
+
+        <div className="week-calendar-controls">
+          <button type="button" onClick={() => shiftWeek(-1)} aria-label="Previous week">
+            <ChevronLeft size={18} />
+          </button>
+
+          <button
+            type="button"
+            onClick={openCalendar}
+            className="week-today-button"
+            aria-expanded={open}
+            aria-label="Open calendar date selection"
+          >
+            <CalendarDays size={13} />
+            Today
+          </button>
+
+          <button
+            type="button"
+            onClick={() => shiftWeek(1)}
+            disabled={!canGoNext}
+            aria-label="Next week"
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
       </div>
+
       {open && (
         <div className="calendar-popover">
           <div className="calendar-head">
             <button
+              type="button"
               onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
               aria-label="Previous month"
             >
               <ChevronLeft size={17} />
             </button>
+
             <strong>
               {month.toLocaleDateString('en', {
                 month: 'long',
                 year: 'numeric',
               })}
             </strong>
+
             <button
-              disabled={
-                isFutureMonth ||
-                (month.getFullYear() === currentMonth.getFullYear() &&
-                  month.getMonth() === currentMonth.getMonth())
-              }
+              type="button"
+              disabled={isFutureMonth || monthKey === currentMonthKey}
               onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}
               aria-label="Next month"
             >
               <ChevronRight size={17} />
             </button>
           </div>
+
           <div className="calendar-grid calendar-weekdays">
-            {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
-              <span key={d}>{d}</span>
+            {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => (
+              <span key={day}>{day}</span>
             ))}
           </div>
+
           <div className="calendar-grid">
-            {cells.map((d, i) =>
-              d ? (
+            {calendarCells.map((day, index) =>
+              day ? (
                 <button
-                  key={i}
-                  disabled={key(d) > today()}
-                  className={`${key(d) === date ? 'is-selected' : ''} ${key(d) === today() ? 'is-today' : ''}`}
+                  type="button"
+                  key={index}
+                  disabled={calendarDateKey(day) > todayKey}
+                  className={[
+                    calendarDateKey(day) === date ? 'is-selected' : '',
+                    calendarDateKey(day) === todayKey ? 'is-today' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
                   onClick={() => {
-                    setDate(key(d));
+                    setDate(calendarDateKey(day));
                     setOpen(false);
                   }}
                 >
-                  {d}
+                  {day}
                 </button>
               ) : (
-                <i key={i} />
+                <i key={index} />
               ),
             )}
           </div>
+
           <div className="calendar-foot">
             <button
+              type="button"
               onClick={() => {
-                setDate(today());
+                setDate(todayKey);
                 setMonth(new Date());
                 setOpen(false);
               }}
             >
               Today
             </button>
-            <button onClick={() => setOpen(false)}>Close</button>
+
+            <button type="button" onClick={() => setOpen(false)}>
+              Close
+            </button>
           </div>
         </div>
       )}
-    </div>
+
+      <div className="week-calendar">
+        {weekDays.map((day) => {
+          const dayKey = toDateKey(day);
+          const isSelected = dayKey === date;
+          const isToday = dayKey === todayKey;
+          const isFuture = dayKey > todayKey;
+
+          return (
+            <button
+              key={dayKey}
+              type="button"
+              className={['week-day', isSelected ? 'is-selected' : '', isToday ? 'is-today' : '']
+                .filter(Boolean)
+                .join(' ')}
+              disabled={isFuture}
+              onClick={() => setDate(dayKey)}
+              aria-label={day.toLocaleDateString('en', {
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric',
+              })}
+              aria-pressed={isSelected}
+            >
+              <span className="week-day-name">
+                {day.toLocaleDateString('en', { weekday: 'short' })}
+              </span>
+
+              <strong>{day.getDate()}</strong>
+
+              {isToday && <span className="week-day-today">Today</span>}
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }
