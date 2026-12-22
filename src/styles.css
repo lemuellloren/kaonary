@@ -2662,3 +2662,13 @@ html[data-theme='light'] .diary-pagination-controls > span {
     justify-content: space-between;
   }
 }
+.food-validation-error {
+  margin: 12px 0 4px;
+  padding: 11px 13px;
+  border: 1px solid rgba(255, 100, 100, 0.25);
+  border-radius: 10px;
+  background: rgba(255, 100, 100, 0.08);
+  color: #ff8585;
+  font-size: 12px;
+  line-height: 1.5;
+}

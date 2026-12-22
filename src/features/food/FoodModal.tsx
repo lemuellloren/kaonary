@@ -15,9 +15,9 @@ export function FoodModal({
 }: {
   initial: Food | null;
   recentFoods: Food[];
-  onQuickAdd: (food: Food) => void;
+  onQuickAdd: (food: Food) => string | null;
   onClose: () => void;
-  onSave: (food: Omit<Food, 'id' | 'date'> & { id?: string }) => void;
+  onSave: (food: Omit<Food, 'id' | 'date'> & { id?: string }) => string | null;
 }) {
   const [name, setName] = useState(initial?.name || '');
   const [meal, setMeal] = useState<MealType>((initial?.meal as MealType) || 'Breakfast');
@@ -26,6 +26,7 @@ export function FoodModal({
   const [carbs, setCarbs] = useState(String(initial?.carbs ?? ''));
   const [fat, setFat] = useState(String(initial?.fat ?? ''));
   const [query, setQuery] = useState('');
+  const [error, setError] = useState('');
 
   const unique = Array.from(
     new Map(
@@ -50,7 +51,7 @@ export function FoodModal({
         onSubmit={(e) => {
           e.preventDefault();
 
-          onSave({
+          const message = onSave({
             id: initial?.id,
             name,
             meal,
@@ -59,6 +60,8 @@ export function FoodModal({
             carbs: safeNumber(carbs),
             fat: safeNumber(fat),
           });
+
+          setError(message || '');
         }}
       >
         <div className="modal-head">
@@ -86,7 +89,14 @@ export function FoodModal({
             {unique.length > 0 && (
               <div className="quick-food-list">
                 {unique.map((food) => (
-                  <button type="button" key={food.id} onClick={() => onQuickAdd(food)}>
+                  <button
+                    type="button"
+                    key={food.id}
+                    onClick={() => {
+                      const message = onQuickAdd(food);
+                      setError(message || '');
+                    }}
+                  >
                     <span>
                       <b>{food.name}</b>
                       <small>
@@ -108,7 +118,10 @@ export function FoodModal({
             maxLength={80}
             required
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              setName(e.target.value);
+              setError('');
+            }}
             placeholder="e.g. Chicken breast"
           />
         </label>
@@ -130,6 +143,12 @@ export function FoodModal({
           <Field label="Carbs (g)" value={carbs} onChange={setCarbs} type="number" />
           <Field label="Fat (g)" value={fat} onChange={setFat} type="number" />
         </div>
+
+        {error && (
+          <p className="food-validation-error" role="alert">
+            {error}
+          </p>
+        )}
 
         <button className="primary full-btn" type="submit">
           Save food entry <ArrowRight size={16} />

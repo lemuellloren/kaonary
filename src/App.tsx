@@ -64,6 +64,16 @@ function App() {
     setDiaryPage(1);
   }, [date, search]);
 
+  useEffect(() => {
+    if (!notice) return;
+
+    const timeout = window.setTimeout(() => {
+      setNotice('');
+    }, 4000);
+
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
+
   const updateProfile = (patch: Partial<Profile>) =>
     setData((d) => ({ ...d, profile: { ...d.profile, ...patch } }));
 
@@ -113,7 +123,7 @@ function App() {
     }
   }, [totals.calories, data.profile.calories, date]);
 
-  const saveFood = (food: Omit<Food, 'id' | 'date'> & { id?: string }) => {
+  const saveFood = (food: Omit<Food, 'id' | 'date'> & { id?: string }): string | null => {
     const item: Food = {
       id: food.id && food.id.length <= 80 ? food.id : crypto.randomUUID(),
       date,
@@ -128,20 +138,18 @@ function App() {
     };
 
     if (!item.name) {
-      setNotice('Please enter a food name.');
-      return;
+      return 'Please enter a food name.';
     }
 
     const duplicate = data.foods.some(
-      (food) =>
-        food.date === date &&
-        normalizeFoodName(food.name) === normalizeFoodName(item.name) &&
-        food.id !== item.id,
+      (existingFood) =>
+        existingFood.date === date &&
+        normalizeFoodName(existingFood.name) === normalizeFoodName(item.name) &&
+        existingFood.id !== item.id,
     );
 
     if (duplicate) {
-      setNotice(`${item.name} is already logged for this date.`);
-      return;
+      return `${item.name} is already logged for this date.`;
     }
 
     setData((d) => ({
@@ -151,6 +159,9 @@ function App() {
 
     setModal(false);
     setEditing(null);
+    setNotice(food.id ? 'Food entry updated successfully.' : 'Food added successfully.');
+
+    return null;
   };
 
   const saveMealPreset = (name: string, foods: Omit<Food, 'id' | 'date'>[]) => {
