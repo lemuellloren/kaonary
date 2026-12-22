@@ -166,54 +166,44 @@ function App() {
 
   const saveMealPreset = (name: string, foods: Omit<Food, 'id' | 'date'>[]) => {
     const cleanName = name.trim().slice(0, 40);
-    const uniqueFoods = foods.filter(
-      (food, index, list) =>
-        list.findIndex((item) => normalizeFoodName(item.name) === normalizeFoodName(food.name)) ===
-        index,
+
+    if (!cleanName || foods.length === 0) {
+      setNotice('Enter a preset name and select at least one food.');
+      return false;
+    }
+
+    const duplicate = data.mealPresets.some(
+      (preset) => normalizeFoodName(preset.name) === normalizeFoodName(cleanName),
     );
 
-    if (!cleanName || !uniqueFoods.length) return;
+    if (duplicate) {
+      setNotice(`A preset named "${cleanName}" already exists.`);
+      return false;
+    }
+
+    const preset = {
+      id: crypto.randomUUID(),
+      name: cleanName,
+      foods,
+      createdAt: new Date().toISOString(),
+    };
 
     setData((d) => ({
       ...d,
-      mealPresets: [
-        {
-          id: crypto.randomUUID(),
-          name: cleanName,
-          foods: uniqueFoods,
-          createdAt: new Date().toISOString(),
-        },
-        ...d.mealPresets,
-      ],
+      mealPresets: [preset, ...d.mealPresets],
     }));
 
-    setNotice(
-      uniqueFoods.length < foods.length
-        ? 'Preset saved. Duplicate foods were skipped.'
-        : 'Meal preset saved successfully.',
-    );
+    setNotice('Meal preset saved successfully.');
+    return true;
   };
 
   const addMealPreset = (preset: State['mealPresets'][number]) => {
-    const existingNames = new Set(
-      data.foods.filter((food) => food.date === date).map((food) => normalizeFoodName(food.name)),
-    );
-
-    const uniqueFoods = preset.foods.filter((food) => {
-      const key = normalizeFoodName(food.name);
-
-      if (!key || existingNames.has(key)) return false;
-
-      existingNames.add(key);
-      return true;
-    });
-
-    if (!uniqueFoods.length) {
-      setNotice('All foods in this preset are already in your diary.');
+    if (!preset.foods.length) {
+      setNotice('This preset has no foods to add.');
       return;
     }
 
-    const newFoods: Food[] = uniqueFoods.map((food) => ({
+    const newFoods: Food[] = preset.foods.map((food) => ({
       ...food,
       id: crypto.randomUUID(),
       date,
@@ -227,11 +217,7 @@ function App() {
     setSearch('');
     setTab('diary');
 
-    setNotice(
-      uniqueFoods.length < preset.foods.length
-        ? `Added ${uniqueFoods.length} food(s). Duplicates were skipped.`
-        : `${preset.name} added to your diary.`,
-    );
+    setNotice(`${preset.name} added to your diary.`);
   };
 
   const updateMealPreset = (preset: State['mealPresets'][number]) => {

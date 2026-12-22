@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   BookmarkPlus,
   Check,
@@ -18,7 +18,7 @@ type PresetFood = Omit<Food, 'id' | 'date'>;
 type Props = {
   presets: MealPreset[];
   dayFoods: Food[];
-  onSavePreset: (name: string, foods: PresetFood[]) => void;
+  onSavePreset: (name: string, foods: PresetFood[]) => boolean;
   onAddPreset: (preset: MealPreset) => void;
   onUpdatePreset: (preset: MealPreset) => void;
   onDeletePreset: (id: string) => void;
@@ -49,14 +49,6 @@ export function MealPresets({
       }),
       { calories: 0, protein: 0, carbs: 0, fat: 0 },
     );
-
-  const currentFoods = useMemo(
-    () =>
-      dayFoods.map(({ id, date: _date, ...food }) => ({
-        ...food,
-      })),
-    [dayFoods],
-  );
 
   const resetForm = () => {
     setCreating(false);
@@ -102,7 +94,9 @@ export function MealPresets({
 
       if (!foods.length) return;
 
-      onSavePreset(cleanName, foods);
+      const saved = onSavePreset(cleanName, foods);
+
+      if (!saved) return;
     }
 
     resetForm();
