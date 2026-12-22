@@ -2,6 +2,12 @@ import { Plus, Settings, Trash2, Utensils } from 'lucide-react';
 import type { Food } from '../../../types/food';
 import { fmt } from '../../../utils/number';
 
+const macroColors: Record<string, string> = {
+  protein: '#60A5FA',
+  carbs: '#F59E0B',
+  fat: '#F472B6',
+};
+
 export function MacroCard({
   label,
   value,
@@ -14,6 +20,8 @@ export function MacroCard({
   unit: string;
 }) {
   const pct = Math.min(100, Math.round((value / Math.max(1, target)) * 100));
+  const color = macroColors[label.toLowerCase()] ?? '#D5FF5F';
+
   return (
     <div className="card macro-card">
       <span>{label.toUpperCase()}</span>
@@ -26,7 +34,7 @@ export function MacroCard({
         </small>
       </strong>
       <div className="bar">
-        <i style={{ width: `${pct}%` }} />
+        <i style={{ width: `${pct}%`, backgroundColor: color }} />
       </div>
       <small className="macro-foot">{pct}% of daily goal</small>
     </div>
@@ -52,6 +60,7 @@ export function FoodList({
         <p className="muted">Add your first food entry to start tracking your day.</p>
       </div>
     );
+
   return (
     <div className="food-list">
       {foods.map((f) => (
@@ -92,8 +101,10 @@ export function RecentFoods({ foods, onAdd }: { foods: Food[]; onAdd: (f: Food) 
         .map((f) => [`${f.name.toLowerCase()}|${f.calories}|${f.protein}|${f.carbs}|${f.fat}`, f]),
     ).values(),
   ).slice(0, 5);
+
   if (!recent.length)
     return <p className="muted">Foods you log will appear here for quick repeat.</p>;
+
   return (
     <div className="food-list">
       {recent.map((f) => (
