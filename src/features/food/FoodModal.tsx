@@ -1,10 +1,17 @@
 import { useState } from 'react';
 import { ArrowRight, Plus, Search, X } from 'lucide-react';
 import type { Food } from '../../types/food';
-import { Field } from '../../components/ui/Field';
+import { Dropdown, Field } from '../../components/ui/Field';
 import { safeNumber } from '../../utils/number';
 
 type MealType = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
+
+const mealOptions = [
+  { label: 'Breakfast', value: 'Breakfast' },
+  { label: 'Lunch', value: 'Lunch' },
+  { label: 'Dinner', value: 'Dinner' },
+  { label: 'Snack', value: 'Snack' },
+];
 
 export function FoodModal({
   initial,
@@ -126,16 +133,12 @@ export function FoodModal({
           />
         </label>
 
-        <label className="field full">
-          <span>Meal</span>
-          <select value={meal} onChange={(e) => setMeal(e.target.value as MealType)}>
-            {(['Breakfast', 'Lunch', 'Dinner', 'Snack'] as const).map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Dropdown
+          label="Meal"
+          value={meal}
+          onChange={(value) => setMeal(value as MealType)}
+          options={mealOptions}
+        />
 
         <div className="field-grid">
           <Field

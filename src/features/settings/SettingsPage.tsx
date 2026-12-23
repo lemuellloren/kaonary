@@ -1,7 +1,18 @@
 import { Download, LockKeyhole, Moon, ShieldCheck, Sun, Target, Trash2 } from 'lucide-react';
 import type { Profile } from '../../types/profile';
-import { Field } from '../../components/ui/Field';
+import { Dropdown, Field } from '../../components/ui/Field';
 import { safeNumber } from '../../utils/number';
+
+const genderOptions = [
+  { label: 'Male', value: 'Male' },
+  { label: 'Female', value: 'Female' },
+];
+
+const goalOptions = [
+  { label: 'Build muscle', value: 'Build muscle' },
+  { label: 'Lose weight', value: 'Lose weight' },
+  { label: 'Maintain weight', value: 'Maintain weight' },
+];
 
 export function SettingsPage({
   profile,
@@ -31,6 +42,7 @@ export function SettingsPage({
           <p className="muted">Manage your profile, goals, and personal data.</p>
         </div>
       </div>
+
       <div className="settings-section card">
         <div className="settings-title">
           <div>
@@ -39,6 +51,7 @@ export function SettingsPage({
           </div>
           <Target size={19} />
         </div>
+
         <div className="field-grid">
           <Field
             label="Name"
@@ -46,45 +59,43 @@ export function SettingsPage({
             onChange={(v) => update({ name: v.slice(0, 40) })}
             placeholder="e.g. Alex"
           />
-          <label className="field">
-            <span>Gender</span>
-            <select
-              value={profile.gender}
-              onChange={(e) => update({ gender: e.target.value as Profile['gender'] })}
-            >
-              <option>Male</option>
-              <option>Female</option>
-            </select>
-          </label>
+
+          <Dropdown
+            label="Gender"
+            value={profile.gender}
+            onChange={(value) => update({ gender: value as Profile['gender'] })}
+            options={genderOptions}
+          />
+
           <Field label="Age (optional)" value={profile.age} onChange={(v) => update({ age: v })} />
+
           <Field
             label="Height in cm (optional)"
             value={profile.height}
             onChange={(v) => update({ height: v })}
           />
+
           <Field
             label="Current weight (kg)"
             value={String(profile.weight)}
             onChange={(v) => update({ weight: safeNumber(v, 1, 500) })}
             type="number"
           />
+
           <Field
             label="Goal weight (kg)"
             value={String(profile.goalWeight)}
             onChange={(v) => update({ goalWeight: safeNumber(v, 1, 500) })}
             type="number"
           />
-          <label className="field">
-            <span>Goal</span>
-            <select
-              value={profile.goal}
-              onChange={(e) => update({ goal: e.target.value as Profile['goal'] })}
-            >
-              {['Build muscle', 'Lose weight', 'Maintain weight'].map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
+
+          <Dropdown
+            label="Goal"
+            value={profile.goal}
+            onChange={(value) => update({ goal: value as Profile['goal'] })}
+            options={goalOptions}
+          />
+
           {(
             [
               ['Calories (kcal)', 'calories'],
@@ -111,6 +122,7 @@ export function SettingsPage({
           ))}
         </div>
       </div>
+
       <div className="settings-section card">
         <div className="settings-title">
           <div>
@@ -119,6 +131,7 @@ export function SettingsPage({
           </div>
           <Sun size={19} />
         </div>
+
         <div className="theme-options">
           <button className={theme === 'dark' ? 'chosen' : ''} onClick={() => setTheme('dark')}>
             <Moon size={17} /> Dark mode
@@ -128,6 +141,7 @@ export function SettingsPage({
           </button>
         </div>
       </div>
+
       <div className="settings-section card">
         <div className="settings-title">
           <div>
@@ -136,6 +150,7 @@ export function SettingsPage({
           </div>
           <ShieldCheck size={19} />
         </div>
+
         <div className="privacy-note">
           <LockKeyhole size={18} />
           <p>
@@ -144,6 +159,7 @@ export function SettingsPage({
             protect exported backups.
           </p>
         </div>
+
         <div className="settings-actions">
           <button className="secondary" onClick={exportData}>
             <Download size={16} /> Export backup
@@ -161,10 +177,12 @@ export function SettingsPage({
             />
           </label>
         </div>
+
         <button className="danger-action" onClick={reset}>
           <Trash2 size={16} /> Delete all app data
         </button>
       </div>
+
       <p className="version-note">KAONARY · VERSION 1.2.0 · YOUR DATA STAYS YOURS</p>
     </>
   );
