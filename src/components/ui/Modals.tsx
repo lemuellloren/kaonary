@@ -1,4 +1,5 @@
-import { Trash2 } from 'lucide-react';
+import confirmation from '../../assets/kary/confirmation.webp';
+import celebration from '../../assets/kary/celebration.webp';
 
 export function ConfirmModal({
   title,
@@ -21,21 +22,26 @@ export function ConfirmModal({
       }}
     >
       <div
-        className="confirm-modal"
+        className="confirm-modal kary-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
+        aria-describedby="confirm-message"
       >
-        <div className="confirm-icon">
-          <Trash2 size={22} />
+        <div className="kary-modal-art">
+          <img src={confirmation} alt="" draggable={false} />
         </div>
+
         <h2 id="confirm-title">{title}</h2>
-        <p>{message}</p>
+
+        <p id="confirm-message">{message}</p>
+
         <div className="confirm-actions">
-          <button className="secondary" onClick={onClose}>
+          <button type="button" className="secondary" onClick={onClose}>
             Cancel
           </button>
-          <button className="danger-confirm" onClick={onConfirm}>
+
+          <button type="button" className="danger-confirm" onClick={onConfirm}>
             {confirmLabel}
           </button>
         </div>
@@ -43,6 +49,7 @@ export function ConfirmModal({
     </div>
   );
 }
+
 export function CelebrationModal({ onClose }: { onClose: () => void }) {
   return (
     <div
@@ -51,13 +58,27 @@ export function CelebrationModal({ onClose }: { onClose: () => void }) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="confirm-modal celebration-modal" role="dialog" aria-modal="true">
-        <div className="celebration-icon">🎉</div>
+      <div
+        className="confirm-modal celebration-modal kary-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="celebration-title"
+        aria-describedby="celebration-message"
+      >
+        <div className="kary-modal-art success">
+          <img src={celebration} alt="" draggable={false} />
+        </div>
+
         <p className="eyebrow">DAILY GOAL ACHIEVED</p>
-        <h2>You did it!</h2>
-        <p>You reached your calorie goal for today. Keep building those consistent habits.</p>
-        <button className="primary full-btn" onClick={onClose}>
-          Awesome!
+
+        <h2 id="celebration-title">You crushed it, bro!</h2>
+
+        <p id="celebration-message">
+          You reached your calorie goal for today. Keep building those consistent habits.
+        </p>
+
+        <button type="button" className="primary full-btn" onClick={onClose}>
+          Let's go!
         </button>
       </div>
     </div>

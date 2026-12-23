@@ -26,6 +26,7 @@ import { safeNumber, fmt } from './utils/number';
 import { Onboarding } from './features/onboarding/Onboarding';
 import { DateNav } from './components/ui/DateNav';
 import { PageHeader } from './components/ui/PageHeader';
+import { KaryToast } from './components/ui/KaryToast';
 import { MacroCard, FoodList, RecentFoods } from './features/dashboard/components/DashboardParts';
 import { FoodModal } from './features/food/FoodModal';
 import { Progress } from './features/progress/Progress';
@@ -138,6 +139,7 @@ function App() {
       // Continue showing the celebration if storage is unavailable.
     }
 
+    setNotice('');
     setCelebration(true);
   }, [totals.calories, data.profile.calories, date]);
 
@@ -304,11 +306,14 @@ function App() {
       title: 'Delete food entry?',
       message: 'This food entry will be permanently removed from your diary.',
       confirmLabel: 'Delete entry',
-      onConfirm: () =>
+      onConfirm: () => {
         setData((d) => ({
           ...d,
           foods: d.foods.filter((f) => f.id !== id),
-        })),
+        }));
+
+        setNotice('Food entry deleted.');
+      },
     });
 
   const exportData = () => {
@@ -761,13 +766,8 @@ function App() {
           />
         )}
 
-        {notice && (
-          <div className="toast" role="status">
-            {notice}
-            <button onClick={() => setNotice('')}>
-              <X size={15} />
-            </button>
-          </div>
+        {notice && !celebration && !confirmAction && !modal && (
+          <KaryToast key={notice} message={notice} onClose={() => setNotice('')} />
         )}
       </main>
 

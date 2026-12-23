@@ -3657,3 +3657,570 @@ html[data-theme='light'] .kary-banner-content .muted {
     max-width: 52%;
   }
 }
+
+/* ========================================
+   KARY FEEDBACK - MODALS
+======================================== */
+
+.kary-modal {
+  position: relative;
+  padding-top: 20px;
+}
+
+.kary-modal-art {
+  @apply relative flex items-end justify-center;
+  height: 156px;
+  margin-bottom: 16px;
+  isolation: isolate;
+}
+
+.kary-modal-art::before {
+  content: '';
+  position: absolute;
+  inset: 20px 15% 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    #d5ff5f20,
+    transparent 72%
+  );
+  z-index: -1;
+}
+
+.kary-modal-art img {
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.kary-modal-art.success {
+  height: 180px;
+  animation: kary-celebrate 0.45s ease-out both;
+}
+
+.kary-modal-symbol {
+  @apply absolute flex items-center justify-center;
+  right: calc(50% - 85px);
+  bottom: 4px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.kary-modal-symbol.danger {
+  background: #3a2222;
+  color: #ff7777;
+  border: 1px solid #743d3d;
+}
+
+@keyframes kary-celebrate {
+  0% {
+    opacity: 0;
+    transform: scale(0.85) translateY(12px);
+  }
+
+  70% {
+    transform: scale(1.04) translateY(-3px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ========================================
+   KARY FEEDBACK - TOAST
+======================================== */
+
+.kary-toast {
+  @apply fixed flex items-end;
+  right: 24px;
+  bottom: 24px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  gap: 10px;
+  z-index: 100;
+  pointer-events: none;
+  animation: kary-toast-enter 0.35s ease-out both;
+}
+
+.kary-toast-image {
+  width: 105px;
+  height: 120px;
+  flex-shrink: 0;
+  object-fit: contain;
+  object-position: bottom;
+  pointer-events: none;
+  user-select: none;
+  animation: kary-toast-pop 0.45s ease-out both;
+}
+
+/* Pure CSS speech bubble */
+
+.kary-toast-bubble {
+  @apply relative flex items-start;
+  gap: 12px;
+  min-width: 0;
+  max-width: 300px;
+  padding: 14px 16px;
+  margin-bottom: 24px;
+  background: #242e19;
+  border: 1px solid #596c34;
+  border-radius: 16px;
+  color: #eaffbb;
+  box-shadow: 0 8px 30px #0003;
+  pointer-events: auto;
+}
+
+/* Speech bubble tail pointing towards Kary */
+
+.kary-toast-bubble::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  bottom: 18px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  border-top: 1px solid #596c34;
+  border-right: 1px solid #596c34;
+  transform: rotate(45deg);
+}
+
+.kary-toast-content {
+  min-width: 0;
+}
+
+.kary-toast-content strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #d5ff5f;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.kary-toast-content p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.kary-toast-close {
+  @apply flex items-center justify-center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+}
+
+.kary-toast-close:hover {
+  background: #ffffff12;
+}
+
+.kary-toast-close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* ========================================
+   WARNING NOTIFICATIONS
+======================================== */
+
+.kary-toast.warning .kary-toast-bubble {
+  background: #30291b;
+  border-color: #80642e;
+  color: #ffe1a3;
+}
+
+.kary-toast.warning .kary-toast-bubble::after {
+  border-color: #80642e;
+}
+
+.kary-toast.warning .kary-toast-content strong {
+  color: #fbbf24;
+}
+
+/* ========================================
+   TOAST ANIMATIONS
+======================================== */
+
+@keyframes kary-toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kary-toast-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.9);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(-5px) scale(1.03);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ========================================
+   LIGHT MODE
+======================================== */
+
+[data-theme='light'] .kary-toast-bubble {
+  background: #f1f8e5;
+  border-color: #c4d8a0;
+  color: #354c1c;
+}
+
+[data-theme='light'] .kary-toast-bubble::after {
+  border-color: #c4d8a0;
+}
+
+[data-theme='light'] .kary-toast-content strong {
+  color: #52751b;
+}
+
+[data-theme='light'] .kary-toast.warning .kary-toast-bubble {
+  background: #fff6df;
+  border-color: #e5c77d;
+  color: #795514;
+}
+
+[data-theme='light'] .kary-toast.warning .kary-toast-bubble::after {
+  border-color: #e5c77d;
+}
+
+[data-theme='light'] .kary-toast.warning .kary-toast-content strong {
+  color: #946200;
+}
+
+[data-theme='light'] .kary-modal-symbol.danger {
+  background: #fff0f0;
+  color: #dc4d4d;
+  border-color: #f2c5c5;
+}
+
+/* ========================================
+   MOBILE RESPONSIVENESS
+======================================== */
+
+@media (max-width: 640px) {
+  .kary-toast {
+    right: 12px;
+    bottom: calc(
+      90px + env(safe-area-inset-bottom, 0px)
+    );
+    max-width: calc(100vw - 24px);
+    gap: 8px;
+  }
+
+  .kary-toast-image {
+    width: 85px;
+    height: 100px;
+  }
+
+  .kary-toast-bubble {
+    padding: 12px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+  }
+
+  .kary-toast-content p {
+    font-size: 12px;
+  }
+
+  .kary-modal-art {
+    height: 130px;
+  }
+
+  .kary-modal-art.success {
+    height: 150px;
+  }
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .kary-toast,
+  .kary-toast-image,
+  .kary-modal,
+  .kary-modal-art.success {
+    animation: none;
+  }
+}
+/* ========================================
+   KARY FEEDBACK - POPOUT EFFECT
+======================================== */
+
+.kary-modal {
+  position: relative;
+  overflow: visible;
+  margin-top: 110px;
+  padding-top: 110px;
+}
+
+.kary-modal-art,
+.kary-modal-art.success {
+  position: absolute;
+  top: -140px;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 230px;
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.kary-modal-art::before {
+  display: none;
+}
+
+.kary-modal-art img {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: 90%;
+  object-fit: contain;
+  object-position: bottom center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.kary-modal-art.success {
+  height: 250px;
+  top: -160px;
+}
+
+/* ========================================
+   KARY TOAST - BOTTOM ANCHORED
+======================================== */
+
+.kary-toast {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  width: max-content;
+  max-width: 100vw;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.kary-toast-image {
+  display: block;
+  width: 200px;
+  height: 220px;
+  flex-shrink: 0;
+  margin-bottom: -8px;
+  object-fit: contain;
+  object-position: bottom right;
+  pointer-events: none;
+  user-select: none;
+}
+
+.kary-toast-bubble {
+  max-width: 300px;
+  min-width: 0;
+  margin-right: -12px;
+  margin-bottom: 135px;
+  padding: 14px 16px;
+  z-index: 1;
+}
+
+.kary-toast-bubble::after {
+  right: -6px;
+  bottom: 18px;
+}
+
+.kary-toast-content p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 640px) {
+  .kary-modal {
+    margin-top: 90px;
+    padding-top: 90px;
+  }
+
+  .kary-modal-art {
+    top: -115px;
+    height: 190px;
+  }
+
+  .kary-modal-art.success {
+    top: -135px;
+    height: 210px;
+  }
+
+  .kary-toast {
+    right: 0;
+    bottom: 0;
+    max-width: 100vw;
+    gap: 0;
+  }
+
+  .kary-toast-image {
+    width: 155px;
+    height: 180px;
+    margin-bottom: -8px;
+  }
+
+  .kary-toast-bubble {
+    max-width: calc(100vw - 155px);
+    margin-right: -10px;
+    margin-bottom: 110px;
+    padding: 12px;
+  }
+
+  .kary-toast-content p {
+    font-size: 12px;
+  }
+}
+
+/* Smaller screen heights */
+
+@media (max-height: 500px) {
+  .kary-modal {
+    margin-top: 40px;
+    padding-top: 70px;
+  }
+
+  .kary-modal-art,
+  .kary-modal-art.success {
+    top: -65px;
+    height: 125px;
+  }
+}/* Kary toast - larger mascot */
+.kary-toast-image {
+  width: 320px;
+  height: 340px;
+  margin-bottom: -8px;
+}
+
+.kary-toast-bubble {
+  margin-right: -40px;
+  margin-bottom: 230px;
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .kary-toast {
+    right: 0;
+    bottom: 0;
+    max-width: 100vw;
+  }
+
+  .kary-toast-image {
+    width: 280px;
+    height: 300px;
+    margin-bottom: -8px;
+  }
+
+  .kary-toast-bubble {
+    max-width: 180px;
+    margin-right: -100px;
+    margin-bottom: 215px;
+    padding: 12px 14px;
+  }
+
+  .kary-toast-content p {
+    font-size: 12px;
+  }
+}
+/* Kary modal - seamless mascot positioning */
+
+.kary-modal {
+  position: relative;
+  overflow: visible;
+  margin-top: 190px;
+  padding-top: 28px;
+}
+
+.kary-modal-art,
+.kary-modal-art.success {
+  position: absolute;
+  top: auto;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 230px;
+  margin: 0;
+  margin-bottom: -2px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.kary-modal-art img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 90%;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+.kary-modal-art.success {
+  height: 250px;
+}
+
+/* Mobile */
+
+@media (max-width: 640px) {
+  .kary-modal {
+    margin-top: 170px;
+    padding-top: 24px;
+  }
+
+  .kary-modal-art {
+    height: 210px;
+  }
+
+  .kary-modal-art.success {
+    height: 230px;
+  }
+}
+
+@media (max-height: 600px) {
+  .kary-modal {
+    margin-top: 100px;
+  }
+
+  .kary-modal-art,
+  .kary-modal-art.success {
+    height: 130px;
+  }
+}
