@@ -73,13 +73,13 @@ export function WaterSummary({ goal, entries, onAdd, onOpen }: Props) {
           </div>
         </div>
       </div>
-
       <div className="water-summary-actions">
-        <button onClick={() => onAdd(250)}>
+        <button className="secondary" onClick={() => onAdd(250)}>
           <Plus size={15} />
           250 mL
         </button>
-        <button onClick={() => onAdd(500)}>
+
+        <button className="secondary" onClick={() => onAdd(500)}>
           <Plus size={15} />
           500 mL
         </button>
