@@ -454,7 +454,12 @@ function App() {
                 <p className="muted">Small, consistent choices add up.</p>
               </div>
 
-              <DateNav date={date} setDate={setDate} />
+              <DateNav
+                date={date}
+                setDate={setDate}
+                foods={data.foods}
+                calorieGoal={data.profile.calories}
+              />
             </div>
 
             <section className="overview-grid">
@@ -588,7 +593,12 @@ function App() {
                 <p className="muted">Keep track of what keeps you going.</p>
               </div>
 
-              <DateNav date={date} setDate={setDate} />
+              <DateNav
+                date={date}
+                setDate={setDate}
+                foods={data.foods}
+                calorieGoal={data.profile.calories}
+              />
             </div>
 
             <div className="diary-summary card">
@@ -698,7 +708,12 @@ function App() {
                 <p className="muted">Every sip counts. Keep your hydration on track.</p>
               </div>
 
-              <DateNav date={date} setDate={setDate} />
+              <DateNav
+                date={date}
+                setDate={setDate}
+                foods={data.foods}
+                calorieGoal={data.profile.calories}
+              />
             </div>
 
             <WaterTracker

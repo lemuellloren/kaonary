@@ -1967,6 +1967,7 @@ html[data-theme='light'] .insight-message {
   margin-top: 0;
 }
 
+
 .week-calendar-head {
   display: flex;
   align-items: center;
@@ -2066,10 +2067,9 @@ html[data-theme='light'] .insight-message {
 }
 
 .week-day-today {
-  color: #a8c75a;
+  min-height: 8px;
+  line-height: 8px;
   font-size: 8px;
-  font-weight: 600;
-  line-height: 1;
 }
 
 .week-day.is-today {
@@ -3383,4 +3383,143 @@ html[data-theme='light'] .field-dropdown-option svg {
 
 .over-goal .bar i {
   background: #e65353;
+}
+
+/* Weekly calendar calorie progress ring */
+.week-calendar .week-day-number {
+  --day-progress: 0%;
+  --day-progress-color: #facc15;
+
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.week-calendar .week-day-number.has-calorie-progress {
+  background: conic-gradient(
+    var(--day-progress-color) var(--day-progress),
+    rgba(130, 140, 120, 0.2) 0
+  );
+}
+
+.week-calendar .week-day-number.has-calorie-progress::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #1d1d1d;
+}
+
+.week-calendar .week-day-number strong {
+  position: relative;
+  z-index: 1;
+  font-size: 13px;
+  line-height: 1;
+  color: #f7fbff;
+}
+
+/* Weekly calendar date numbers */
+.week-calendar .week-day,
+.week-calendar .week-day.is-selected {
+  transform: none !important;
+  scale: 1 !important;
+}
+
+.week-calendar .week-day-number {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.week-calendar .week-day-number strong {
+  position: relative;
+  z-index: 1;
+  color: #f7fbff;
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* Calorie progress ring */
+.week-calendar .week-day-number.has-calorie-progress {
+  background: conic-gradient(
+    var(--day-progress-color) var(--day-progress),
+    rgba(130, 140, 120, 0.2) 0
+  );
+}
+
+.week-calendar .week-day-number.has-calorie-progress::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #1d1d1d;
+}
+
+/* Selected date */
+.week-calendar .week-day.is-selected .week-day-number strong {
+  color: #17200b !important;
+}
+
+/* Selected date with calorie progress */
+.week-calendar
+  .week-day.is-selected
+  .week-day-number.has-calorie-progress::before {
+  background: #253900;
+}
+
+.week-calendar
+  .week-day.is-selected
+  .week-day-number.has-calorie-progress strong {
+  color: #ffffff !important;
+}
+
+/* Light theme - inactive dates */
+html[data-theme='light'] .week-calendar .week-day:not(.is-selected) {
+  background: #fff !important;
+  border: 1px solid #e1e5dc !important;
+  color: #252b20 !important;
+}
+
+html[data-theme='light']
+  .week-calendar
+  .week-day:not(.is-selected)
+  .week-day-number strong {
+  color: #252b20;
+}
+
+/* Light theme - calorie progress ring */
+html[data-theme='light']
+  .week-calendar
+  .week-day-number.has-calorie-progress::before {
+  background: #fff;
+}
+
+/* Light theme - selected date */
+html[data-theme='light'] .week-calendar .week-day.is-selected {
+  background: #d5ff5f !important;
+  border: 1px solid #d5ff5f !important;
+  color: #17200b !important;
+}
+
+/* Light theme - selected date with progress */
+html[data-theme='light']
+  .week-calendar
+  .week-day.is-selected
+  .week-day-number.has-calorie-progress::before {
+  background: #526b16;
+}
+
+html[data-theme='light']
+  .week-calendar
+  .week-day.is-selected
+  .week-day-number.has-calorie-progress strong {
+  color: #ffffff !important;
 }

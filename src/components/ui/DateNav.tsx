@@ -1,10 +1,14 @@
 import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { today } from '../../utils/date';
+import type { Food } from '../../types/food';
 
 type DateNavProps = {
   date: string;
   setDate: (value: string) => void;
+  foods: Food[];
+  calorieGoal: number;
 };
 
 const toDateKey = (value: Date): string => {
@@ -15,12 +19,18 @@ const toDateKey = (value: Date): string => {
   return `${year}-${month}-${day}`;
 };
 
-export function DateNav({ date, setDate }: DateNavProps) {
+export function DateNav({ date, setDate, foods, calorieGoal }: DateNavProps) {
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState(() => new Date(`${date}T12:00:00`));
 
   const todayKey = today();
   const selectedDate = new Date(`${date}T12:00:00`);
+  const goal = Math.max(1, calorieGoal);
+
+  const caloriesByDate = foods.reduce<Record<string, number>>((totals, food) => {
+    totals[food.date] = (totals[food.date] ?? 0) + food.calories;
+    return totals;
+  }, {});
 
   const weekStart = new Date(selectedDate);
   weekStart.setDate(selectedDate.getDate() - selectedDate.getDay());
@@ -190,6 +200,18 @@ export function DateNav({ date, setDate }: DateNavProps) {
           const isToday = dayKey === todayKey;
           const isFuture = dayKey > todayKey;
 
+          const calories = caloriesByDate[dayKey] ?? 0;
+          const hasProgress = calories > 0;
+          const progress = Math.min((calories / goal) * 100, 100);
+
+          const progressColor =
+            calories > goal ? '#ef6666' : calories >= goal ? '#22c55e' : '#facc15';
+
+          const progressStyle = {
+            '--day-progress': `${progress}%`,
+            '--day-progress-color': progressColor,
+          } as CSSProperties;
+
           return (
             <button
               key={dayKey}
@@ -199,21 +221,28 @@ export function DateNav({ date, setDate }: DateNavProps) {
                 .join(' ')}
               disabled={isFuture}
               onClick={() => setDate(dayKey)}
-              aria-label={day.toLocaleDateString('en', {
+              aria-label={`${day.toLocaleDateString('en', {
                 weekday: 'long',
                 month: 'long',
                 day: 'numeric',
                 year: 'numeric',
-              })}
+              })}${hasProgress ? `, ${Math.round(progress)}% of calorie goal` : ', no calories logged'}`}
               aria-pressed={isSelected}
             >
               <span className="week-day-name">
                 {day.toLocaleDateString('en', { weekday: 'short' })}
               </span>
 
-              <strong>{day.getDate()}</strong>
+              <span
+                className={['week-day-number', hasProgress ? 'has-calorie-progress' : '']
+                  .filter(Boolean)
+                  .join(' ')}
+                style={hasProgress ? progressStyle : undefined}
+              >
+                <strong>{day.getDate()}</strong>
+              </span>
 
-              {isToday && <span className="week-day-today">Today</span>}
+              <span className="week-day-today">{isToday ? 'Today' : '\u00A0'}</span>
             </button>
           );
         })}
