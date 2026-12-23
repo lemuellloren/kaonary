@@ -324,9 +324,10 @@ export function Onboarding({
                 value={String(profile.calories)}
                 onChange={(v) => {
                   setAppliedSuggestion(null);
-                  onChange({ calories: safeNumber(v, 500, 10000) });
+                  onChange({ calories: Math.round(safeNumber(v, 500, 10000)) });
                 }}
                 type="number"
+                allowDecimal={false}
               />
 
               <Field

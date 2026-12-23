@@ -7,29 +7,36 @@ export function Field({
   onChange,
   placeholder,
   type = 'text',
+  allowDecimal = true,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
   type?: string;
+  allowDecimal?: boolean;
 }) {
   const isNumeric = type === 'number';
-  const [draft, setDraft] = useState(value);
+  const displayValue =
+    isNumeric && !allowDecimal && value !== '' && Number.isFinite(Number(value))
+      ? String(Math.round(Number(value)))
+      : value;
+
+  const [draft, setDraft] = useState(displayValue);
   const [isEditing, setIsEditing] = useState(false);
 
   useEffect(() => {
     if (!isEditing) {
-      setDraft(value);
+      setDraft(displayValue);
     }
-  }, [value, isEditing]);
+  }, [displayValue, isEditing]);
 
   return (
     <label className="field">
       <span>{label}</span>
       <input
         type={isNumeric ? 'text' : type}
-        inputMode={isNumeric ? 'decimal' : undefined}
+        inputMode={isNumeric ? (allowDecimal ? 'decimal' : 'numeric') : undefined}
         value={isNumeric ? draft : value}
         placeholder={placeholder}
         onFocus={() => {
@@ -39,8 +46,8 @@ export function Field({
           const next = e.target.value;
 
           if (isNumeric) {
-            // Allow empty values and decimal numbers while editing.
-            if (!/^\d*\.?\d*$/.test(next)) return;
+            const valid = allowDecimal ? /^\d*\.?\d*$/ : /^\d*$/;
+            if (!valid.test(next)) return;
             setDraft(next);
           }
 
@@ -51,8 +58,16 @@ export function Field({
 
           setIsEditing(false);
 
-          // Restore the last valid value if the field is left empty.
-          if (!draft) setDraft(value);
+          if (!draft) {
+            setDraft(displayValue);
+            return;
+          }
+
+          if (!allowDecimal) {
+            const normalized = String(Math.round(Number(draft)));
+            setDraft(normalized);
+            onChange(normalized);
+          }
         }}
       />
     </label>

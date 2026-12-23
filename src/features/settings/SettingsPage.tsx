@@ -97,8 +97,16 @@ export function SettingsPage({
               key={key}
               label={label}
               value={String(profile[key])}
-              onChange={(v) => update({ [key]: safeNumber(v, 0, 10000) } as Partial<Profile>)}
+              onChange={(v) =>
+                update({
+                  [key]:
+                    key === 'calories'
+                      ? Math.round(safeNumber(v, 0, 10000))
+                      : safeNumber(v, 0, 10000),
+                } as Partial<Profile>)
+              }
               type="number"
+              allowDecimal={key !== 'calories'}
             />
           ))}
         </div>

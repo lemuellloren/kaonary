@@ -55,7 +55,7 @@ export function FoodModal({
             id: initial?.id,
             name,
             meal,
-            calories: safeNumber(calories),
+            calories: Math.round(safeNumber(calories)),
             protein: safeNumber(protein),
             carbs: safeNumber(carbs),
             fat: safeNumber(fat),
@@ -138,7 +138,13 @@ export function FoodModal({
         </label>
 
         <div className="field-grid">
-          <Field label="Calories (kcal)" value={calories} onChange={setCalories} type="number" />
+          <Field
+            label="Calories (kcal)"
+            value={calories}
+            onChange={setCalories}
+            type="number"
+            allowDecimal={false}
+          />
           <Field label="Protein (g)" value={protein} onChange={setProtein} type="number" />
           <Field label="Carbs (g)" value={carbs} onChange={setCarbs} type="number" />
           <Field label="Fat (g)" value={fat} onChange={setFat} type="number" />
