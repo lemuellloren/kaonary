@@ -1653,8 +1653,9 @@ html[data-theme='light'] .validation-message {
 }
 @media (max-width: 640px) {
   .calendar-popover {
-    left: 0;
-    right: auto;
+    left: auto;
+    right: 0;
+    top: unset;
     width: min(286px, calc(100vw - 34px));
   }
   .date-nav-wrap {
@@ -1983,6 +1984,7 @@ html[data-theme='light'] .insight-message {
 }
 
 .week-calendar-controls {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 7px;
