@@ -1,4 +1,3 @@
-
 /* ========================================
    Kaonary v1.4.0 — Water Tracker
 ======================================== */
@@ -351,10 +350,7 @@
   width: 86px;
   height: 86px;
   flex-basis: 86px;
-  background: conic-gradient(
-    var(--water-accent) var(--water-progress),
-    #303a40 0
-  );
+  background: conic-gradient(var(--water-accent) var(--water-progress), #303a40 0);
 }
 
 .water-summary-ring::before {
