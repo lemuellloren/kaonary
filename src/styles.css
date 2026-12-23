@@ -663,15 +663,20 @@ button {
 }
 .step-dots {
   display: flex;
+  width: 100%;
   gap: 7px;
-  margin-bottom: 40px;
+  margin-top: 24px;
+  margin-bottom: 0;
 }
+
 .step-dots i {
-  width: 32px;
+  flex: 1;
+  min-width: 0;
   height: 4px;
   border-radius: 10px;
   background: #343832;
 }
+
 .step-dots i.done {
   background: #d5ff5f;
 }
@@ -1966,7 +1971,6 @@ html[data-theme='light'] .insight-message {
   min-width: 0;
   margin-top: 0;
 }
-
 
 .week-calendar-head {
   display: flex;
@@ -3469,15 +3473,11 @@ html[data-theme='light'] .field-dropdown-option svg {
 }
 
 /* Selected date with calorie progress */
-.week-calendar
-  .week-day.is-selected
-  .week-day-number.has-calorie-progress::before {
+.week-calendar .week-day.is-selected .week-day-number.has-calorie-progress::before {
   background: #253900;
 }
 
-.week-calendar
-  .week-day.is-selected
-  .week-day-number.has-calorie-progress strong {
+.week-calendar .week-day.is-selected .week-day-number.has-calorie-progress strong {
   color: #ffffff !important;
 }
 
@@ -3488,17 +3488,12 @@ html[data-theme='light'] .week-calendar .week-day:not(.is-selected) {
   color: #252b20 !important;
 }
 
-html[data-theme='light']
-  .week-calendar
-  .week-day:not(.is-selected)
-  .week-day-number strong {
+html[data-theme='light'] .week-calendar .week-day:not(.is-selected) .week-day-number strong {
   color: #252b20;
 }
 
 /* Light theme - calorie progress ring */
-html[data-theme='light']
-  .week-calendar
-  .week-day-number.has-calorie-progress::before {
+html[data-theme='light'] .week-calendar .week-day-number.has-calorie-progress::before {
   background: #fff;
 }
 
@@ -3520,6 +3515,145 @@ html[data-theme='light']
 html[data-theme='light']
   .week-calendar
   .week-day.is-selected
-  .week-day-number.has-calorie-progress strong {
+  .week-day-number.has-calorie-progress
+  strong {
   color: #ffffff !important;
+}
+
+/* Kary page header */
+.kary-page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 24px;
+  margin-bottom: 24px;
+}
+.kary-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  min-height: 156px;
+  padding: 24px;
+  border: 1px solid #343d25;
+  border-radius: 20px;
+  background: linear-gradient(110deg, #191e14, #28351a);
+}
+.kary-banner-content {
+  position: relative;
+  z-index: 1;
+  max-width: 65%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.kary-banner-content h1 {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 8px 0;
+}
+.kary-banner-content h1 em {
+  color: #d5ff5f;
+  font-style: normal;
+}
+.kary-banner-content .muted {
+  color: #b5bfb0;
+  font-size: 14px;
+}
+.kary-banner-image {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 34%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom right;
+  pointer-events: none;
+  user-select: none;
+}
+.kary-header-actions {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+html[data-theme='light'] .kary-banner {
+  background: linear-gradient(110deg, #f5f9eb, #e6f4ce);
+  border-color: #dce8cb;
+  color: #17200b;
+}
+html[data-theme='light'] .kary-banner-content h1 em {
+  color: #52751b;
+}
+html[data-theme='light'] .kary-banner-content .muted {
+  color: #52604a;
+}
+@media (max-width: 640px) {
+  .kary-page-header {
+    padding-top: 16px;
+  }
+  .kary-banner {
+    min-height: 148px;
+    padding: 16px;
+    border-radius: 16px;
+  }
+  .kary-banner-content {
+    max-width: 60%;
+  }
+  .kary-banner-content h1 {
+    font-size: 20px;
+  }
+  .kary-banner-content .muted {
+    font-size: 12px;
+  }
+  .kary-banner-image {
+    width: 38%;
+  }
+  .kary-header-actions {
+    justify-content: center;
+  }
+}
+/* Kary mascot pop-out effect */
+
+.kary-banner {
+  position: relative;
+  overflow: visible;
+  margin-top: 32px;
+}
+
+.kary-banner-image {
+  position: absolute;
+  bottom: -6px;
+  right: 12px;
+  width: auto;
+  height: 140%;
+  max-width: none;
+  object-fit: unset;
+  pointer-events: none;
+  user-select: none;
+}
+
+.kary-banner-content {
+  position: relative;
+  z-index: 1;
+  max-width: 55%;
+}
+
+.kary-banner-content h1 em {
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .kary-banner {
+    margin-top: 28px;
+  }
+
+  .kary-banner-image {
+    bottom: -6px;
+    right: 0;
+    height: 135%;
+  }
+
+  .kary-banner-content {
+    max-width: 52%;
+  }
 }

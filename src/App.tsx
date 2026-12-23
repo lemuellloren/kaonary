@@ -25,6 +25,7 @@ import { today } from './utils/date';
 import { safeNumber, fmt } from './utils/number';
 import { Onboarding } from './features/onboarding/Onboarding';
 import { DateNav } from './components/ui/DateNav';
+import { PageHeader } from './components/ui/PageHeader';
 import { MacroCard, FoodList, RecentFoods } from './features/dashboard/components/DashboardParts';
 import { FoodModal } from './features/food/FoodModal';
 import { Progress } from './features/progress/Progress';
@@ -444,23 +445,24 @@ function App() {
 
         {tab === 'home' && (
           <>
-            <div className="page-head">
-              <div>
-                <p className="eyebrow">YOUR DAILY CHECK-IN</p>
-                <h1>
+            <PageHeader
+              page="dashboard"
+              eyebrow="YOUR DAILY CHECK-IN"
+              title={
+                <>
                   Good day, {data.profile.name.trim().split(' ')[0] || 'there'}.{' '}
                   <em>Let's fuel up.</em>
-                </h1>
-                <p className="muted">Small, consistent choices add up.</p>
-              </div>
-
+                </>
+              }
+              message="Let's get stronger, bro!"
+            >
               <DateNav
                 date={date}
                 setDate={setDate}
                 foods={data.foods}
                 calorieGoal={data.profile.calories}
               />
-            </div>
+            </PageHeader>
 
             <section className="overview-grid">
               <div className={`card calorie-card ${overGoal ? 'over-goal' : ''}`}>
@@ -584,22 +586,23 @@ function App() {
 
         {tab === 'diary' && (
           <>
-            <div className="page-head">
-              <div>
-                <p className="eyebrow">YOUR MEALS, YOUR WAY</p>
-                <h1>
+            <PageHeader
+              page="diary"
+              eyebrow="YOUR MEALS, YOUR WAY"
+              title={
+                <>
                   Food <em>diary.</em>
-                </h1>
-                <p className="muted">Keep track of what keeps you going.</p>
-              </div>
-
+                </>
+              }
+              message="Fuel your gains."
+            >
               <DateNav
                 date={date}
                 setDate={setDate}
                 foods={data.foods}
                 calorieGoal={data.profile.calories}
               />
-            </div>
+            </PageHeader>
 
             <div className="diary-summary card">
               <div>
@@ -699,22 +702,23 @@ function App() {
 
         {tab === 'water' && (
           <>
-            <div className="page-head">
-              <div>
-                <p className="eyebrow">STAY HYDRATED</p>
-                <h1>
+            <PageHeader
+              page="water"
+              eyebrow="STAY HYDRATED"
+              title={
+                <>
                   Water <em>tracker.</em>
-                </h1>
-                <p className="muted">Every sip counts. Keep your hydration on track.</p>
-              </div>
-
+                </>
+              }
+              message="Stay hydrated, bro!"
+            >
               <DateNav
                 date={date}
                 setDate={setDate}
                 foods={data.foods}
                 calorieGoal={data.profile.calories}
               />
-            </div>
+            </PageHeader>
 
             <WaterTracker
               date={date}

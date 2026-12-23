@@ -1,6 +1,7 @@
 import { Download, LockKeyhole, Moon, ShieldCheck, Sun, Target, Trash2 } from 'lucide-react';
 import type { Profile } from '../../types/profile';
 import { Dropdown, Field } from '../../components/ui/Field';
+import { PageHeader } from '../../components/ui/PageHeader';
 import { safeNumber } from '../../utils/number';
 
 const genderOptions = [
@@ -33,15 +34,16 @@ export function SettingsPage({
 }) {
   return (
     <>
-      <div className="page-head">
-        <div>
-          <p className="eyebrow">MAKE KAONARY YOURS</p>
-          <h1>
-            App <em>settings.</em>
-          </h1>
-          <p className="muted">Manage your profile, goals, and personal data.</p>
-        </div>
-      </div>
+      <PageHeader
+        page="settings"
+        eyebrow="YOUR APP, YOUR RULES"
+        title={
+          <>
+            Your <em>settings.</em>
+          </>
+        }
+        message="Make it yours."
+      />
 
       <div className="settings-section card">
         <div className="settings-title">
@@ -136,6 +138,7 @@ export function SettingsPage({
           <button className={theme === 'dark' ? 'chosen' : ''} onClick={() => setTheme('dark')}>
             <Moon size={17} /> Dark mode
           </button>
+
           <button className={theme === 'light' ? 'chosen' : ''} onClick={() => setTheme('light')}>
             <Sun size={17} /> Light mode
           </button>
@@ -164,6 +167,7 @@ export function SettingsPage({
           <button className="secondary" onClick={exportData}>
             <Download size={16} /> Export backup
           </button>
+
           <label className="secondary upload-btn">
             Import backup
             <input

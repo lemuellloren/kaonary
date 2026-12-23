@@ -4,6 +4,7 @@ import { Activity, ArrowLeft, ArrowRight, Check, LockKeyhole, Target } from 'luc
 import type { Profile } from '../../types/profile';
 import { safeNumber, fmt } from '../../utils/number';
 import { Dropdown, Field } from '../../components/ui/Field';
+import { PageHeader } from '../../components/ui/PageHeader';
 
 const activityMultipliers: Record<Profile['activityLevel'], number> = {
   Sedentary: 1.2,
@@ -127,25 +128,18 @@ export function Onboarding({
       </div>
 
       <div className="onboard-content">
-        <div className="step-dots">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <i key={i} className={i <= step ? 'done' : ''} />
-          ))}
-        </div>
-
         {step === 0 && (
           <>
-            <div className="welcome-symbol">
-              <img src="/favicon.svg" alt="Kaonary" />
-            </div>
-
-            <p className="eyebrow">EAT SMART. TRACK BETTER.</p>
-
-            <h1>
-              Build better habits.
-              <br />
-              <em>One meal at a time.</em>
-            </h1>
+            <PageHeader
+              page="onboarding"
+              eyebrow="YOUR FITNESS JOURNEY STARTS HERE"
+              title={
+                <>
+                  Welcome to <em>KAONARY!</em>
+                </>
+              }
+              message="Let's build a stronger you."
+            />
 
             <p className="muted wide">
               A simple space to track your food, understand your nutrition, and stay consistent with
@@ -361,17 +355,16 @@ export function Onboarding({
 
         {step === 4 && (
           <>
-            <div className="welcome-symbol success">
-              <Check size={38} />
-            </div>
-
-            <p className="eyebrow">YOU'RE ALL SET</p>
-
-            <h1>
-              Let's make every
-              <br />
-              <em>meal count.</em>
-            </h1>
+            <PageHeader
+              page="onboarding-success"
+              eyebrow="YOU'RE ALL SET"
+              title={
+                <>
+                  Let's make every <em>meal count.</em>
+                </>
+              }
+              message="You got this, bro!"
+            />
 
             <p className="muted wide">
               Your Kaonary space is ready. Your food diary and progress are stored locally on this
@@ -402,6 +395,12 @@ export function Onboarding({
             {validation}
           </p>
         )}
+
+        <div className="step-dots">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <i key={i} className={i <= step ? 'done' : ''} />
+          ))}
+        </div>
       </div>
 
       <div className="onboard-footer">
