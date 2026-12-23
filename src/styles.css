@@ -1429,9 +1429,7 @@ html[data-theme='light'] .sidebar-add {
   position: relative;
   z-index: 12;
 }
-.date-picker-trigger {
-  cursor: pointer;
-}
+
 .calendar-caret {
   opacity: 0.65;
 }
