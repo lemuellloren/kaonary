@@ -1,6 +1,6 @@
 import { Plus, Settings, Trash2, Utensils } from 'lucide-react';
 import type { Food } from '../../../types/food';
-import { fmt } from '../../../utils/number';
+import { fmt, fmtDecimal } from '../../../utils/number';
 
 const macroColors: Record<string, string> = {
   protein: '#60A5FA',
@@ -26,7 +26,7 @@ export function MacroCard({
     <div className="card macro-card">
       <span>{label.toUpperCase()}</span>
       <strong>
-        {fmt(value)}
+        {fmtDecimal(value)}
         <small>
           {' '}
           / {fmt(target)}
@@ -71,7 +71,8 @@ export function FoodList({
           <div className="food-info">
             <b>{f.name}</b>
             <span>
-              {f.meal} · P {fmt(f.protein)}g · C {fmt(f.carbs)}g · F {fmt(f.fat)}g
+              {f.meal} · P {fmtDecimal(f.protein)}g · C {fmtDecimal(f.carbs)}g · F{' '}
+              {fmtDecimal(f.fat)}g
             </span>
           </div>
           <strong className="food-kcal">
@@ -115,7 +116,8 @@ export function RecentFoods({ foods, onAdd }: { foods: Food[]; onAdd: (f: Food) 
           <div className="food-info">
             <b>{f.name}</b>
             <span>
-              {f.calories} kcal · P {f.protein}g · C {f.carbs}g · F {f.fat}g
+              {fmt(f.calories)} kcal · P {fmtDecimal(f.protein)}g · C {fmtDecimal(f.carbs)}g · F{' '}
+              {fmtDecimal(f.fat)}g
             </span>
           </div>
           <button className="quick-add-btn" onClick={() => onAdd(f)}>

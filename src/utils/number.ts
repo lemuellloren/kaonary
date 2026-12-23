@@ -5,3 +5,8 @@ export const safeNumber = (value: string | number, min = 0, max = 100000): numbe
 
 export const fmt = (value: number): string =>
   Math.round(Number.isFinite(value) ? value : 0).toLocaleString();
+
+export const fmtDecimal = (value: number): string =>
+  (Number.isFinite(value) ? value : 0).toLocaleString(undefined, {
+    maximumFractionDigits: 2,
+  });

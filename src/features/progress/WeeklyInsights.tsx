@@ -1,7 +1,7 @@
 import { CalendarCheck, Flame, TrendingUp } from 'lucide-react';
 import type { Food } from '../../types/food';
 import { today } from '../../utils/date';
-import { fmt } from '../../utils/number';
+import { fmt, fmtDecimal } from '../../utils/number';
 
 type DaySummary = { date: string; calories: number; protein: number; carbs: number; fat: number };
 
@@ -12,6 +12,7 @@ const getRecentDays = (foods: Food[]): DaySummary[] => {
     date.setDate(end.getDate() - (6 - index));
     const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
     const entries = foods.filter((food) => food.date === key);
+
     return entries.reduce<DaySummary>(
       (summary, food) => ({
         ...summary,
@@ -29,19 +30,19 @@ export function WeeklyInsights({ foods, target }: { foods: Food[]; target: numbe
   const days = getRecentDays(foods);
   const loggedDays = days.filter((day) => day.calories > 0);
   const count = loggedDays.length;
+
   const averageCalories = count
     ? Math.round(loggedDays.reduce((sum, day) => sum + day.calories, 0) / count)
     : 0;
-  const averageProtein = count
-    ? Math.round(loggedDays.reduce((sum, day) => sum + day.protein, 0) / count)
-    : 0;
-  const averageCarbs = count
-    ? Math.round(loggedDays.reduce((sum, day) => sum + day.carbs, 0) / count)
-    : 0;
-  const averageFat = count
-    ? Math.round(loggedDays.reduce((sum, day) => sum + day.fat, 0) / count)
-    : 0;
+
+  const averageProtein = count ? loggedDays.reduce((sum, day) => sum + day.protein, 0) / count : 0;
+
+  const averageCarbs = count ? loggedDays.reduce((sum, day) => sum + day.carbs, 0) / count : 0;
+
+  const averageFat = count ? loggedDays.reduce((sum, day) => sum + day.fat, 0) / count : 0;
+
   const consistency = Math.round((count / 7) * 100);
+
   const message =
     count === 0
       ? 'Start logging meals to unlock your weekly nutrition insights.'
@@ -61,6 +62,7 @@ export function WeeklyInsights({ foods, target }: { foods: Food[]; target: numbe
         </div>
         <TrendingUp size={20} />
       </div>
+
       <div className="insights-metrics">
         <div>
           <span>
@@ -72,6 +74,7 @@ export function WeeklyInsights({ foods, target }: { foods: Food[]; target: numbe
           </strong>
           <i>{consistency}% consistency</i>
         </div>
+
         <div>
           <span>
             <Flame size={14} /> AVG. CALORIES
@@ -87,20 +90,22 @@ export function WeeklyInsights({ foods, target }: { foods: Food[]; target: numbe
           </i>
         </div>
       </div>
+
       <div className="insights-macros">
         <div>
           <span>AVG. PROTEIN</span>
-          <b>{fmt(averageProtein)} g</b>
+          <b>{fmtDecimal(averageProtein)} g</b>
         </div>
         <div>
           <span>AVG. CARBS</span>
-          <b>{fmt(averageCarbs)} g</b>
+          <b>{fmtDecimal(averageCarbs)} g</b>
         </div>
         <div>
           <span>AVG. FAT</span>
-          <b>{fmt(averageFat)} g</b>
+          <b>{fmtDecimal(averageFat)} g</b>
         </div>
       </div>
+
       <p className="insight-message" role="status">
         {message}
       </p>
