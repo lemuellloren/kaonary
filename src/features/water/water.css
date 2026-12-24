@@ -3,7 +3,7 @@
 ======================================== */
 
 :root {
-  --water-accent: #55b9f5;
+  --water-accent: var(--hydration-blue);
   --water-accent-soft: rgba(85, 185, 245, 0.12);
 }
 
@@ -392,7 +392,7 @@ html[data-theme='light'] .water-progress-summary h2 small {
 }
 
 html[data-theme='light'] .water-percentage {
-  color: #2586c5;
+  color: var(--hydration-blue-light);
 }
 
 html[data-theme='light'] .water-progress-card .water-bar {
@@ -400,7 +400,7 @@ html[data-theme='light'] .water-progress-card .water-bar {
 }
 
 html[data-theme='light'] .water-progress-card .water-bar i {
-  background: #2586c5;
+  background: var(--hydration-blue-light);
 }
 
 html[data-theme='light'] .water-goal-editor {
@@ -416,7 +416,7 @@ html[data-theme='light'] .water-custom-input input {
 
 html[data-theme='light'] .water-goal-editor input:focus,
 html[data-theme='light'] .water-custom-input input:focus {
-  border-color: #2586c5;
+  border-color: var(--hydration-blue-light);
 }
 
 html[data-theme='light'] .water-goal-toggle,
@@ -448,7 +448,7 @@ html[data-theme='light'] .water-history-item {
 
 html[data-theme='light'] .water-history-icon {
   background: rgba(37, 134, 197, 0.1);
-  color: #2586c5;
+  color: var(--hydration-blue-light);
 }
 
 html[data-theme='light'] .water-history-details strong,
@@ -459,19 +459,19 @@ html[data-theme='light'] .water-empty strong {
 html[data-theme='light'] .water-summary-icon,
 html[data-theme='light'] .water-summary-ring-inner,
 html[data-theme='light'] .water-summary-ring-inner svg {
-  color: #2586c5;
+  color: var(--hydration-blue-light);
 }
 
 html[data-theme='light'] .water-summary-ring {
-  background: conic-gradient(#2586c5 var(--water-progress), #e2eaf0 0);
+  background: conic-gradient(var(--hydration-blue-light) var(--water-progress), #e2eaf0 0);
 }
 
 html[data-theme='light'] .water-summary-ring-inner small {
-  color: #2586c5;
+  color: var(--hydration-blue-light);
 }
 
 html[data-theme='light'] .water-summary-progress-fill {
-  background: #2586c5;
+  background: var(--hydration-blue-light);
 }
 
 /* ========================================

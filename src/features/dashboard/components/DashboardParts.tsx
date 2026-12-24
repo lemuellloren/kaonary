@@ -3,9 +3,9 @@ import type { Food } from '../../../types/food';
 import { fmt, fmtDecimal } from '../../../utils/number';
 
 const macroColors: Record<string, string> = {
-  protein: '#60A5FA',
-  carbs: '#F59E0B',
-  fat: '#F472B6',
+  protein: 'var(--nutrition-protein)',
+  carbs: 'var(--nutrition-carbs)',
+  fat: 'var(--nutrition-fat)',
 };
 
 export function MacroCard({
@@ -20,7 +20,7 @@ export function MacroCard({
   unit: string;
 }) {
   const pct = Math.min(100, Math.round((value / Math.max(1, target)) * 100));
-  const color = macroColors[label.toLowerCase()] ?? '#D5FF5F';
+  const color = macroColors[label.toLowerCase()] ?? 'var(--brand-lime)';
 
   return (
     <div className="card macro-card">

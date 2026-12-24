@@ -47,7 +47,7 @@ button {
   width: 39px;
   height: 39px;
   border-radius: 12px;
-  background: #d5ff5f;
+  background: var(--brand-lime);
   color: #101010;
   font-size: 25px;
   font-weight: 800;
@@ -86,7 +86,7 @@ button {
 }
 .nav-item.active {
   background: #24291a;
-  color: #d5ff5f;
+  color: var(--brand-lime);
 }
 .side-bottom {
   margin-top: auto;
@@ -99,7 +99,7 @@ button {
   font-size: 10px;
 }
 .side-bottom svg {
-  color: #d5ff5f;
+  color: var(--brand-lime);
 }
 .main {
   margin-left: 248px;
@@ -128,7 +128,7 @@ button {
   border: 1px solid #41483a;
   border-radius: 50%;
   background: #24291a;
-  color: #d5ff5f;
+  color: var(--brand-lime);
   font-weight: 700;
 }
 .mobile-brand {
@@ -159,7 +159,7 @@ button {
 .page-head h1 em,
 .onboard-content h1 em {
   font-style: normal;
-  color: #d5ff5f;
+  color: var(--brand-lime);
 }
 .muted {
   color: #858d90;
@@ -230,7 +230,7 @@ button {
   width: 100px;
   height: 100px;
   border-radius: 50%;
-  background: conic-gradient(#d5ff5f var(--progress), #393d34 0);
+  background: conic-gradient(var(--brand-lime) var(--progress), #393d34 0);
   display: grid;
   place-items: center;
   position: relative;
@@ -263,7 +263,7 @@ button {
 .bar i {
   height: 100%;
   display: block;
-  background: #d5ff5f;
+  background: var(--brand-lime);
   border-radius: 20px;
   transition: width 0.2s;
 }
@@ -288,7 +288,7 @@ button {
 .text-action {
   border: 0;
   background: none;
-  color: #d5ff5f;
+  color: var(--brand-lime);
   font-size: 11px;
   display: flex;
   gap: 7px;
@@ -354,11 +354,11 @@ button {
   transition: 0.15s;
 }
 .primary {
-  background: #d5ff5f;
+  background: var(--brand-lime);
   color: #101010;
 }
 .primary:hover {
-  background: #e2ff8e;
+  background: var(--brand-lime-hover);
   transform: translateY(-1px);
 }
 .primary.small {
@@ -387,7 +387,7 @@ button {
   place-items: center;
   border-radius: 11px;
   background: #292e20;
-  color: #d5ff5f;
+  color: var(--brand-lime);
   flex-shrink: 0;
 }
 .food-info {
@@ -462,7 +462,7 @@ button {
   gap: 15px;
 }
 .progress-cards .card > svg {
-  color: #d5ff5f;
+  color: var(--brand-lime);
   margin-bottom: 16px;
 }
 .progress-cards h2 {
@@ -528,7 +528,7 @@ button {
   margin-bottom: 22px;
 }
 .settings-title > svg {
-  color: #d5ff5f;
+  color: var(--brand-lime);
 }
 .field-grid {
   display: grid;
@@ -556,7 +556,7 @@ button {
 .field input:focus,
 .field select:focus,
 .weight-input input:focus {
-  border-color: #d5ff5f;
+  border-color: var(--brand-lime);
 }
 .field input::placeholder {
   color: #5f676a;
@@ -571,7 +571,7 @@ button {
   background: #25291f;
   border: 1px solid #3b442a;
   border-radius: 10px;
-  color: #d5ff5f;
+  color: var(--brand-lime);
 }
 .privacy-note p {
   font-size: 10px;
@@ -678,20 +678,20 @@ button {
 }
 
 .step-dots i.done {
-  background: #d5ff5f;
+  background: var(--brand-lime);
 }
 .welcome-symbol {
   width: 76px;
   height: 76px;
   border-radius: 23px;
   background: #252d19;
-  color: #d5ff5f;
+  color: var(--brand-lime);
   display: grid;
   place-items: center;
   margin-bottom: 30px;
 }
 .welcome-symbol.success {
-  background: #d5ff5f;
+  background: var(--brand-lime);
   color: #101010;
 }
 .onboard-content h1 {
@@ -719,7 +719,7 @@ button {
   font-size: 9px;
 }
 .feature-pills svg {
-  color: #d5ff5f;
+  color: var(--brand-lime);
 }
 .goal-options {
   display: grid;
@@ -738,7 +738,7 @@ button {
   color: #fff;
 }
 .goal-option.chosen {
-  border-color: #d5ff5f;
+  border-color: var(--brand-lime);
   background: #242a1c;
 }
 .goal-icon {
@@ -747,7 +747,7 @@ button {
   display: grid;
   place-items: center;
   background: #2b3023;
-  color: #d5ff5f;
+  color: var(--brand-lime);
   border-radius: 10px;
   font-size: 20px;
 }
@@ -764,7 +764,7 @@ button {
   color: #8e9699;
 }
 .goal-option > svg {
-  color: #d5ff5f;
+  color: var(--brand-lime);
 }
 .hint {
   font-size: 9px;
@@ -802,7 +802,7 @@ button {
 }
 .ready-summary b {
   display: block;
-  color: #d5ff5f;
+  color: var(--brand-lime);
   font-size: 13px;
   margin-top: 8px;
 }
@@ -986,7 +986,7 @@ button {
     font-size: 8px;
   }
   .mobile-nav button.selected {
-    color: #d5ff5f;
+    color: var(--brand-lime);
   }
   .progress-cards {
     gap: 9px;
@@ -1078,7 +1078,7 @@ button {
   border-radius: 50%;
   border: 1px solid #393939;
   background: #1d1d1d;
-  color: #d5ff5f;
+  color: var(--brand-lime);
   display: grid;
   place-items: center;
 }
@@ -1132,7 +1132,7 @@ button {
   padding: 10px 12px;
   border: 1px solid #343434;
   background: #242424;
-  color: #d5ff5f;
+  color: var(--brand-lime);
   border-radius: 9px;
 }
 .quick-food-list button span {
@@ -1150,7 +1150,7 @@ button {
 .quick-add-btn {
   border: 1px solid #52652d;
   background: #282f1d;
-  color: #d5ff5f;
+  color: var(--brand-lime);
   border-radius: 8px;
   padding: 8px 10px;
   display: flex;
@@ -1174,15 +1174,15 @@ button {
   font-size: 11px;
 }
 .theme-options button.chosen {
-  border-color: #d5ff5f;
+  border-color: var(--brand-lime);
   background: #252b1b;
-  color: #d5ff5f;
+  color: var(--brand-lime);
 }
 .stats-panel {
   margin-bottom: 16px;
 }
 .stats-panel .settings-title > svg {
-  color: #d5ff5f;
+  color: var(--brand-lime);
 }
 .stats-metrics {
   display: flex;
@@ -1237,7 +1237,7 @@ button {
 .weekly-bar-track i {
   display: block;
   width: 100%;
-  background: #d5ff5f;
+  background: var(--brand-lime);
   border-radius: 8px 8px 3px 3px;
   min-height: 3px;
 }
@@ -1257,7 +1257,7 @@ button {
   min-width: 52px;
   margin-top: -22px;
   border-radius: 50%;
-  background: #d5ff5f;
+  background: var(--brand-lime);
   color: #101010;
   box-shadow: 0 5px 22px #d5ff5f44;
   display: grid;
@@ -1390,7 +1390,7 @@ html[data-theme='light'] .icon-btn {
   width: 100%;
   border: 0;
   border-radius: 11px;
-  background: #d5ff5f;
+  background: var(--brand-lime);
   color: #101010;
   padding: 13px 15px;
   display: flex;
@@ -1401,11 +1401,11 @@ html[data-theme='light'] .icon-btn {
   font-weight: 700;
 }
 .sidebar-add:hover {
-  background: #e2ff8e;
+  background: var(--brand-lime-hover);
 }
 html[data-theme='light'] .sidebar-add {
   background: #b9e94b;
-  color: #17200b;
+  color: var(--brand-lime-ink);
 }
 
 /* Kaonary brand, calendar and refined light theme */
@@ -1462,7 +1462,7 @@ html[data-theme='light'] .sidebar-add {
 .calendar-foot button {
   border: 0;
   background: #292e20;
-  color: #d5ff5f;
+  color: var(--brand-lime);
   width: 30px;
   height: 30px;
   border-radius: 8px;
@@ -1496,8 +1496,8 @@ html[data-theme='light'] .sidebar-add {
   outline: 1px solid #819b43;
 }
 .calendar-grid button.is-selected {
-  background: #d5ff5f;
-  color: #17200b;
+  background: var(--brand-lime);
+  color: var(--brand-lime-ink);
   font-weight: 700;
 }
 .calendar-foot {
@@ -1682,7 +1682,7 @@ html[data-theme='light'] .validation-message {
 }
 .field select:focus {
   outline: 2px solid #d5ff5f55;
-  border-color: #d5ff5f;
+  border-color: var(--brand-lime);
 }
 html[data-theme='light'] .field select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b6652' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -1715,10 +1715,10 @@ html[data-theme='light'] .field select option {
   background: #e65353;
 }
 .over-goal .card-top svg {
-  color: #ef6666;
+  color: var(--status-danger);
 }
 .over-goal .calorie-row strong {
-  color: #ef6666;
+  color: var(--status-danger);
 }
 .confirm-modal {
   width: min(420px, calc(100vw - 32px));
@@ -1773,11 +1773,11 @@ html[data-theme='light'] .field select option {
 .celebration-icon {
   font-size: 27px;
   background: #303b20;
-  color: #d5ff5f;
+  color: var(--brand-lime);
 }
 .celebration-modal .eyebrow {
   margin: 10px 0 0;
-  color: #d5ff5f;
+  color: var(--brand-lime);
 }
 .celebration-modal .primary {
   width: 100%;
@@ -1816,17 +1816,17 @@ html[data-theme='light'] .celebration-icon {
 .sidebar-add,
 .quick-add-btn,
 .mobile-nav .nav-add {
-  background: #d5ff5f !important;
+  background: var(--brand-lime) !important;
   color: #101010 !important;
-  border: 1px solid #d5ff5f !important;
+  border: 1px solid var(--brand-lime) !important;
 }
 
 .primary:hover,
 .secondary:hover,
 .sidebar-add:hover,
 .quick-add-btn:hover {
-  background: #e2ff8e !important;
-  border-color: #e2ff8e !important;
+  background: var(--brand-lime-hover) !important;
+  border-color: var(--brand-lime-hover) !important;
   color: #101010 !important;
 }
 
@@ -1864,7 +1864,7 @@ html[data-theme='light'] .field select {
   margin: 18px 0;
 }
 .weekly-insights .settings-title > svg {
-  color: #d5ff5f;
+  color: var(--brand-lime);
 }
 .insights-metrics {
   display: grid;
@@ -1890,7 +1890,7 @@ html[data-theme='light'] .field select {
   font-weight: 600;
 }
 .insights-metrics span svg {
-  color: #d5ff5f;
+  color: var(--brand-lime);
 }
 .insights-metrics strong {
   display: block;
@@ -1932,7 +1932,7 @@ html[data-theme='light'] .field select {
   padding: 12px 14px;
   border-radius: 10px;
   background: #24291a;
-  color: #d5ff5f;
+  color: var(--brand-lime);
   font-size: 11px;
   line-height: 1.6;
 }
@@ -2004,7 +2004,7 @@ html[data-theme='light'] .insight-message {
   border: 1px solid #343a30;
   border-radius: 8px;
   background: #242820;
-  color: #d5ff5f;
+  color: var(--brand-lime);
   font-size: 10px;
   font-weight: 600;
   transition:
@@ -2081,9 +2081,9 @@ html[data-theme='light'] .insight-message {
 }
 
 .week-day.is-selected {
-  background: #d5ff5f;
-  border-color: #d5ff5f;
-  color: #17200b;
+  background: var(--brand-lime);
+  border-color: var(--brand-lime);
+  color: var(--brand-lime-ink);
 }
 
 .week-day.is-selected .week-day-name,
@@ -2092,7 +2092,7 @@ html[data-theme='light'] .insight-message {
 }
 
 .week-day.is-selected > strong {
-  color: #17200b;
+  color: var(--brand-lime-ink);
 }
 
 .week-day:disabled {
@@ -2198,10 +2198,10 @@ html[data-theme='light'] .week-day.is-selected > strong {
 }
 
 .week-calendar .week-day.is-selected {
-  background: #d5ff5f !important;
-  background-color: #d5ff5f !important;
-  border: 1px solid #d5ff5f !important;
-  color: #17200b !important;
+  background: var(--brand-lime) !important;
+  background-color: var(--brand-lime) !important;
+  border: 1px solid var(--brand-lime) !important;
+  color: var(--brand-lime-ink) !important;
   opacity: 1 !important;
   box-shadow: none !important;
 }
@@ -2209,7 +2209,7 @@ html[data-theme='light'] .week-day.is-selected > strong {
 .week-calendar .week-day.is-selected > strong,
 .week-calendar .week-day.is-selected .week-day-name,
 .week-calendar .week-day.is-selected .week-day-today {
-  color: #17200b !important;
+  color: var(--brand-lime-ink) !important;
   opacity: 1 !important;
 }
 
@@ -2249,16 +2249,16 @@ html[data-theme='light'] .week-calendar .week-day.is-today:not(.is-selected) .we
 }
 
 html[data-theme='light'] .week-calendar .week-day.is-selected {
-  background: #d5ff5f !important;
-  border-color: #d5ff5f !important;
-  color: #17200b !important;
+  background: var(--brand-lime) !important;
+  border-color: var(--brand-lime) !important;
+  color: var(--brand-lime-ink) !important;
   opacity: 1 !important;
 }
 
 html[data-theme='light'] .week-calendar .week-day.is-selected > strong,
 html[data-theme='light'] .week-calendar .week-day.is-selected .week-day-name,
 html[data-theme='light'] .week-calendar .week-day.is-selected .week-day-today {
-  color: #17200b !important;
+  color: var(--brand-lime-ink) !important;
 }
 
 html[data-theme='light'] .side-bottom svg,
@@ -2309,7 +2309,7 @@ html[data-theme='light'] .quick-food-list button svg {
   place-items: center;
   border-radius: 11px;
   background: #292e20;
-  color: #d5ff5f;
+  color: var(--brand-lime);
 }
 
 .meal-presets-heading-copy {
@@ -2333,7 +2333,7 @@ html[data-theme='light'] .quick-food-list button svg {
   padding: 4px 7px;
   border-radius: 20px;
   background: #292e20;
-  color: #d5ff5f;
+  color: var(--brand-lime);
   text-align: center;
   font-size: 10px;
 }
@@ -2412,7 +2412,7 @@ html[data-theme='light'] .quick-food-list button svg {
 }
 
 .meal-presets-empty-state svg {
-  color: #d5ff5f;
+  color: var(--brand-lime);
 }
 
 .meal-presets-empty-state strong {
@@ -2460,7 +2460,7 @@ html[data-theme='light'] .quick-food-list button svg {
 }
 
 .meal-preset-form > input:focus {
-  border-color: #d5ff5f;
+  border-color: var(--brand-lime);
 }
 
 .meal-preset-food-options {
@@ -2480,7 +2480,7 @@ html[data-theme='light'] .quick-food-list button svg {
 }
 
 .meal-preset-food-option input {
-  accent-color: #d5ff5f;
+  accent-color: var(--brand-lime);
 }
 
 .meal-preset-food-option span {
@@ -2716,7 +2716,7 @@ html[data-theme='light'] .diary-pagination-controls > span {
   flex-shrink: 0;
   border-radius: 10px;
   background: #292e20;
-  color: #d5ff5f;
+  color: var(--brand-lime);
 }
 
 .water-summary-heading .eyebrow {
@@ -2785,7 +2785,7 @@ html[data-theme='light'] .diary-pagination-controls > span {
 .water-summary-progress-fill {
   height: 100%;
   border-radius: 20px;
-  background: #d5ff5f;
+  background: var(--brand-lime);
   transition: width 0.2s ease;
 }
 
@@ -2805,7 +2805,7 @@ html[data-theme='light'] .diary-pagination-controls > span {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: conic-gradient(#d5ff5f var(--water-progress), #393d34 0);
+  background: conic-gradient(var(--brand-lime) var(--water-progress), #393d34 0);
   position: relative;
 }
 
@@ -2822,7 +2822,7 @@ html[data-theme='light'] .diary-pagination-controls > span {
   display: grid;
   justify-items: center;
   gap: 4px;
-  color: #d5ff5f;
+  color: var(--brand-lime);
 }
 
 .water-summary-ring-inner strong {
@@ -2841,9 +2841,9 @@ html[data-theme='light'] .diary-pagination-controls > span {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border: 1px solid #d5ff5f;
+  border: 1px solid var(--brand-lime);
   border-radius: 9px;
-  background: #d5ff5f;
+  background: var(--brand-lime);
   color: #101010;
   font-size: 10px;
   font-weight: 600;
@@ -2851,7 +2851,7 @@ html[data-theme='light'] .diary-pagination-controls > span {
 }
 
 .water-summary-actions button:hover {
-  background: #e2ff8e;
+  background: var(--brand-lime-hover);
 }
 
 /* Light theme */
@@ -2896,9 +2896,9 @@ html[data-theme='light'] .water-summary-ring-inner {
 }
 
 html[data-theme='light'] .water-summary-actions button {
-  background: #d5ff5f;
-  border-color: #d5ff5f;
-  color: #17200b;
+  background: var(--brand-lime);
+  border-color: var(--brand-lime);
+  color: var(--brand-lime-ink);
 }
 
 .ring,
@@ -2936,7 +2936,7 @@ html[data-theme='light'] .water-summary-actions button {
   place-items: center;
   border-radius: 12px;
   background: rgba(213, 255, 95, 0.1);
-  color: #d5ff5f;
+  color: var(--brand-lime);
   border: 1px solid rgba(213, 255, 95, 0.12);
 }
 
@@ -2957,45 +2957,45 @@ html[data-theme='light'] .water-summary-actions button {
 }
 
 .over-goal .calorie-card-icon {
-  color: #ef6666;
+  color: var(--status-danger);
   background: rgba(230, 83, 83, 0.1);
   border-color: rgba(230, 83, 83, 0.15);
 }
 
 .water-summary-icon {
-  color: #55b9f5;
+  color: var(--hydration-blue);
   background: rgba(85, 185, 245, 0.12);
   border-color: rgba(85, 185, 245, 0.15);
 }
 
 .water-summary-ring {
-  background: conic-gradient(#55b9f5 var(--water-progress), #303a40 0);
+  background: conic-gradient(var(--hydration-blue) var(--water-progress), #303a40 0);
 }
 
 .water-summary-progress-fill {
-  background: #55b9f5;
+  background: var(--hydration-blue);
 }
 
 .water-summary-ring-inner strong {
-  color: #55b9f5;
+  color: var(--hydration-blue);
 }
 
 html[data-theme='light'] .water-summary-icon {
-  color: #2586c5;
+  color: var(--hydration-blue-light);
   background: rgba(37, 134, 197, 0.1);
   border-color: rgba(37, 134, 197, 0.15);
 }
 
 html[data-theme='light'] .water-summary-ring {
-  background: conic-gradient(#2586c5 var(--water-progress), #e2eaf0 0);
+  background: conic-gradient(var(--hydration-blue-light) var(--water-progress), #e2eaf0 0);
 }
 
 html[data-theme='light'] .water-summary-progress-fill {
-  background: #2586c5;
+  background: var(--hydration-blue-light);
 }
 
 html[data-theme='light'] .water-summary-ring-inner strong {
-  color: #2586c5;
+  color: var(--hydration-blue-light);
 }
 
 .calorie-card .ring,
@@ -3066,7 +3066,7 @@ html[data-theme='light'] .water-summary-ring-inner strong {
 }
 
 .calorie-suggestion strong {
-  color: #facc15;
+  color: var(--nutrition-calories);
   font-size: 24px;
   font-weight: 800;
 }
@@ -3124,9 +3124,9 @@ html[data-theme='light'] .water-summary-ring-inner strong {
   min-height: 40px;
   flex-shrink: 0;
   padding: 10px 15px;
-  border: 1px solid #d5ff5f !important;
+  border: 1px solid var(--brand-lime) !important;
   border-radius: 9px;
-  background: #d5ff5f !important;
+  background: var(--brand-lime) !important;
   color: #101010 !important;
   display: inline-flex;
   align-items: center;
@@ -3138,8 +3138,8 @@ html[data-theme='light'] .water-summary-ring-inner strong {
 }
 
 .calorie-suggestion-button:hover:not(:disabled) {
-  background: #e2ff8e !important;
-  border-color: #e2ff8e !important;
+  background: var(--brand-lime-hover) !important;
+  border-color: var(--brand-lime-hover) !important;
   transform: translateY(-1px);
 }
 
@@ -3223,7 +3223,7 @@ html[data-theme='light'] .calorie-suggestion-button.is-applied:disabled {
 
 .field-dropdown-trigger:hover,
 .field-dropdown.is-open .field-dropdown-trigger {
-  border-color: #d5ff5f;
+  border-color: var(--brand-lime);
 }
 
 .field-dropdown-trigger > span {
@@ -3295,13 +3295,13 @@ html[data-theme='light'] .calorie-suggestion-button.is-applied:disabled {
 
 .field-dropdown-option.is-selected {
   background: #292e20;
-  color: #d5ff5f;
+  color: var(--brand-lime);
   font-weight: 600;
 }
 
 .field-dropdown-option svg {
   flex: 0 0 auto;
-  color: #d5ff5f;
+  color: var(--brand-lime);
 }
 
 @keyframes dropdown-open {
@@ -3362,21 +3362,21 @@ html[data-theme='light'] .field-dropdown-option svg {
 }
 
 .calorie-card-icon {
-  color: #facc15;
+  color: var(--nutrition-calories);
   background: rgba(250, 204, 21, 0.1);
   border-color: rgba(250, 204, 21, 0.15);
 }
 
 .calorie-card .ring {
-  background: conic-gradient(#facc15 var(--progress), #393d34 0);
+  background: conic-gradient(var(--nutrition-calories) var(--progress), #393d34 0);
 }
 
 .calorie-card .bar i {
-  background: #facc15;
+  background: var(--nutrition-calories);
 }
 
 .over-goal .calorie-card-icon {
-  color: #ef6666;
+  color: var(--status-danger);
   background: rgba(230, 83, 83, 0.1);
   border-color: rgba(230, 83, 83, 0.15);
 }
@@ -3392,7 +3392,7 @@ html[data-theme='light'] .field-dropdown-option svg {
 /* Weekly calendar calorie progress ring */
 .week-calendar .week-day-number {
   --day-progress: 0%;
-  --day-progress-color: #facc15;
+  --day-progress-color: var(--nutrition-calories);
 
   width: 34px;
   height: 34px;
@@ -3469,7 +3469,7 @@ html[data-theme='light'] .field-dropdown-option svg {
 
 /* Selected date */
 .week-calendar .week-day.is-selected .week-day-number strong {
-  color: #17200b !important;
+  color: var(--brand-lime-ink) !important;
 }
 
 /* Selected date with calorie progress */
@@ -3499,9 +3499,9 @@ html[data-theme='light'] .week-calendar .week-day-number.has-calorie-progress::b
 
 /* Light theme - selected date */
 html[data-theme='light'] .week-calendar .week-day.is-selected {
-  background: #d5ff5f !important;
-  border: 1px solid #d5ff5f !important;
-  color: #17200b !important;
+  background: var(--brand-lime) !important;
+  border: 1px solid var(--brand-lime) !important;
+  color: var(--brand-lime-ink) !important;
 }
 
 /* Light theme - selected date with progress */
@@ -3553,7 +3553,7 @@ html[data-theme='light']
   margin: 8px 0;
 }
 .kary-banner-content h1 em {
-  color: #d5ff5f;
+  color: var(--brand-lime);
   font-style: normal;
 }
 .kary-banner-content .muted {
@@ -3579,7 +3579,7 @@ html[data-theme='light']
 html[data-theme='light'] .kary-banner {
   background: linear-gradient(110deg, #f5f9eb, #e6f4ce);
   border-color: #dce8cb;
-  color: #17200b;
+  color: var(--brand-lime-ink);
 }
 html[data-theme='light'] .kary-banner-content h1 em {
   color: #52751b;
@@ -3797,7 +3797,7 @@ html[data-theme='light'] .kary-banner-content .muted {
 .kary-toast-content strong {
   display: block;
   margin-bottom: 4px;
-  color: #d5ff5f;
+  color: var(--brand-lime);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.5px;
