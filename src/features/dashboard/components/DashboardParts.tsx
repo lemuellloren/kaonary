@@ -54,6 +54,15 @@ export function TrackingOverview({
 }
 
 export function NutritionSummary({ totals, targets }: { totals: Nutrition; targets: Nutrition }) {
+  const status =
+    targets.calories > 0
+      ? totals.calories > targets.calories
+        ? ' is-over-goal'
+        : totals.calories === targets.calories
+          ? ' is-goal-reached'
+          : ''
+      : '';
+
   const macros = [
     { label: 'Protein', key: 'protein', color: 'var(--nutrition-protein)' },
     { label: 'Carbs', key: 'carbs', color: 'var(--nutrition-carbs)' },
@@ -61,7 +70,10 @@ export function NutritionSummary({ totals, targets }: { totals: Nutrition; targe
   ] as const;
 
   return (
-    <section className="card tracking-summary nutrition-summary" aria-label="Daily nutrition">
+    <section
+      className={`card tracking-summary nutrition-summary${status}`}
+      aria-label="Daily nutrition"
+    >
       <div className="tracking-heading">
         <h2>
           <Flame size={19} aria-hidden="true" /> Calories

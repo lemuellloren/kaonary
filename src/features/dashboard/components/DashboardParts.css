@@ -355,3 +355,12 @@ html[data-theme='light'] .empty-icon {
     padding: 7px;
   }
 }
+
+/* Match the calendar's calorie goal colors without changing the hydration card. */
+.nutrition-summary.tracking-summary.card.is-goal-reached {
+  --tracking-accent: var(--status-success);
+}
+
+.nutrition-summary.tracking-summary.card.is-over-goal {
+  --tracking-accent: var(--status-danger);
+}
