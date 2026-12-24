@@ -2,6 +2,7 @@ import { ArrowRight, Droplets, Plus } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import type { WaterEntry } from '../../../types/app';
 import { fmt } from '../../../utils/number';
+import './WaterSummary.css';
 
 type Props = {
   goal: number;
