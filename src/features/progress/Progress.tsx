@@ -7,6 +7,7 @@ import { safeNumber, fmt } from '../../utils/number';
 import { today } from '../../utils/date';
 import { WeeklyInsights } from './WeeklyInsights';
 import { PageHeader } from '../../components/ui/PageHeader';
+import './Progress.css';
 
 export function Progress({
   data,
