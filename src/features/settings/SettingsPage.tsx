@@ -3,6 +3,7 @@ import type { Profile } from '../../types/profile';
 import { Dropdown, Field } from '../../components/ui/Field';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { safeNumber } from '../../utils/number';
+import './SettingsPage.css';
 
 const genderOptions = [
   { label: 'Male', value: 'Male' },

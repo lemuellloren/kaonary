@@ -1,0 +1,108 @@
+/* Settings page */
+
+.settings-section.card {
+  margin-bottom: 16px;
+}
+
+.privacy-note {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  background: #25291f;
+  border: 1px solid #3b442a;
+  border-radius: 10px;
+  color: var(--brand-lime);
+}
+
+.privacy-note p {
+  font-size: 10px;
+  line-height: 1.7;
+  color: #b7c09f;
+  margin: 0;
+}
+
+.privacy-note b {
+  color: #e7ffb0;
+}
+
+.settings-actions {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.upload-btn {
+  cursor: pointer;
+}
+
+.upload-btn input {
+  display: none;
+}
+
+.danger-action {
+  border: 0;
+  background: none;
+  color: #ff8b8b;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  padding: 8px 0;
+}
+
+.version-note {
+  text-align: center;
+  color: #626a6d;
+  font-size: 8px;
+  letter-spacing: 1.4px;
+  margin: 25px 0;
+}
+
+.theme-options {
+  display: flex;
+  gap: 10px;
+}
+
+.theme-options button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid #383838;
+  background: #151515;
+  color: #aab1b3;
+  font-size: 11px;
+}
+
+.theme-options button.chosen {
+  border-color: var(--brand-lime);
+  background: #252b1b;
+  color: var(--brand-lime);
+}
+
+html[data-theme='light'] .theme-options button {
+  background: #f4f6f0;
+  color: #454d3e;
+  border-color: #dfe3d9;
+}
+
+html[data-theme='light'] .theme-options button.chosen {
+  background: #eff7df;
+  border-color: #8cab3d;
+  color: #405c0c;
+}
+
+html[data-theme='light'] .theme-options button.chosen svg {
+  color: #5c7e12;
+}
+
+@media (max-width: 640px) {
+  .settings-section.card {
+    padding: 16px;
+  }
+
+  .settings-actions {
+    flex-wrap: wrap;
+  }
+}
