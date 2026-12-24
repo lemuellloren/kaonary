@@ -1,5 +1,6 @@
 import confirmation from '../../assets/kary/confirmation.webp';
 import celebration from '../../assets/kary/celebration.webp';
+import './Modals.css';
 
 export function ConfirmModal({
   title,
