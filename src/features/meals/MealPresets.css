@@ -1,0 +1,327 @@
+/* Meal Presets */
+.meal-presets.card {
+  margin-top: 18px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.meal-presets-heading {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.meal-presets-heading-icon,
+.meal-preset-item-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #292e20;
+  color: var(--brand-lime);
+}
+
+.meal-presets-heading-copy {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+
+.meal-presets-heading-copy strong {
+  font-size: 13px;
+}
+
+.meal-presets-heading-copy small,
+.meal-preset-item-info small {
+  color: #858d90;
+  font-size: 10px;
+}
+
+.meal-presets-count {
+  min-width: 25px;
+  padding: 4px 7px;
+  border-radius: 20px;
+  background: #292e20;
+  color: var(--brand-lime);
+  text-align: center;
+  font-size: 10px;
+}
+
+.meal-presets-content {
+  padding: 0 20px 20px;
+}
+
+.meal-presets-create {
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+.meal-presets-list {
+  display: grid;
+  gap: 11px;
+}
+
+.meal-preset-item,
+.meal-preset-form {
+  padding: 15px;
+  border: 1px solid #303030;
+  border-radius: 12px;
+  background: #181818;
+}
+
+.meal-preset-item-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.meal-preset-item-info {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.meal-preset-item-info strong {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.meal-preset-item-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.meal-preset-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 13px 0;
+}
+
+.meal-preset-macros span {
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: #25291f;
+  color: #c8d2bd;
+  font-size: 9px;
+}
+
+.meal-preset-add {
+  width: 100%;
+}
+
+.meal-presets-empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  padding: 28px 15px;
+  text-align: center;
+  color: #858d90;
+}
+
+.meal-presets-empty-state svg {
+  color: var(--brand-lime);
+}
+
+.meal-presets-empty-state strong {
+  color: #f7fbff;
+  font-size: 12px;
+}
+
+.meal-presets-empty-state span,
+.meal-presets-empty {
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.meal-preset-form {
+  margin-bottom: 14px;
+}
+
+.meal-preset-form-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.meal-preset-form-heading strong {
+  font-size: 12px;
+}
+
+.meal-preset-form > label {
+  display: block;
+  margin: 12px 0 7px;
+  color: #aab1b3;
+  font-size: 10px;
+}
+
+.meal-preset-form > input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #373737;
+  border-radius: 8px;
+  outline: none;
+  background: #121212;
+  color: #f7fbff;
+  font-size: 11px;
+}
+
+.meal-preset-form > input:focus {
+  border-color: var(--brand-lime);
+}
+
+.meal-preset-food-options {
+  display: grid;
+  gap: 7px;
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.meal-preset-food-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #222;
+}
+
+.meal-preset-food-option input {
+  accent-color: var(--brand-lime);
+}
+
+.meal-preset-food-option span {
+  flex: 1;
+  min-width: 0;
+  font-size: 10px;
+}
+
+.meal-preset-food-option small {
+  color: #92999c;
+  font-size: 9px;
+}
+
+.meal-preset-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 17px;
+}
+
+.meal-presets .meal-preset-form-actions .secondary {
+  background: #282828 !important;
+  color: #e9eeee !important;
+  border-color: #3a3a3a !important;
+}
+
+.meal-preset-delete-confirm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #302020;
+}
+
+.meal-preset-delete-confirm span {
+  flex: 1;
+  font-size: 10px;
+}
+
+.meal-presets .meal-preset-delete-confirm .secondary {
+  background: #282828 !important;
+  color: #e9eeee !important;
+}
+
+.meal-presets .danger-btn {
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #dc4d4d;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+html[data-theme='light'] .meal-presets-heading-icon,
+html[data-theme='light'] .meal-preset-item-icon {
+  background: #edf3dc;
+  color: #55770d;
+}
+
+html[data-theme='light'] .meal-presets-count {
+  background: #edf3dc;
+  color: #55770d;
+}
+
+html[data-theme='light'] .meal-preset-item,
+html[data-theme='light'] .meal-preset-form {
+  background: #f8faf4;
+  border-color: #e1e7d8;
+}
+
+html[data-theme='light'] .meal-preset-item-info strong,
+html[data-theme='light'] .meal-presets-empty-state strong {
+  color: #171a14;
+}
+
+html[data-theme='light'] .meal-preset-macros span {
+  background: #edf3dc;
+  color: #4e6914;
+}
+
+html[data-theme='light'] .meal-preset-form > label {
+  color: #596451;
+}
+
+html[data-theme='light'] .meal-preset-form > input {
+  background: #fff;
+  color: #171a14;
+  border-color: #dce1d6;
+}
+
+html[data-theme='light'] .meal-preset-food-option {
+  background: #edf1e7;
+}
+
+html[data-theme='light'] .meal-preset-food-option span {
+  color: #252b20;
+}
+
+html[data-theme='light'] .meal-preset-delete-confirm {
+  background: #fff0ed;
+}
+
+html[data-theme='light'] .meal-preset-form-actions .secondary,
+html[data-theme='light'] .meal-preset-delete-confirm .secondary {
+  background: #fff !important;
+  color: #343a30 !important;
+  border-color: #dfe3d9 !important;
+}
+
+@media (max-width: 640px) {
+  .meal-presets-heading {
+    padding: 16px;
+  }
+
+  .meal-presets-content {
+    padding: 0 14px 15px;
+  }
+
+  .meal-preset-item,
+  .meal-preset-form {
+    padding: 12px;
+  }
+}

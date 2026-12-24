@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { MealPreset } from '../../types/app';
 import type { Food } from '../../types/food';
+import './MealPresets.css';
 
 type PresetFood = Omit<Food, 'id' | 'date'>;
 
