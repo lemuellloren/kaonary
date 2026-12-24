@@ -1,13 +1,14 @@
+import './Progress.css';
 import { useState } from 'react';
 import { BarChart3, Target, Weight } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { AppState } from '../../types/app';
 import type { Food } from '../../types/food';
 import { safeNumber, fmt } from '../../utils/number';
-import { today } from '../../utils/date';
+import { today, getWeekDays, toDateKey } from '../../utils/date';
 import { WeeklyInsights } from './WeeklyInsights';
 import { PageHeader } from '../../components/ui/PageHeader';
-import './Progress.css';
+import { DateNav } from '../../components/ui/DateNav';
 
 export function Progress({
   data,
@@ -16,6 +17,7 @@ export function Progress({
   data: AppState;
   setData: Dispatch<SetStateAction<AppState>>;
 }) {
+  const [weekDate, setWeekDate] = useState(today);
   const [weight, setWeight] = useState(String(data.profile.weight));
   const latest = [...data.weights].sort((a, b) => b.date.localeCompare(a.date))[0];
 
@@ -32,8 +34,13 @@ export function Progress({
         message="Consistency builds strength."
       />
 
-      <StatsPanel foods={data.foods} target={data.profile.calories} />
-      <WeeklyInsights foods={data.foods} target={data.profile.calories} />
+      <StatsPanel
+        foods={data.foods}
+        target={data.profile.calories}
+        date={weekDate}
+        setDate={setWeekDate}
+      />
+      <WeeklyInsights foods={data.foods} target={data.profile.calories} date={weekDate} />
 
       <div className="progress-cards">
         <div className="card">
@@ -128,28 +135,38 @@ export function Progress({
   );
 }
 
-function StatsPanel({ foods, target }: { foods: Food[]; target: number }) {
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() - (6 - i));
-
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-    const kcal = foods.filter((f) => f.date === key).reduce((a, f) => a + f.calories, 0);
+function StatsPanel({
+  foods,
+  target,
+  date,
+  setDate,
+}: {
+  foods: Food[];
+  target: number;
+  date: string;
+  setDate: (date: string) => void;
+}) {
+  const todayKey = today();
+  const days = getWeekDays(date).map((day) => {
+    const key = toDateKey(day);
+    const future = key > todayKey;
+    const entries = future ? [] : foods.filter((food) => food.date === key);
+    const kcal = entries.reduce((sum, food) => sum + food.calories, 0);
 
     return {
       key,
-      label: d.toLocaleDateString('en', { weekday: 'short' }),
+      label: day.toLocaleDateString('en', { weekday: 'short' }),
       kcal,
-      over: kcal > target,
+      entries: entries.length,
+      future,
+      status:
+        target > 0 && kcal > target ? 'over-goal' : target > 0 && kcal === target ? 'at-goal' : '',
     };
   });
 
   const max = Math.max(1, ...days.map((d) => d.kcal));
-  const weekKeys = new Set(days.map((day) => day.key));
-  const weeklyFoods = foods.filter((food) => weekKeys.has(food.date));
-  const logged = weeklyFoods.length;
-  const loggedDays = days.filter((day) => day.kcal > 0).length;
+  const logged = days.reduce((sum, day) => sum + day.entries, 0);
+  const loggedDays = days.filter((day) => day.entries > 0).length;
 
   const average = loggedDays
     ? Math.round(days.reduce((sum, day) => sum + day.kcal, 0) / loggedDays)
@@ -160,10 +177,12 @@ function StatsPanel({ foods, target }: { foods: Food[]; target: number }) {
       <div className="settings-title">
         <div>
           <h2>Nutrition statistics</h2>
-          <p className="muted">Your last 7 days of logged calories.</p>
+          <p className="muted">Logged calories for the selected week.</p>
         </div>
         <BarChart3 size={19} />
       </div>
+
+      <DateNav date={date} setDate={setDate} foods={foods} calorieGoal={target} mode="week" />
 
       <div className="stats-metrics">
         <div>
@@ -182,10 +201,10 @@ function StatsPanel({ foods, target }: { foods: Food[]; target: number }) {
       <div className="weekly-bars">
         {days.map((d) => (
           <div key={d.key}>
-            <div className={`weekly-bar-track ${d.over ? 'over-goal' : ''}`}>
-              <i style={{ height: `${Math.max(3, (d.kcal / max) * 100)}%` }} />
+            <div className={`weekly-bar-track ${d.status}${d.future ? ' is-future' : ''}`}>
+              {d.kcal > 0 && <i style={{ height: `${(d.kcal / max) * 100}%` }} />}
             </div>
-            <b>{d.kcal ? fmt(d.kcal) : '—'}</b>
+            <b>{d.entries ? fmt(d.kcal) : '—'}</b>
             <span>{d.label}</span>
           </div>
         ))}

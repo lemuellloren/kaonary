@@ -1,26 +1,19 @@
+import './DateNav.css';
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
-import { today } from '../../utils/date';
+import { today, toDateKey, getWeekDays, formatWeekRange } from '../../utils/date';
 import type { Food } from '../../types/food';
-import './DateNav.css';
 
 type DateNavProps = {
   date: string;
   setDate: (value: string) => void;
   foods: Food[];
   calorieGoal: number;
+  mode?: 'day' | 'week';
 };
 
-const toDateKey = (value: Date): string => {
-  const year = value.getFullYear();
-  const month = String(value.getMonth() + 1).padStart(2, '0');
-  const day = String(value.getDate()).padStart(2, '0');
-
-  return `${year}-${month}-${day}`;
-};
-
-export function DateNav({ date, setDate, foods, calorieGoal }: DateNavProps) {
+export function DateNav({ date, setDate, foods, calorieGoal, mode = 'day' }: DateNavProps) {
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState(() => new Date(`${date}T12:00:00`));
 
@@ -33,14 +26,8 @@ export function DateNav({ date, setDate, foods, calorieGoal }: DateNavProps) {
     return totals;
   }, {});
 
-  const weekStart = new Date(selectedDate);
-  weekStart.setDate(selectedDate.getDate() - selectedDate.getDay());
-
-  const weekDays = Array.from({ length: 7 }, (_, index) => {
-    const day = new Date(weekStart);
-    day.setDate(weekStart.getDate() + index);
-    return day;
-  });
+  const weekDays = getWeekDays(date);
+  const weekStart = weekDays[0];
 
   const nextWeekStart = new Date(weekStart);
   nextWeekStart.setDate(weekStart.getDate() + 7);
@@ -79,13 +66,18 @@ export function DateNav({ date, setDate, foods, calorieGoal }: DateNavProps) {
   };
 
   return (
-    <section className="date-nav-wrap" aria-label="Daily calendar">
+    <section
+      className="date-nav-wrap"
+      aria-label={mode === 'week' ? 'Weekly nutrition calendar' : 'Daily calendar'}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && open) setOpen(false);
+      }}
+    >
       <div className="week-calendar-head">
         <strong>
-          {selectedDate.toLocaleDateString('en', {
-            month: 'long',
-            year: 'numeric',
-          })}
+          {mode === 'week'
+            ? formatWeekRange(date)
+            : selectedDate.toLocaleDateString('en', { month: 'long', year: 'numeric' })}
         </strong>
 
         <div className="week-calendar-controls">
@@ -101,7 +93,7 @@ export function DateNav({ date, setDate, foods, calorieGoal }: DateNavProps) {
             aria-label="Open calendar date selection"
           >
             <CalendarDays size={13} />
-            Today
+            {mode === 'week' ? 'Week' : 'Today'}
           </button>
 
           <button
@@ -194,64 +186,66 @@ export function DateNav({ date, setDate, foods, calorieGoal }: DateNavProps) {
         </div>
       )}
 
-      <div className="week-calendar">
-        {weekDays.map((day) => {
-          const dayKey = toDateKey(day);
-          const isSelected = dayKey === date;
-          const isToday = dayKey === todayKey;
-          const isFuture = dayKey > todayKey;
+      {mode === 'day' && (
+        <div className="week-calendar">
+          {weekDays.map((day) => {
+            const dayKey = toDateKey(day);
+            const isSelected = dayKey === date;
+            const isToday = dayKey === todayKey;
+            const isFuture = dayKey > todayKey;
 
-          const calories = caloriesByDate[dayKey] ?? 0;
-          const hasProgress = calories > 0;
-          const progress = Math.min((calories / goal) * 100, 100);
+            const calories = caloriesByDate[dayKey] ?? 0;
+            const hasProgress = calories > 0;
+            const progress = Math.min((calories / goal) * 100, 100);
 
-          const progressColor =
-            calories > goal
-              ? 'var(--status-danger)'
-              : calories >= goal
-                ? 'var(--status-success)'
-                : 'var(--nutrition-calories)';
+            const progressColor =
+              calories > goal
+                ? 'var(--status-danger)'
+                : calories >= goal
+                  ? 'var(--status-success)'
+                  : 'var(--nutrition-calories)';
 
-          const progressStyle = {
-            '--day-progress': `${progress}%`,
-            '--day-progress-color': progressColor,
-          } as CSSProperties;
+            const progressStyle = {
+              '--day-progress': `${progress}%`,
+              '--day-progress-color': progressColor,
+            } as CSSProperties;
 
-          return (
-            <button
-              key={dayKey}
-              type="button"
-              className={['week-day', isSelected ? 'is-selected' : '', isToday ? 'is-today' : '']
-                .filter(Boolean)
-                .join(' ')}
-              disabled={isFuture}
-              onClick={() => setDate(dayKey)}
-              aria-label={`${day.toLocaleDateString('en', {
-                weekday: 'long',
-                month: 'long',
-                day: 'numeric',
-                year: 'numeric',
-              })}${hasProgress ? `, ${Math.round(progress)}% of calorie goal` : ', no calories logged'}`}
-              aria-pressed={isSelected}
-            >
-              <span className="week-day-name">
-                {day.toLocaleDateString('en', { weekday: 'short' })}
-              </span>
-
-              <span
-                className={['week-day-number', hasProgress ? 'has-calorie-progress' : '']
+            return (
+              <button
+                key={dayKey}
+                type="button"
+                className={['week-day', isSelected ? 'is-selected' : '', isToday ? 'is-today' : '']
                   .filter(Boolean)
                   .join(' ')}
-                style={hasProgress ? progressStyle : undefined}
+                disabled={isFuture}
+                onClick={() => setDate(dayKey)}
+                aria-label={`${day.toLocaleDateString('en', {
+                  weekday: 'long',
+                  month: 'long',
+                  day: 'numeric',
+                  year: 'numeric',
+                })}${hasProgress ? `, ${Math.round(progress)}% of calorie goal` : ', no calories logged'}`}
+                aria-pressed={isSelected}
               >
-                <strong>{day.getDate()}</strong>
-              </span>
+                <span className="week-day-name">
+                  {day.toLocaleDateString('en', { weekday: 'short' })}
+                </span>
 
-              <span className="week-day-today">{isToday ? 'Today' : '\u00A0'}</span>
-            </button>
-          );
-        })}
-      </div>
+                <span
+                  className={['week-day-number', hasProgress ? 'has-calorie-progress' : '']
+                    .filter(Boolean)
+                    .join(' ')}
+                  style={hasProgress ? progressStyle : undefined}
+                >
+                  <strong>{day.getDate()}</strong>
+                </span>
+
+                <span className="week-day-today">{isToday ? 'Today' : '\u00A0'}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

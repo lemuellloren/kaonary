@@ -153,7 +153,7 @@
 .weekly-bar-track i {
   display: block;
   width: 100%;
-  background: var(--brand-lime);
+  background: var(--nutrition-calories);
   border-radius: 8px 8px 3px 3px;
   min-height: 3px;
 }
@@ -193,7 +193,7 @@ html[data-theme='light'] .progress-cards .card > svg {
 }
 
 .weekly-bar-track.over-goal i {
-  background: #ef5b5b;
+  background: var(--status-danger);
 }
 
 .weekly-bars > div:has(.over-goal) b {
@@ -245,4 +245,37 @@ html[data-theme='light'] .progress-cards .card > svg {
   .weekly-bars b {
     font-size: 7px;
   }
+}
+
+/* Reuse the shared week navigation without adding a second calendar grid. */
+.stats-panel .date-nav-wrap {
+  width: 100%;
+  margin-top: 0;
+}
+
+.stats-panel .week-calendar-head {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+.stats-panel .calendar-popover {
+  top: calc(100% + 10px);
+  width: min(286px, 100%);
+}
+
+.weekly-bar-track.at-goal i {
+  background: var(--status-success);
+}
+
+.weekly-bar-track.is-future {
+  opacity: 0.35;
+}
+
+html[data-theme='light'] .weekly-bars b {
+  color: #343a30;
+}
+
+html[data-theme='light'] .weekly-bars > div:has(.over-goal) b {
+  color: #b53c3c;
 }
