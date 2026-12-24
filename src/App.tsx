@@ -35,6 +35,7 @@ import { ConfirmModal, CelebrationModal } from './components/ui/Modals';
 import { MealPresets } from './features/meals/MealPresets';
 import { WaterTracker } from './features/water/WaterTracker';
 import { WaterSummary } from './features/dashboard/components/WaterSummary';
+import './App.css';
 
 const normalizeFoodName = (name: string) => name.trim().toLowerCase();
 
