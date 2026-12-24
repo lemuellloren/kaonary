@@ -762,27 +762,6 @@ button {
   padding: 18px;
   z-index: 30;
 }
-.modal {
-  width: min(100%, 480px);
-  background: #1d1d1d;
-  border: 1px solid #3b3b3b;
-  border-radius: 17px;
-  padding: 24px;
-  box-shadow: 0 25px 80px #0008;
-}
-.modal-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 22px;
-}
-.modal-head h2 {
-  font-size: 21px;
-  margin: 0;
-}
-.modal-head .eyebrow {
-  margin-bottom: 5px;
-}
 .full-btn {
   width: 100%;
   margin-top: 20px;
@@ -999,9 +978,6 @@ button {
   .onboard-footer {
     margin-bottom: 0;
   }
-  .modal {
-    padding: 19px;
-  }
   .toast {
     left: 15px;
     right: 15px;
@@ -1038,37 +1014,6 @@ button {
   outline: 0;
   color: inherit;
   font-size: 12px;
-}
-.quick-food-list {
-  display: grid;
-  gap: 5px;
-  margin: 9px 0 15px;
-  max-height: 190px;
-  overflow: auto;
-}
-.quick-food-list button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  text-align: left;
-  padding: 10px 12px;
-  border: 1px solid #343434;
-  background: #242424;
-  color: var(--brand-lime);
-  border-radius: 9px;
-}
-.quick-food-list button span {
-  display: grid;
-  gap: 4px;
-}
-.quick-food-list b {
-  font-size: 11px;
-  color: #f7fbff;
-}
-.quick-food-list small {
-  font-size: 9px;
-  color: #90999b;
 }
 .quick-add-btn {
   border: 1px solid #52652d;
@@ -1209,8 +1154,7 @@ html[data-theme='light'] .main {
 html[data-theme='light'] .topbar {
   border-color: #e1e5dc;
 }
-html[data-theme='light'] .card,
-html[data-theme='light'] .modal {
+html[data-theme='light'] .card {
   background: #fff;
   border-color: #e1e5dc;
   color: #171a14;
@@ -1231,13 +1175,9 @@ html[data-theme='light'] .macro-card strong,
 html[data-theme='light'] .progress-cards h2 {
   color: #171a14;
 }
-html[data-theme='light'] .food-row,
-html[data-theme='light'] .quick-food-list button {
+html[data-theme='light'] .food-row {
   background: #fff;
   border-color: #e1e5dc;
-}
-html[data-theme='light'] .quick-food-list b {
-  color: #171a14;
 }
 html[data-theme='light'] .search-box input {
   color: #171a14;
@@ -1267,9 +1207,6 @@ html[data-theme='light'] .weekly-bar-track {
 }
 html[data-theme='light'] .weekly-bars {
   border-color: #e1e5dc;
-}
-html[data-theme='light'] .quick-food-list button {
-  background: #f7f8f4;
 }
 html[data-theme='light'] .modal-backdrop {
   background: #0007;
@@ -1519,8 +1456,7 @@ html[data-theme='light'] .onboarding .goal-icon svg,
 html[data-theme='light'] .theme-toggle svg,
 html[data-theme='light'] .nav-item.active svg,
 html[data-theme='light'] .mobile-nav button.selected svg,
-html[data-theme='light'] .theme-options button.chosen svg,
-html[data-theme='light'] .quick-food-list button svg {
+html[data-theme='light'] .theme-options button.chosen svg {
   color: #5c7e12;
 }
 
@@ -1578,16 +1514,6 @@ html[data-theme='light'] .diary-pagination-controls > span {
     width: 100%;
     justify-content: space-between;
   }
-}
-.food-validation-error {
-  margin: 12px 0 4px;
-  padding: 11px 13px;
-  border: 1px solid rgba(255, 100, 100, 0.25);
-  border-radius: 10px;
-  background: rgba(255, 100, 100, 0.08);
-  color: #ff8585;
-  font-size: 12px;
-  line-height: 1.5;
 }
 .home-hydration-section {
   display: flex;

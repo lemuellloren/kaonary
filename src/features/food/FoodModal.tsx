@@ -3,6 +3,7 @@ import { ArrowRight, Plus, Search, X } from 'lucide-react';
 import type { Food } from '../../types/food';
 import { Dropdown, Field } from '../../components/ui/Field';
 import { safeNumber } from '../../utils/number';
+import './FoodModal.css';
 
 type MealType = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
 
