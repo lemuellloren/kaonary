@@ -5,6 +5,7 @@ import type { Profile } from '../../types/profile';
 import { safeNumber, fmt } from '../../utils/number';
 import { Dropdown, Field } from '../../components/ui/Field';
 import { PageHeader } from '../../components/ui/PageHeader';
+import './Onboarding.css';
 
 const activityMultipliers: Record<Profile['activityLevel'], number> = {
   Sedentary: 1.2,
