@@ -1,6 +1,7 @@
 import { Plus, Settings, Trash2, Utensils } from 'lucide-react';
 import type { Food } from '../../../types/food';
 import { fmt, fmtDecimal } from '../../../utils/number';
+import './DashboardParts.css';
 
 const macroColors: Record<string, string> = {
   protein: 'var(--nutrition-protein)',

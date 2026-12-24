@@ -1,0 +1,168 @@
+/* Dashboard components */
+
+.macro-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-top: 16px;
+}
+.macro-card.card {
+  padding: 18px;
+}
+.macro-card > span {
+  font-size: 9px;
+  letter-spacing: 1.4px;
+  color: #9ca4a6;
+}
+.macro-card strong {
+  display: block;
+  font-size: 23px;
+  margin: 13px 0 15px;
+}
+.macro-card strong small {
+  font-size: 10px;
+  color: #828a8d;
+  font-weight: 400;
+}
+.macro-foot {
+  font-size: 9px;
+  color: #81898b;
+  display: block;
+  margin-top: 8px;
+}
+
+.food-list {
+  display: grid;
+  gap: 9px;
+}
+.food-row.card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 15px;
+}
+.food-icon,
+.empty-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #292e20;
+  color: var(--brand-lime);
+  flex-shrink: 0;
+}
+.food-info {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+.food-info b {
+  font-size: 12px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.food-info span {
+  font-size: 9px;
+  color: #858d90;
+}
+.food-kcal {
+  font-size: 13px;
+  white-space: nowrap;
+}
+.food-kcal small {
+  font-size: 9px;
+  color: #8c9497;
+  font-weight: 400;
+}
+
+.empty-icon {
+  margin: 0 auto 12px;
+}
+
+.quick-add-btn {
+  border: 1px solid var(--brand-lime) !important;
+  background: var(--brand-lime) !important;
+  color: #101010 !important;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+}
+
+.quick-add-btn:hover {
+  background: var(--brand-lime-hover) !important;
+  border-color: var(--brand-lime-hover) !important;
+  color: #101010 !important;
+}
+
+.quick-add-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+html[data-theme='light'] .food-info b,
+html[data-theme='light'] .food-kcal,
+html[data-theme='light'] .macro-card strong {
+  color: #171a14;
+}
+
+html[data-theme='light'] .food-row {
+  background: #fff;
+  border-color: #e1e5dc;
+}
+
+html[data-theme='light'] .food-icon,
+html[data-theme='light'] .empty-icon {
+  background: #edf3dc;
+  color: #587710;
+}
+
+@media (max-width: 640px) {
+  .macro-grid {
+    gap: 8px;
+    margin-top: 11px;
+  }
+  .macro-card.card {
+    padding: 13px 11px;
+  }
+  .macro-card > span {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+  .macro-card strong {
+    font-size: 18px;
+    margin: 12px 0;
+  }
+  .macro-card strong small {
+    font-size: 8px;
+  }
+  .macro-foot {
+    font-size: 8px;
+  }
+  .food-row.card {
+    gap: 9px;
+    padding: 12px 10px;
+  }
+  .food-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .food-info b {
+    font-size: 10px;
+  }
+  .food-info span {
+    font-size: 8px;
+  }
+  .food-kcal {
+    font-size: 11px;
+  }
+  .quick-add-btn {
+    padding: 7px;
+  }
+}
