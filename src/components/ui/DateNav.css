@@ -1,0 +1,432 @@
+/* Calendar container */
+.date-nav-wrap {
+  position: relative;
+  z-index: 12;
+  width: min(100%, 520px);
+  min-width: 0;
+  margin-top: 0;
+}
+
+/* Weekly navigation */
+.week-calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 13px;
+}
+
+.week-calendar-head > strong {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.week-calendar-controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.week-calendar-controls button {
+  height: 31px;
+  min-width: 31px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid #343a30;
+  border-radius: 8px;
+  background: #242820;
+  color: var(--brand-lime);
+  font-size: 10px;
+  font-weight: 600;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.week-calendar-controls button:hover:not(:disabled) {
+  background: #303927;
+  border-color: #52652d;
+}
+
+.week-calendar-controls button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.week-calendar-controls .week-today-button {
+  min-width: 48px;
+}
+
+/* Equal-size date cards */
+.week-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.week-day {
+  min-width: 0;
+  min-height: 76px;
+  padding: 10px 3px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: #1d1d1d;
+  color: #e9eee6;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.week-calendar .week-day {
+  transform: none !important;
+  scale: 1 !important;
+}
+
+.week-day:not(:disabled):hover {
+  background: #292e24;
+  border-color: #424b32;
+}
+
+.week-day-name {
+  color: #858d90;
+  font-size: 9px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.week-day-today {
+  min-height: 8px;
+  line-height: 8px;
+  font-size: 8px;
+}
+
+.week-day:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.week-calendar .week-day.is-today:not(.is-selected) {
+  border: 1px solid #657d37;
+  background: #1d1d1d;
+}
+
+.week-calendar .week-day.is-selected {
+  background: var(--brand-lime) !important;
+  border: 1px solid var(--brand-lime) !important;
+  color: var(--brand-lime-ink) !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+
+.week-calendar .week-day.is-selected .week-day-name,
+.week-calendar .week-day.is-selected .week-day-today {
+  color: var(--brand-lime-ink) !important;
+  opacity: 1 !important;
+}
+
+/* Calorie progress ring */
+.week-calendar .week-day-number {
+  --day-progress: 0%;
+  --day-progress-color: var(--nutrition-calories);
+
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.week-calendar .week-day-number strong {
+  position: relative;
+  z-index: 1;
+  font-size: 13px;
+  line-height: 1;
+  color: #f7fbff;
+}
+
+.week-calendar .week-day-number.has-calorie-progress {
+  background: conic-gradient(
+    var(--day-progress-color) var(--day-progress),
+    rgba(130, 140, 120, 0.2) 0
+  );
+}
+
+.week-calendar .week-day-number.has-calorie-progress::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #1d1d1d;
+}
+
+.week-calendar .week-day.is-selected .week-day-number strong {
+  color: var(--brand-lime-ink) !important;
+}
+
+.week-calendar .week-day.is-selected .week-day-number.has-calorie-progress::before {
+  background: #253900;
+}
+
+.week-calendar .week-day.is-selected .week-day-number.has-calorie-progress strong {
+  color: #fff !important;
+}
+
+/* Month picker */
+.calendar-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: 286px;
+  padding: 15px;
+  background: #1d1d1d;
+  border: 1px solid #383d32;
+  border-radius: 15px;
+  box-shadow: 0 18px 55px #0008;
+  z-index: 25;
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.calendar-head strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.calendar-head button,
+.calendar-foot button {
+  border: 0;
+  background: #292e20;
+  color: var(--brand-lime);
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.calendar-grid span {
+  height: 29px;
+  display: grid;
+  place-items: center;
+  color: #828b82;
+  font-size: 9px;
+}
+
+.calendar-grid button {
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #e9eee6;
+  font-size: 10px;
+}
+
+.calendar-grid button:hover {
+  background: #303927;
+}
+
+.calendar-grid button.is-today {
+  outline: 1px solid #819b43;
+}
+
+.calendar-grid button.is-selected {
+  background: var(--brand-lime);
+  color: var(--brand-lime-ink);
+  font-weight: 700;
+}
+
+.calendar-grid button:disabled,
+.calendar-head button:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.calendar-foot {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #343a30;
+  margin-top: 12px;
+  padding-top: 11px;
+}
+
+.calendar-foot button {
+  width: auto;
+  padding: 0 11px;
+  font-size: 10px;
+}
+
+/* Light theme */
+html[data-theme='light'] .week-calendar-controls button {
+  background: #edf3dc;
+  border-color: #dce6c7;
+  color: #4e6c0e;
+}
+
+html[data-theme='light'] .week-calendar-controls button:hover:not(:disabled) {
+  background: #e3edcf;
+  border-color: #b8d18a;
+}
+
+html[data-theme='light'] .week-calendar .week-day:not(.is-selected) {
+  background: #fff !important;
+  border: 1px solid #e1e5dc !important;
+  color: #252b20 !important;
+}
+
+html[data-theme='light'] .week-day-name {
+  color: #78816f;
+}
+
+html[data-theme='light'] .week-day-today {
+  color: #55770d;
+}
+
+html[data-theme='light'] .week-calendar .week-day:not(.is-selected) .week-day-number strong {
+  color: #252b20;
+}
+
+html[data-theme='light'] .week-calendar .week-day.is-today:not(.is-selected) {
+  background: #f7f8f4 !important;
+  border: 1px solid #789d1c !important;
+  color: #252b20 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme='light'] .week-calendar .week-day.is-today:not(.is-selected) .week-day-name {
+  color: #252b20 !important;
+}
+
+html[data-theme='light'] .week-calendar .week-day.is-today:not(.is-selected) .week-day-today {
+  color: #55770d !important;
+}
+
+html[data-theme='light'] .week-calendar .week-day-number.has-calorie-progress::before {
+  background: #fff;
+}
+
+html[data-theme='light']
+  .week-calendar
+  .week-day.is-selected
+  .week-day-number.has-calorie-progress::before {
+  background: #526b16;
+}
+
+html[data-theme='light'] .calendar-popover {
+  background: #fff;
+  border-color: #e0e5d9;
+  box-shadow: 0 18px 55px #17210b22;
+}
+
+html[data-theme='light'] .calendar-head button,
+html[data-theme='light'] .calendar-foot button {
+  background: #edf3dc;
+  color: #4e6c0e;
+}
+
+html[data-theme='light'] .calendar-grid button {
+  color: #252b20;
+}
+
+html[data-theme='light'] .calendar-grid button:hover {
+  background: #f0f4e8;
+}
+
+html[data-theme='light'] .calendar-grid button.is-selected {
+  background: #b8d94b;
+  color: #17210b;
+}
+
+html[data-theme='light'] .calendar-grid button.is-today {
+  outline-color: #789d1c;
+}
+
+html[data-theme='light'] .calendar-foot {
+  border-color: #e5e9e0;
+}
+
+html[data-theme='light'] .calendar-head button svg,
+html[data-theme='light'] .calendar-foot button svg,
+html[data-theme='light'] .week-calendar-controls button svg {
+  color: #5c7e12;
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .date-nav-wrap {
+    width: 100%;
+    margin-top: 18px;
+  }
+
+  .week-calendar-head {
+    margin-bottom: 11px;
+  }
+
+  .week-calendar-head > strong {
+    font-size: 12px;
+  }
+
+  .week-calendar {
+    gap: 5px;
+  }
+
+  .week-day {
+    min-height: 68px;
+    padding: 8px 2px;
+    gap: 6px;
+    border-radius: 10px;
+  }
+
+  .week-day-name {
+    font-size: 8px;
+  }
+
+  .week-day-today {
+    font-size: 7px;
+  }
+
+  .calendar-popover {
+    left: auto;
+    right: 0;
+    top: unset;
+    width: min(286px, calc(100vw - 34px));
+  }
+}
+
+@media (max-width: 360px) {
+  .week-calendar {
+    gap: 3px;
+  }
+
+  .week-day {
+    min-height: 64px;
+  }
+
+  .week-calendar-controls {
+    gap: 4px;
+  }
+}

@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { today } from '../../utils/date';
 import type { Food } from '../../types/food';
+import './DateNav.css';
 
 type DateNavProps = {
   date: string;
@@ -205,7 +206,11 @@ export function DateNav({ date, setDate, foods, calorieGoal }: DateNavProps) {
           const progress = Math.min((calories / goal) * 100, 100);
 
           const progressColor =
-            calories > goal ? 'var(--status-danger)' : calories >= goal ? 'var(--status-success)' : 'var(--nutrition-calories)';
+            calories > goal
+              ? 'var(--status-danger)'
+              : calories >= goal
+                ? 'var(--status-success)'
+                : 'var(--nutrition-calories)';
 
           const progressStyle = {
             '--day-progress': `${progress}%`,
