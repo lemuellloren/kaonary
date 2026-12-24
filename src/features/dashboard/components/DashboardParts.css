@@ -1,34 +1,245 @@
-/* Dashboard components */
-
-.macro-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 15px;
-  margin-top: 16px;
-}
-.macro-card.card {
+/* Shared tracking overview and dashboard food rows */
+.tracking-summary.card {
+  --tracking-accent: var(--nutrition-calories);
+  --tracking-surface: #1d1d1d;
+  --tracking-tile: #171717;
+  --tracking-border: #303030;
+  --tracking-track: #393b32;
+  --tracking-muted: #a0a8aa;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 14px;
   padding: 18px;
 }
-.macro-card > span {
-  font-size: 9px;
-  letter-spacing: 1.4px;
-  color: #9ca4a6;
+
+.tracking-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
-.macro-card strong {
+
+.tracking-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tracking-heading h2 svg {
+  color: var(--tracking-accent);
+  flex-shrink: 0;
+}
+
+.tracking-heading .text-action {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.tracking-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 132px) minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+
+.tracking-ring {
+  width: 100%;
+  aspect-ratio: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--tracking-accent) var(--tracking-progress),
+    var(--tracking-track) 0
+  );
+}
+
+.tracking-ring::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: var(--tracking-surface);
+}
+
+.tracking-ring-content {
+  position: relative;
+  max-width: 82%;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.tracking-ring-content strong {
   display: block;
-  font-size: 23px;
-  margin: 13px 0 15px;
+  font-size: clamp(21px, 6vw, 30px);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
 }
-.macro-card strong small {
+
+.tracking-ring-content small {
+  display: block;
+  margin-top: 4px;
+  color: var(--tracking-muted);
   font-size: 10px;
-  color: #828a8d;
+  line-height: 1.3;
+}
+
+.tracking-metrics {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.tracking-metrics > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--tracking-border);
+}
+
+.tracking-metrics > div:last-child {
+  border: 0;
+}
+
+.tracking-metrics dt {
+  color: var(--tracking-muted);
+  font-size: 11px;
+}
+
+.tracking-metrics dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.2;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.tracking-metrics dd small {
+  color: var(--tracking-muted);
+  font-size: 10px;
   font-weight: 400;
 }
-.macro-foot {
-  font-size: 9px;
-  color: #81898b;
+
+.nutrition-macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.nutrition-macro {
+  display: grid;
+  align-content: space-between;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--tracking-border);
+  border-radius: 10px;
+  background: var(--tracking-tile);
+}
+
+.nutrition-macro-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--tracking-muted);
+  font-size: 10px;
+}
+
+.nutrition-macro-label::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--macro-color);
+}
+
+.nutrition-macro-values {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.nutrition-macro-values strong {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+}
+
+.nutrition-macro-values small {
+  font-size: 10px;
+  color: var(--tracking-muted);
+}
+
+.nutrition-macro-track {
+  height: 4px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--tracking-track);
+}
+
+.nutrition-macro-track i {
   display: block;
-  margin-top: 8px;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--macro-color);
+  transition: width 0.2s ease;
+}
+
+html[data-theme='light'] .tracking-summary.card {
+  --tracking-surface: #fff;
+  --tracking-tile: #f7f8f4;
+  --tracking-border: #e1e5dc;
+  --tracking-track: #e7e9e1;
+  --tracking-muted: #596458;
+}
+
+@media (max-width: 640px) {
+  .tracking-summary.card {
+    padding: 13px;
+    gap: 11px;
+  }
+
+  .tracking-overview {
+    grid-template-columns: minmax(0, 112px) minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  .tracking-ring::before {
+    inset: 8px;
+  }
+
+  .tracking-ring-content strong {
+    font-size: 25px;
+  }
+
+  .nutrition-macros {
+    gap: 6px;
+  }
+
+  .nutrition-macro {
+    padding: 8px 7px;
+    gap: 6px;
+  }
+
+  .nutrition-macro-values strong {
+    font-size: 16px;
+  }
 }
 
 .food-list {
@@ -107,8 +318,7 @@
 }
 
 html[data-theme='light'] .food-info b,
-html[data-theme='light'] .food-kcal,
-html[data-theme='light'] .macro-card strong {
+html[data-theme='light'] .food-kcal {
   color: #171a14;
 }
 
@@ -124,27 +334,6 @@ html[data-theme='light'] .empty-icon {
 }
 
 @media (max-width: 640px) {
-  .macro-grid {
-    gap: 8px;
-    margin-top: 11px;
-  }
-  .macro-card.card {
-    padding: 13px 11px;
-  }
-  .macro-card > span {
-    font-size: 8px;
-    letter-spacing: 1px;
-  }
-  .macro-card strong {
-    font-size: 18px;
-    margin: 12px 0;
-  }
-  .macro-card strong small {
-    font-size: 8px;
-  }
-  .macro-foot {
-    font-size: 8px;
-  }
   .food-row.card {
     gap: 9px;
     padding: 12px 10px;

@@ -1,17 +1,14 @@
 import { useEffect, useState } from 'react';
-import type { CSSProperties } from 'react';
 import {
   ArrowRight,
   BookOpen,
   Droplets,
-  Flame,
   Home,
   House,
   Plus,
   Search,
   Settings,
   ShieldCheck,
-  Target,
   TrendingUp,
   Utensils,
   UserRound,
@@ -27,7 +24,11 @@ import { Onboarding } from './features/onboarding/Onboarding';
 import { DateNav } from './components/ui/DateNav';
 import { PageHeader } from './components/ui/PageHeader';
 import { KaryToast } from './components/ui/KaryToast';
-import { MacroCard, FoodList, RecentFoods } from './features/dashboard/components/DashboardParts';
+import {
+  NutritionSummary,
+  FoodList,
+  RecentFoods,
+} from './features/dashboard/components/DashboardParts';
 import { FoodModal } from './features/food/FoodModal';
 import { Progress } from './features/progress/Progress';
 import { SettingsPage } from './features/settings/SettingsPage';
@@ -35,6 +36,7 @@ import { ConfirmModal, CelebrationModal } from './components/ui/Modals';
 import { MealPresets } from './features/meals/MealPresets';
 import { WaterTracker } from './features/water/WaterTracker';
 import { WaterSummary } from './features/dashboard/components/WaterSummary';
+
 import './App.css';
 
 const normalizeFoodName = (name: string) => name.trim().toLowerCase();
@@ -110,18 +112,6 @@ function App() {
     }),
     { calories: 0, protein: 0, carbs: 0, fat: 0 },
   );
-
-  const calorieGoal = Math.max(1, data.profile.calories);
-  const actualCalorieProgress = Math.round((totals.calories / calorieGoal) * 100);
-  const progress = Math.min(100, actualCalorieProgress);
-  const overGoal = totals.calories > data.profile.calories;
-
-  const calorieStatusText =
-    totals.calories > data.profile.calories
-      ? `${fmt(totals.calories - data.profile.calories)} kcal over your goal`
-      : totals.calories === data.profile.calories
-        ? 'Daily calorie goal reached.'
-        : `${fmt(data.profile.calories - totals.calories)} kcal left to reach your goal`;
 
   useEffect(() => {
     const goalReached = totals.calories >= data.profile.calories && totals.calories > 0;
@@ -431,7 +421,7 @@ function App() {
         </div>
       </aside>
 
-      <main className="main">
+      <main className={`main${tab === 'home' ? ' main-home' : ''}`}>
         <header className="topbar">
           <div className="mobile-brand">
             <img className="brand-logo" src="/favicon.svg" alt="Kaonary" />
@@ -451,96 +441,29 @@ function App() {
 
         {tab === 'home' && (
           <>
-            <PageHeader
-              page="dashboard"
-              eyebrow="YOUR DAILY CHECK-IN"
-              title={
-                <>
-                  Good day, {data.profile.name.trim().split(' ')[0] || 'there'}.{' '}
-                  <em>Let's fuel up.</em>
-                </>
-              }
-              message="Let's get stronger, bro!"
-            >
-              <DateNav
-                date={date}
-                setDate={setDate}
-                foods={data.foods}
-                calorieGoal={data.profile.calories}
-              />
-            </PageHeader>
+            <div className="home-header">
+              <PageHeader
+                page="dashboard"
+                eyebrow="YOUR DAILY CHECK-IN"
+                title={
+                  <>
+                    Good day, {data.profile.name.trim().split(' ')[0] || 'there'}.{' '}
+                    <em>Let's fuel up.</em>
+                  </>
+                }
+                message="Let's get stronger, bro!"
+              >
+                <DateNav
+                  date={date}
+                  setDate={setDate}
+                  foods={data.foods}
+                  calorieGoal={data.profile.calories}
+                />
+              </PageHeader>
+            </div>
 
-            <section className="overview-grid">
-              <div className={`card calorie-card ${overGoal ? 'over-goal' : ''}`}>
-                <div className="card-top calorie-card-top">
-                  <div className="calorie-card-heading">
-                    <div className="calorie-card-icon">
-                      <Flame size={20} />
-                    </div>
-                    <div>
-                      <span className="eyebrow">DAILY NUTRITION</span>
-                      <h2>Calories</h2>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="calorie-row">
-                  <div>
-                    <strong>{fmt(Math.max(0, data.profile.calories - totals.calories))}</strong>
-                    <span>kcal remaining</span>
-                    <p className="muted calorie-status">{calorieStatusText}</p>
-                  </div>
-
-                  <div className="ring" style={{ '--progress': `${progress}%` } as CSSProperties}>
-                    <div>
-                      <b>{actualCalorieProgress}%</b>
-                      <small>consumed</small>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bar">
-                  <i style={{ width: `${progress}%` }} />
-                </div>
-
-                <div className="bar-label">
-                  <span>{fmt(totals.calories)} eaten</span>
-                  <span>{fmt(data.profile.calories)} goal</span>
-                </div>
-              </div>
-
-              <div className="card target-card">
-                <div className="card-top">
-                  <span>YOUR DAILY TARGET</span>
-                  <Target size={18} />
-                </div>
-
-                <h2>
-                  {fmt(data.profile.calories)} <small>kcal</small>
-                </h2>
-
-                <p className="muted">
-                  {data.profile.goal} · {data.profile.goalWeight} kg goal weight
-                </p>
-
-                <button className="text-action" onClick={() => setTab('settings')}>
-                  Edit targets <ArrowRight size={14} />
-                </button>
-              </div>
-            </section>
-
-            <div className="home-hydration-section">
-              <section className="macro-grid">
-                {(
-                  [
-                    ['Protein', totals.protein, data.profile.protein, 'g'],
-                    ['Carbs', totals.carbs, data.profile.carbs, 'g'],
-                    ['Fat', totals.fat, data.profile.fat, 'g'],
-                  ] as const
-                ).map(([label, value, target, unit]) => (
-                  <MacroCard key={label} label={label} value={value} target={target} unit={unit} />
-                ))}
-              </section>
+            <div className="home-tracking-grid">
+              <NutritionSummary totals={totals} targets={data.profile} />
 
               <WaterSummary
                 goal={data.waterGoal}

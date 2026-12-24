@@ -1,44 +1,94 @@
-import { Plus, Settings, Trash2, Utensils } from 'lucide-react';
+import { Flame, Plus, Settings, Trash2, Utensils } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import type { Food } from '../../../types/food';
 import { fmt, fmtDecimal } from '../../../utils/number';
 import './DashboardParts.css';
 
-const macroColors: Record<string, string> = {
-  protein: 'var(--nutrition-protein)',
-  carbs: 'var(--nutrition-carbs)',
-  fat: 'var(--nutrition-fat)',
-};
+type Nutrition = Pick<Food, 'calories' | 'protein' | 'carbs' | 'fat'>;
 
-export function MacroCard({
-  label,
+const progressFor = (value: number, goal: number) =>
+  goal > 0 ? Math.min(100, Math.max(0, (value / goal) * 100)) : 0;
+
+export function TrackingOverview({
   value,
-  target,
+  goal,
   unit,
 }: {
-  label: string;
   value: number;
-  target: number;
+  goal: number;
   unit: string;
 }) {
-  const pct = Math.min(100, Math.round((value / Math.max(1, target)) * 100));
-  const color = macroColors[label.toLowerCase()] ?? 'var(--brand-lime)';
+  const overGoal = value > goal;
+  const hasGoal = goal > 0;
 
   return (
-    <div className="card macro-card">
-      <span>{label.toUpperCase()}</span>
-      <strong>
-        {fmtDecimal(value)}
-        <small>
-          {' '}
-          / {fmt(target)}
-          {unit}
-        </small>
-      </strong>
-      <div className="bar">
-        <i style={{ width: `${pct}%`, backgroundColor: color }} />
+    <div className="tracking-overview">
+      <div
+        className="tracking-ring"
+        style={{ '--tracking-progress': `${progressFor(value, goal)}%` } as CSSProperties}
+      >
+        <div className="tracking-ring-content">
+          <strong>{fmt(hasGoal ? Math.abs(goal - value) : value)}</strong>
+          <small>
+            {unit} {hasGoal ? (overGoal ? 'over goal' : 'left') : 'logged'}
+          </small>
+        </div>
       </div>
-      <small className="macro-foot">{pct}% of daily goal</small>
+
+      <dl className="tracking-metrics">
+        <div>
+          <dt>Logged</dt>
+          <dd>
+            {fmt(value)} <small>{unit}</small>
+          </dd>
+        </div>
+        <div>
+          <dt>Daily goal</dt>
+          <dd>
+            {hasGoal ? fmt(goal) : '—'} {hasGoal && <small>{unit}</small>}
+          </dd>
+        </div>
+      </dl>
     </div>
+  );
+}
+
+export function NutritionSummary({ totals, targets }: { totals: Nutrition; targets: Nutrition }) {
+  const macros = [
+    { label: 'Protein', key: 'protein', color: 'var(--nutrition-protein)' },
+    { label: 'Carbs', key: 'carbs', color: 'var(--nutrition-carbs)' },
+    { label: 'Fat', key: 'fat', color: 'var(--nutrition-fat)' },
+  ] as const;
+
+  return (
+    <section className="card tracking-summary nutrition-summary" aria-label="Daily nutrition">
+      <div className="tracking-heading">
+        <h2>
+          <Flame size={19} aria-hidden="true" /> Calories
+        </h2>
+      </div>
+
+      <TrackingOverview value={totals.calories} goal={targets.calories} unit="kcal" />
+
+      <div className="nutrition-macros">
+        {macros.map(({ label, key, color }) => (
+          <div
+            key={key}
+            className="nutrition-macro"
+            style={{ '--macro-color': color } as CSSProperties}
+          >
+            <span className="nutrition-macro-label">{label}</span>
+            <div className="nutrition-macro-values">
+              <strong>{fmtDecimal(totals[key])}</strong>
+              <small>{targets[key] > 0 ? `/ ${fmtDecimal(targets[key])}g` : 'g'}</small>
+            </div>
+            <div className="nutrition-macro-track" aria-hidden="true">
+              <i style={{ width: `${progressFor(totals[key], targets[key])}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 

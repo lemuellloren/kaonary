@@ -93,80 +93,6 @@
   display: none;
 }
 
-.overview-grid {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 16px;
-}
-
-.calorie-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 25px 5px 20px;
-}
-
-.calorie-row strong {
-  font-size: 43px;
-  letter-spacing: -2px;
-  display: block;
-  line-height: 1;
-}
-
-.calorie-row span {
-  font-size: 11px;
-  color: #8d9699;
-}
-
-.ring {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  background: conic-gradient(var(--brand-lime) var(--progress), #393d34 0);
-  display: grid;
-  place-items: center;
-  position: relative;
-  box-shadow: none !important;
-}
-
-.ring:before {
-  content: '';
-  position: absolute;
-  inset: 8px;
-  border-radius: 50%;
-  background: #1d1d1d;
-}
-
-.ring div {
-  position: relative;
-  text-align: center;
-}
-
-.ring b {
-  display: block;
-  font-size: 17px;
-}
-
-.ring small {
-  font-size: 8px;
-  color: #8b9294;
-}
-
-.bar-label {
-  display: flex;
-  justify-content: space-between;
-  color: #858d90;
-  font-size: 9px;
-  margin-top: 9px;
-}
-
-.target-card h2 {
-  font-size: 35px;
-  margin: 27px 0 0;
-  letter-spacing: -1px;
-}
-
-.target-card h2 small,
 .diary-summary h2 small {
   font-size: 13px;
   color: #9aa1a4;
@@ -222,15 +148,6 @@ html[data-theme='light'] .topbar {
   border-color: #e1e5dc;
 }
 
-html[data-theme='light'] .ring:before {
-  background: #fff;
-}
-
-html[data-theme='light'] .calorie-row strong,
-html[data-theme='light'] .target-card h2 {
-  color: #171a14;
-}
-
 .sidebar-add {
   margin-top: 22px;
   width: 100%;
@@ -256,10 +173,6 @@ html[data-theme='light'] .target-card h2 {
   border-radius: 9px;
 }
 
-html[data-theme='light'] .ring {
-  background: conic-gradient(#789d1c var(--progress), #e7ebdf 0);
-}
-
 html[data-theme='light'] .nav-item.active {
   background: #edf3dc;
   color: #4e6c0e;
@@ -273,14 +186,6 @@ html[data-theme='light'] .avatar {
   background: #edf3dc;
   border-color: #d8e4b9;
   color: #4e6c0e;
-}
-
-.over-goal .card-top svg {
-  color: var(--status-danger);
-}
-
-.over-goal .calorie-row strong {
-  color: var(--status-danger);
 }
 
 .sidebar-add,
@@ -300,6 +205,8 @@ html[data-theme='light'] .nav-item.active svg,
 html[data-theme='light'] .mobile-nav button.selected svg {
   color: #5c7e12;
 }
+
+/* Diary pagination */
 
 .diary-pagination {
   display: flex;
@@ -343,91 +250,21 @@ html[data-theme='light'] .diary-pagination-controls > span {
   color: #171a14;
 }
 
-.home-hydration-section {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-  min-width: 0;
-}
+/* Home tracking layout */
 
-.home-hydration-section .macro-grid,
-.home-hydration-section > * {
-  width: 100%;
-  min-width: 0;
-}
-
-.over-goal .ring,
-.over-goal .bar,
-.calorie-card.over-goal .bar i {
-  box-shadow: none !important;
-}
-
-.calorie-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.calorie-card-heading {
-  display: flex;
-  align-items: center;
+.home-tracking-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
-.calorie-card-icon {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  border: 1px solid rgba(250, 204, 21, 0.15);
-  color: var(--nutrition-calories);
-  background: rgba(250, 204, 21, 0.1);
-}
+/* Responsive layout */
 
-.calorie-card-heading .eyebrow {
-  display: block;
-  margin-bottom: 3px;
-  font-size: 9px;
-  letter-spacing: 1.2px;
-}
-
-.calorie-card-heading h2 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text, #f7fbff);
-}
-
-.calorie-card .ring {
-  width: 100px;
-  height: 100px;
-  flex: 0 0 100px;
-  background: conic-gradient(var(--nutrition-calories) var(--progress), #393d34 0);
-}
-
-.calorie-card .ring::before {
-  inset: 8px;
-}
-
-.calorie-card.card .bar i {
-  background: var(--nutrition-calories);
-}
-
-.over-goal .ring {
-  background: conic-gradient(#e65353 var(--progress), #4b2828 0);
-}
-
-.calorie-card.over-goal .bar i {
-  background: #e65353;
-}
-
-.over-goal .calorie-card-icon {
-  color: var(--status-danger);
-  background: rgba(230, 83, 83, 0.1);
-  border-color: rgba(230, 83, 83, 0.15);
+@media (min-width: 1100px) {
+  .home-tracking-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
 }
 
 @media (max-width: 900px) {
@@ -438,14 +275,6 @@ html[data-theme='light'] .diary-pagination-controls > span {
   .main {
     margin-left: 210px;
     padding: 0 28px 45px;
-  }
-
-  .overview-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .target-card {
-    min-height: 175px;
   }
 }
 
@@ -477,23 +306,6 @@ html[data-theme='light'] .diary-pagination-controls > span {
 
   .top-tag {
     display: none;
-  }
-
-  .overview-grid {
-    gap: 11px;
-  }
-
-  .calorie-row {
-    margin: 20px 3px;
-  }
-
-  .calorie-row strong {
-    font-size: 38px;
-  }
-
-  .ring {
-    width: 86px;
-    height: 86px;
   }
 
   .mobile-nav {
@@ -537,12 +349,6 @@ html[data-theme='light'] .diary-pagination-controls > span {
   .diary-summary .primary {
     padding: 10px;
   }
-
-  .calorie-card .ring {
-    width: 88px;
-    height: 88px;
-    flex-basis: 88px;
-  }
 }
 
 @media (max-width: 480px) {
@@ -555,5 +361,14 @@ html[data-theme='light'] .diary-pagination-controls > span {
   .diary-pagination-controls {
     width: 100%;
     justify-content: space-between;
+  }
+}
+
+/* Compact tracking cards on shorter mobile screens */
+
+@media (max-width: 640px) and (max-height: 640px) {
+  .main-home .tracking-summary.card {
+    padding: 11px;
+    gap: 9px;
   }
 }
