@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import success from '../../assets/kary/toast-success.webp';
 import warning from '../../assets/kary/toast-warning.webp';
+import './KaryToast.css';
 
 type KaryToastProps = {
   message: string;
