@@ -2,6 +2,7 @@ import { CalendarCheck, Flame, TrendingUp } from 'lucide-react';
 import type { Food } from '../../types/food';
 import { today } from '../../utils/date';
 import { fmt, fmtDecimal } from '../../utils/number';
+import './WeeklyInsights.css';
 
 type DaySummary = { date: string; calories: number; protein: number; carbs: number; fat: number };
 
