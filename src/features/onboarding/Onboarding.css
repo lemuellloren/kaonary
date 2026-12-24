@@ -59,22 +59,6 @@
   background: var(--brand-lime);
 }
 
-.welcome-symbol {
-  width: 76px;
-  height: 76px;
-  border-radius: 23px;
-  background: #252d19;
-  color: var(--brand-lime);
-  display: grid;
-  place-items: center;
-  margin-bottom: 30px;
-}
-
-.welcome-symbol.success {
-  background: var(--brand-lime);
-  color: #101010;
-}
-
 .onboarding .wide {
   max-width: 430px;
   font-size: 13px;
@@ -203,13 +187,6 @@
   margin-top: 8px;
 }
 
-.welcome-symbol img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: inherit;
-}
-
 .validation-message {
   color: #b84a3c;
   background: #fff0ed;
@@ -268,14 +245,6 @@ html[data-theme='light'] .onboarding .step-dots i {
 
 html[data-theme='light'] .onboarding .step-dots i.done {
   background: #789d1c;
-}
-
-html[data-theme='light'] .onboarding .welcome-symbol {
-  background: #edf3dc;
-}
-
-html[data-theme='light'] .onboarding .welcome-symbol.success {
-  background: #b8d94b;
 }
 
 html[data-theme='light'] .ready-summary div {
