@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import './PageHeader.css';
 
 import dashboard from '../../assets/kary/dashboard.webp';
 import diary from '../../assets/kary/diary.webp';
