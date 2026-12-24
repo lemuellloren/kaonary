@@ -1,6 +1,6 @@
+import './Field.css';
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
-import './Field.css';
 
 export function Field({
   label,
@@ -128,6 +128,7 @@ export function Dropdown({
         <button
           type="button"
           className="field-dropdown-trigger"
+          aria-label={`${label}: ${selectedOption?.label ?? placeholder}`}
           aria-haspopup="listbox"
           aria-expanded={open}
           onClick={() => setOpen((current) => !current)}
