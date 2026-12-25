@@ -87,9 +87,27 @@ html[data-theme='light'] .water-summary.tracking-summary.card {
   --tracking-track: #e2eaf0;
 }
 
-.water-summary-actions button:hover {
+.water-summary-actions button:enabled:hover {
   background: #343434;
   border-color: #505050;
+}
+
+.water-summary-actions .water-summary-undo {
+  flex: 0 0 36px;
+  height: 36px;
+  padding: 0;
+}
+
+.water-summary-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 360px) {
+  .water-summary-actions button {
+    padding-inline: 2px;
+    gap: 3px;
+  }
 }
 
 .water-summary-actions button:focus-visible {
@@ -103,7 +121,7 @@ html[data-theme='light'] .water-summary-actions button {
   color: #343a30;
 }
 
-html[data-theme='light'] .water-summary-actions button:hover {
+html[data-theme='light'] .water-summary-actions button:enabled:hover {
   background: #e5eadc;
   border-color: #cbd4bf;
 }

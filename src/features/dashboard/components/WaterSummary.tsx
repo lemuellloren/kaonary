@@ -1,4 +1,4 @@
-import { ArrowRight, Droplets, Plus } from 'lucide-react';
+import { ArrowRight, Droplets, Plus, Undo2 } from 'lucide-react';
 import type { WaterEntry } from '../../../types/app';
 import { fmt, fmtDecimal } from '../../../utils/number';
 import './WaterSummary.css';
@@ -10,10 +10,11 @@ type Props = {
   goal: number;
   entries: WaterEntry[];
   onAdd: (amount: number) => void;
+  onUndo: () => void;
   onOpen: () => void;
 };
 
-export function WaterSummary({ goal, entries, onAdd, onOpen }: Props) {
+export function WaterSummary({ goal, entries, onAdd, onUndo, onOpen }: Props) {
   const total = entries.reduce((sum, entry) => sum + entry.amount, 0);
   const ratio = goal > 0 ? total / goal : 0;
   const percentage = fmtDecimal(ratio * 100);
@@ -70,6 +71,16 @@ export function WaterSummary({ goal, entries, onAdd, onOpen }: Props) {
         </button>
         <button onClick={() => onAdd(500)}>
           <Plus size={15} /> 500 mL
+        </button>
+        <button
+          type="button"
+          className="water-summary-undo"
+          onClick={onUndo}
+          disabled={!entries.length}
+          aria-label="Undo last water intake"
+          title="Undo last water intake"
+        >
+          <Undo2 size={16} aria-hidden="true" />
         </button>
       </div>
     </section>

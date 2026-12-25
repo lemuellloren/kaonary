@@ -151,6 +151,25 @@ function App() {
     setNotice(`${fmt(entry.amount)} mL water added.`);
   };
 
+  const undoLastWater = () => {
+    // addWater prepends entries, and filtering by date preserves that order.
+    const latest = dayWaterEntries[0];
+    if (!latest) return;
+
+    setData((d) => {
+      const index = d.waterIntakes.findIndex(
+        (entry) => entry.date === date && entry.id === latest.id,
+      );
+      if (index === -1) return d;
+
+      const waterIntakes = [...d.waterIntakes];
+      waterIntakes.splice(index, 1);
+      return { ...d, waterIntakes };
+    });
+
+    setNotice(`Last ${fmt(latest.amount)} mL water entry removed.`);
+  };
+
   const deleteWater = (id: string) => {
     setConfirmAction({
       title: 'Delete water entry?',
@@ -470,6 +489,7 @@ function App() {
                 goal={data.waterGoal}
                 entries={dayWaterEntries}
                 onAdd={addWater}
+                onUndo={undoLastWater}
                 onOpen={() => setTab('water')}
               />
             </div>
