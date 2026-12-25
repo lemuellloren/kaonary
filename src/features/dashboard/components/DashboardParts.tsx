@@ -128,7 +128,12 @@ const meals = [
   { meal: 'Snack', icon: Apple },
 ] as const;
 
-export function GroupedFoodList({ foods, onEdit, onDelete }: FoodListProps) {
+export function GroupedFoodList({
+  foods,
+  onAdd,
+  onEdit,
+  onDelete,
+}: FoodListProps & { onAdd: (meal: Meal) => void }) {
   const [expanded, setExpanded] = useState<Partial<Record<Meal, boolean>>>({});
 
   return (
@@ -136,13 +141,15 @@ export function GroupedFoodList({ foods, onEdit, onDelete }: FoodListProps) {
       {meals.map(({ meal, icon: Icon }) => {
         const entries = foods.filter((food) => food.meal === meal);
         const calories = entries.reduce((sum, food) => sum + food.calories, 0);
-        const open = expanded[meal] ?? false;
+        const label = meal === 'Snack' ? 'Snacks' : meal;
+        const open = entries.length > 0 && !!expanded[meal];
 
         return (
           <div className="fuel-group card" key={meal}>
             <button
               type="button"
               className="fuel-toggle"
+              disabled={!entries.length}
               aria-expanded={open}
               onClick={() => setExpanded((prev) => ({ ...prev, [meal]: !prev[meal] }))}
             >
@@ -150,7 +157,7 @@ export function GroupedFoodList({ foods, onEdit, onDelete }: FoodListProps) {
                 <Icon size={18} aria-hidden="true" />
               </span>
               <span className="fuel-label">
-                <strong>{meal === 'Snack' ? 'Snacks' : meal}</strong>
+                <strong>{label}</strong>
                 <small>
                   {entries.length
                     ? `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`
@@ -162,12 +169,15 @@ export function GroupedFoodList({ foods, onEdit, onDelete }: FoodListProps) {
               </strong>
               <ChevronDown className="fuel-chevron" size={18} aria-hidden="true" />
             </button>
-            {open &&
-              (entries.length ? (
-                <FoodList foods={entries} onEdit={onEdit} onDelete={onDelete} />
-              ) : (
-                <p className="muted">No food logged yet.</p>
-              ))}
+            <button
+              type="button"
+              className="fuel-add"
+              aria-label={`Add food to ${label}`}
+              onClick={() => onAdd(meal)}
+            >
+              <Plus size={18} aria-hidden="true" />
+            </button>
+            {open && <FoodList foods={entries} onEdit={onEdit} onDelete={onDelete} />}
           </div>
         );
       })}

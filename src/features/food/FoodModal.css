@@ -22,10 +22,18 @@
   margin-bottom: 5px;
 }
 
+.food-modal > .previous-foods,
+.food-modal > .field {
+  margin-bottom: 12px;
+}
+
+.food-modal > .field-grid {
+  gap: 12px;
+}
+
 .quick-food-list {
   display: grid;
   gap: 5px;
-  margin: 9px 0 15px;
   max-height: 190px;
   overflow: auto;
 }

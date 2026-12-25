@@ -16,19 +16,21 @@ const mealOptions = [
 
 export function FoodModal({
   initial,
+  defaultMeal,
   recentFoods,
   onQuickAdd,
   onClose,
   onSave,
 }: {
   initial: Food | null;
+  defaultMeal?: Food['meal'];
   recentFoods: Food[];
   onQuickAdd: (food: Food) => string | null;
   onClose: () => void;
   onSave: (food: Omit<Food, 'id' | 'date'> & { id?: string }) => string | null;
 }) {
   const [name, setName] = useState(initial?.name || '');
-  const [meal, setMeal] = useState<MealType>((initial?.meal as MealType) || 'Breakfast');
+  const [meal, setMeal] = useState<MealType>(initial?.meal ?? defaultMeal ?? 'Breakfast');
   const [calories, setCalories] = useState(String(initial?.calories ?? ''));
   const [protein, setProtein] = useState(String(initial?.protein ?? ''));
   const [carbs, setCarbs] = useState(String(initial?.carbs ?? ''));
@@ -55,7 +57,7 @@ export function FoodModal({
       }}
     >
       <form
-        className="modal"
+        className="modal food-modal"
         onSubmit={(e) => {
           e.preventDefault();
 
@@ -101,7 +103,7 @@ export function FoodModal({
                     type="button"
                     key={food.id}
                     onClick={() => {
-                      const message = onQuickAdd(food);
+                      const message = onQuickAdd(defaultMeal ? { ...food, meal } : food);
                       setError(message || '');
                     }}
                   >

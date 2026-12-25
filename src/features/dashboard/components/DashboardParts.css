@@ -249,6 +249,9 @@ html[data-theme='light'] .tracking-summary.card {
 }
 
 .fuel-group.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   padding: 0;
 }
 
@@ -264,6 +267,33 @@ html[data-theme='light'] .tracking-summary.card {
   color: inherit;
   text-align: left;
   font-size: 14px;
+}
+
+.fuel-toggle:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.fuel-add {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: var(--brand-lime);
+  color: var(--brand-lime-ink);
+}
+
+.fuel-add:hover {
+  background: var(--brand-lime-hover);
+}
+
+.fuel-add:focus-visible {
+  outline: 2px solid var(--brand-lime-ink);
+  outline-offset: -4px;
 }
 
 .fuel-toggle:focus-visible {
@@ -295,13 +325,10 @@ html[data-theme='light'] .fuel-total.has-calories {
   color: color-mix(in srgb, var(--nutrition-calories) 48%, black);
 }
 
-.fuel-group > .food-list,
-.fuel-group > .muted {
+.fuel-group > .food-list {
+  grid-column: 1 / -1;
   border-top: 1px solid;
   border-color: inherit;
-}
-
-.fuel-group > .food-list {
   gap: 0;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -316,11 +343,32 @@ html[data-theme='light'] .fuel-total.has-calories {
   transform: rotate(180deg);
 }
 
-.fuel-group > .muted {
-  margin: 0;
-  padding: 12px 15px;
+.fuel-group .food-info b {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fuel-group .food-info span {
+  font-size: 11px;
+  line-height: 1.5;
   color: inherit;
   opacity: 0.8;
+}
+
+@media (max-width: 380px) {
+  .fuel-toggle {
+    gap: 5px;
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+
+  .fuel-add {
+    margin-right: 6px;
+  }
+
+  .fuel-group .food-row .food-icon {
+    display: none;
+  }
 }
 
 @media (min-width: 641px) {

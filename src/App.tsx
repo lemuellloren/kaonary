@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import type { AppState as State, WaterEntry } from './types/app';
-import type { Food } from './types/food';
+import type { Food, Meal } from './types/food';
 import type { Profile } from './types/profile';
 import { defaults, readState, STORAGE_KEY, normalizeAppState } from './services/storage/storage';
 import { today } from './utils/date';
@@ -46,7 +46,7 @@ function App() {
   const [data, setData] = useState<State>(readState);
   const [tab, setTab] = useState<'home' | 'diary' | 'water' | 'progress' | 'settings'>('home');
   const [date, setDate] = useState(today());
-  const [modal, setModal] = useState(false);
+  const [modal, setModal] = useState<boolean | Meal>(false);
   const [editing, setEditing] = useState<Food | null>(null);
   const [notice, setNotice] = useState('');
   const [search, setSearch] = useState('');
@@ -494,6 +494,10 @@ function App() {
             <GroupedFoodList
               key={date}
               foods={dayFoods}
+              onAdd={(meal) => {
+                setEditing(null);
+                setModal(meal);
+              }}
               onEdit={(f) => {
                 setEditing(f);
                 setModal(true);
@@ -746,6 +750,7 @@ function App() {
       {modal && (
         <FoodModal
           initial={editing}
+          defaultMeal={typeof modal === 'string' ? modal : undefined}
           recentFoods={data.foods}
           onQuickAdd={(f) => saveFood({ ...f, id: undefined })}
           onClose={() => {
