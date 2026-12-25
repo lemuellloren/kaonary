@@ -27,6 +27,7 @@ import { KaryToast } from './components/ui/KaryToast';
 import {
   NutritionSummary,
   FoodList,
+  GroupedFoodList,
   RecentFoods,
 } from './features/dashboard/components/DashboardParts';
 import { FoodModal } from './features/food/FoodModal';
@@ -476,7 +477,7 @@ function App() {
             <section className="section-head">
               <div>
                 <p className="eyebrow">TODAY'S FUEL</p>
-                <h2>Food diary</h2>
+                <h2>Today's meals</h2>
               </div>
 
               <button
@@ -490,8 +491,9 @@ function App() {
               </button>
             </section>
 
-            <FoodList
-              foods={dayFoods.slice(0, 5)}
+            <GroupedFoodList
+              key={date}
+              foods={dayFoods}
               onEdit={(f) => {
                 setEditing(f);
                 setModal(true);

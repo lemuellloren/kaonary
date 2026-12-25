@@ -1,6 +1,17 @@
-import { Flame, Plus, Settings, Trash2, Utensils } from 'lucide-react';
-import type { CSSProperties } from 'react';
-import type { Food } from '../../../types/food';
+import {
+  Apple,
+  ChevronDown,
+  Coffee,
+  Flame,
+  Moon,
+  Plus,
+  Settings,
+  Sun,
+  Trash2,
+  Utensils,
+} from 'lucide-react';
+import { useState, type CSSProperties } from 'react';
+import type { Food, Meal } from '../../../types/food';
 import { fmt, fmtDecimal } from '../../../utils/number';
 import './DashboardParts.css';
 
@@ -104,15 +115,67 @@ export function NutritionSummary({ totals, targets }: { totals: Nutrition; targe
   );
 }
 
-export function FoodList({
-  foods,
-  onEdit,
-  onDelete,
-}: {
+type FoodListProps = {
   foods: Food[];
   onEdit: (f: Food) => void;
   onDelete: (id: string) => void;
-}) {
+};
+
+const meals = [
+  { meal: 'Breakfast', icon: Coffee },
+  { meal: 'Lunch', icon: Sun },
+  { meal: 'Dinner', icon: Moon },
+  { meal: 'Snack', icon: Apple },
+] as const;
+
+export function GroupedFoodList({ foods, onEdit, onDelete }: FoodListProps) {
+  const [expanded, setExpanded] = useState<Partial<Record<Meal, boolean>>>({});
+
+  return (
+    <div className="fuel-groups">
+      {meals.map(({ meal, icon: Icon }) => {
+        const entries = foods.filter((food) => food.meal === meal);
+        const calories = entries.reduce((sum, food) => sum + food.calories, 0);
+        const open = expanded[meal] ?? false;
+
+        return (
+          <div className="fuel-group card" key={meal}>
+            <button
+              type="button"
+              className="fuel-toggle"
+              aria-expanded={open}
+              onClick={() => setExpanded((prev) => ({ ...prev, [meal]: !prev[meal] }))}
+            >
+              <span className="food-icon">
+                <Icon size={18} aria-hidden="true" />
+              </span>
+              <span className="fuel-label">
+                <strong>{meal === 'Snack' ? 'Snacks' : meal}</strong>
+                <small>
+                  {entries.length
+                    ? `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`
+                    : 'Nothing logged yet'}
+                </small>
+              </span>
+              <strong className={calories ? 'fuel-total has-calories' : 'fuel-total'}>
+                {fmt(calories)} <small>kcal</small>
+              </strong>
+              <ChevronDown className="fuel-chevron" size={18} aria-hidden="true" />
+            </button>
+            {open &&
+              (entries.length ? (
+                <FoodList foods={entries} onEdit={onEdit} onDelete={onDelete} />
+              ) : (
+                <p className="muted">No food logged yet.</p>
+              ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function FoodList({ foods, onEdit, onDelete }: FoodListProps) {
   if (!foods.length)
     return (
       <div className="empty card">

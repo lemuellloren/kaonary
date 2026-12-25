@@ -242,6 +242,95 @@ html[data-theme='light'] .tracking-summary.card {
   }
 }
 
+.fuel-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+
+.fuel-group.card {
+  padding: 0;
+}
+
+.fuel-toggle {
+  width: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 10px;
+  color: inherit;
+  text-align: left;
+  font-size: 14px;
+}
+
+.fuel-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.fuel-label {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+}
+
+.fuel-label small {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.fuel-total {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fuel-total.has-calories {
+  color: var(--nutrition-calories);
+}
+
+html[data-theme='light'] .fuel-total.has-calories {
+  color: color-mix(in srgb, var(--nutrition-calories) 48%, black);
+}
+
+.fuel-group > .food-list,
+.fuel-group > .muted {
+  border-top: 1px solid;
+  border-color: inherit;
+}
+
+.fuel-group > .food-list {
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fuel-group .food-row.card {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.fuel-toggle[aria-expanded='true'] .fuel-chevron {
+  transform: rotate(180deg);
+}
+
+.fuel-group > .muted {
+  margin: 0;
+  padding: 12px 15px;
+  color: inherit;
+  opacity: 0.8;
+}
+
+@media (min-width: 641px) {
+  .fuel-toggle {
+    gap: 13px;
+    padding: 13px 15px;
+    font-size: 15px;
+  }
+}
+
 .food-list {
   display: grid;
   gap: 9px;
