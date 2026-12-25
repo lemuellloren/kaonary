@@ -1,11 +1,59 @@
-/* Hydration uses the same tracking overview as the nutrition card. */
 .water-summary.tracking-summary.card {
   --tracking-accent: var(--hydration-blue);
   --tracking-track: #303a40;
 }
 
-.water-summary .tracking-heading .text-action {
-  font-size: 10px;
+.hydration-percent {
+  color: var(--tracking-accent);
+  font-size: 15px;
+}
+
+.hydration-progress {
+  display: grid;
+  gap: 14px;
+  flex: 1;
+  align-content: center;
+}
+
+.hydration-amount,
+.hydration-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  color: var(--tracking-muted);
+  font-size: 13px;
+}
+
+.hydration-amount strong {
+  color: var(--tracking-accent);
+  font-size: clamp(24px, 6vw, 32px);
+  line-height: 1.15;
+}
+
+.hydration-drops {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 2%;
+}
+
+.hydration-drops svg {
+  width: 100%;
+  max-width: 32px;
+  height: auto;
+}
+
+.hydration-status {
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.hydration-status .text-action {
+  margin: 0;
+  font-size: 11px;
 }
 
 .water-summary-actions {
