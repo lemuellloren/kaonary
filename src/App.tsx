@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -26,7 +26,6 @@ import { PageHeader } from './components/ui/PageHeader';
 import { KaryToast } from './components/ui/KaryToast';
 import {
   NutritionSummary,
-  FoodList,
   GroupedFoodList,
   RecentFoods,
 } from './features/dashboard/components/DashboardParts';
@@ -54,8 +53,11 @@ function App() {
   const [editing, setEditing] = useState<Food | null>(null);
   const [notice, setNotice] = useState('');
   const [search, setSearch] = useState('');
-  const [diaryPage, setDiaryPage] = useState(1);
-  const diaryPageSize = 5;
+  const diarySearch = useRef<HTMLInputElement>(null);
+  const clearDiarySearch = () => {
+    setSearch('');
+    diarySearch.current?.focus();
+  };
 
   const [confirmAction, setConfirmAction] = useState<{
     title: string;
@@ -78,10 +80,6 @@ function App() {
   }, [data]);
 
   useEffect(() => {
-    setDiaryPage(1);
-  }, [date, search]);
-
-  useEffect(() => {
     if (!notice || celebration) return;
 
     const timeout = window.setTimeout(() => {
@@ -96,18 +94,6 @@ function App() {
 
   const dayFoods = data.foods.filter((f) => f.date === date);
   const dayWaterEntries = data.waterIntakes.filter((entry) => entry.date === date);
-
-  const filteredDayFoods = dayFoods.filter((food) =>
-    food.name.toLowerCase().includes(search.trim().toLowerCase()),
-  );
-
-  const totalDiaryPages = Math.max(1, Math.ceil(filteredDayFoods.length / diaryPageSize));
-  const currentDiaryPage = Math.min(diaryPage, totalDiaryPages);
-
-  const paginatedDayFoods = filteredDayFoods.slice(
-    (currentDiaryPage - 1) * diaryPageSize,
-    currentDiaryPage * diaryPageSize,
-  );
 
   const totals = dayFoods.reduce(
     (a, f) => ({
@@ -588,22 +574,34 @@ function App() {
               </button>
             </div>
 
+            <p className="diary-entry-count">
+              {dayFoods.length} food {dayFoods.length === 1 ? 'entry' : 'entries'} logged
+            </p>
+
             <div className="search-box card">
               <Search size={17} />
 
               <input
+                ref={diarySearch}
+                aria-label="Search foods for the selected date"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search foods in this diary..."
               />
 
-              <button className="icon-btn" onClick={() => setSearch('')}>
+              <button className="icon-btn" aria-label="Clear search" onClick={clearDiarySearch}>
                 <X size={15} />
               </button>
             </div>
 
-            <FoodList
-              foods={paginatedDayFoods}
+            <GroupedFoodList
+              key={date}
+              foods={dayFoods}
+              search={{ query: search, onClear: clearDiarySearch }}
+              onAdd={(meal) => {
+                setEditing(null);
+                setModal(meal);
+              }}
               onEdit={(f) => {
                 setEditing(f);
                 setModal(true);
@@ -611,43 +609,9 @@ function App() {
               onDelete={removeFood}
             />
 
-            {filteredDayFoods.length > 0 && (
-              <div className="diary-pagination">
-                <span>
-                  Showing {(currentDiaryPage - 1) * diaryPageSize + 1}–
-                  {Math.min(currentDiaryPage * diaryPageSize, filteredDayFoods.length)} of{' '}
-                  {filteredDayFoods.length} entries
-                </span>
-
-                {totalDiaryPages > 1 && (
-                  <div className="diary-pagination-controls">
-                    <button
-                      className="secondary"
-                      disabled={currentDiaryPage === 1}
-                      onClick={() => setDiaryPage(currentDiaryPage - 1)}
-                    >
-                      Previous
-                    </button>
-
-                    <span>
-                      {currentDiaryPage} / {totalDiaryPages}
-                    </span>
-
-                    <button
-                      className="secondary"
-                      disabled={currentDiaryPage === totalDiaryPages}
-                      onClick={() => setDiaryPage(currentDiaryPage + 1)}
-                    >
-                      Next
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-
             <section className="section-head">
               <div>
-                <p className="eyebrow">YOUR FOOD LIBRARY</p>
+                <p className="eyebrow">RECENT FOODS</p>
                 <h2>Previously logged</h2>
               </div>
             </section>

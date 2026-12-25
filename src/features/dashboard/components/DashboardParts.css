@@ -242,6 +242,23 @@ html[data-theme='light'] .tracking-summary.card {
   }
 }
 
+.fuel-no-results {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.fuel-no-results p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.fuel-no-results button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
 .fuel-groups {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -151,23 +151,44 @@ export function GroupedFoodList({
   onAdd,
   onEdit,
   onDelete,
-}: FoodListProps & { onAdd: (meal: Meal) => void }) {
+  search,
+}: FoodListProps & {
+  onAdd: (meal: Meal) => void;
+  search?: { query: string; onClear: () => void };
+}) {
   const [expanded, setExpanded] = useState<Partial<Record<Meal, boolean>>>({});
+
+  const query = search?.query.trim().toLowerCase();
+  const matches = query ? foods.filter((food) => food.name.toLowerCase().includes(query)) : foods;
+
+  if (search && query && !matches.length) {
+    return (
+      <div className="fuel-no-results card">
+        <p role="status">No matching foods found.</p>
+        <button type="button" className="primary small" onClick={search.onClear}>
+          Clear search
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="fuel-groups">
       {meals.map(({ meal, icon: Icon }) => {
         const entries = foods.filter((food) => food.meal === meal);
+        const visible = query ? matches.filter((food) => food.meal === meal) : entries;
+        if (query && !visible.length) return null;
+
         const calories = entries.reduce((sum, food) => sum + food.calories, 0);
         const label = meal === 'Snack' ? 'Snacks' : meal;
-        const open = entries.length > 0 && !!expanded[meal];
+        const open = !!query || (entries.length > 0 && !!expanded[meal]);
 
         return (
           <div className="fuel-group card" key={meal}>
             <button
               type="button"
               className="fuel-toggle"
-              disabled={!entries.length}
+              disabled={!entries.length || !!query}
               aria-expanded={open}
               onClick={() => setExpanded((prev) => ({ ...prev, [meal]: !prev[meal] }))}
             >
@@ -177,6 +198,7 @@ export function GroupedFoodList({
               <span className="fuel-label">
                 <strong>{label}</strong>
                 <small>
+                  {query && `${visible.length} of `}
                   {entries.length
                     ? `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`
                     : 'Nothing logged yet'}
@@ -195,7 +217,7 @@ export function GroupedFoodList({
             >
               <Plus size={18} aria-hidden="true" />
             </button>
-            {open && <FoodList foods={entries} onEdit={onEdit} onDelete={onDelete} />}
+            {open && <FoodList foods={visible} onEdit={onEdit} onDelete={onDelete} />}
           </div>
         );
       })}
