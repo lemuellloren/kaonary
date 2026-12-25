@@ -93,7 +93,7 @@
   scale: 1 !important;
 }
 
-.week-day:not(:disabled):hover {
+.week-day:not(:disabled):not(.is-selected):hover {
   background: #292e24;
   border-color: #424b32;
 }
@@ -117,22 +117,11 @@
 }
 
 .week-calendar .week-day.is-today:not(.is-selected) {
-  border: 1px solid #657d37;
   background: #1d1d1d;
 }
 
 .week-calendar .week-day.is-selected {
-  background: var(--brand-lime) !important;
-  border: 1px solid var(--brand-lime) !important;
-  color: var(--brand-lime-ink) !important;
-  opacity: 1 !important;
-  box-shadow: none !important;
-}
-
-.week-calendar .week-day.is-selected .week-day-name,
-.week-calendar .week-day.is-selected .week-day-today {
-  color: var(--brand-lime-ink) !important;
-  opacity: 1 !important;
+  border-color: var(--brand-lime);
 }
 
 /* Calorie progress ring */
@@ -170,18 +159,6 @@
   inset: 3px;
   border-radius: 50%;
   background: #1d1d1d;
-}
-
-.week-calendar .week-day.is-selected .week-day-number strong {
-  color: var(--brand-lime-ink) !important;
-}
-
-.week-calendar .week-day.is-selected .week-day-number.has-calorie-progress::before {
-  background: #253900;
-}
-
-.week-calendar .week-day.is-selected .week-day-number.has-calorie-progress strong {
-  color: #fff !important;
 }
 
 /* Month picker */
@@ -292,7 +269,7 @@ html[data-theme='light'] .week-calendar-controls button:hover:not(:disabled) {
   border-color: #b8d18a;
 }
 
-html[data-theme='light'] .week-calendar .week-day:not(.is-selected) {
+html[data-theme='light'] .week-calendar .week-day {
   background: #fff !important;
   border: 1px solid #e1e5dc !important;
   color: #252b20 !important;
@@ -306,13 +283,12 @@ html[data-theme='light'] .week-day-today {
   color: #55770d;
 }
 
-html[data-theme='light'] .week-calendar .week-day:not(.is-selected) .week-day-number strong {
+html[data-theme='light'] .week-calendar .week-day .week-day-number strong {
   color: #252b20;
 }
 
 html[data-theme='light'] .week-calendar .week-day.is-today:not(.is-selected) {
   background: #f7f8f4 !important;
-  border: 1px solid #789d1c !important;
   color: #252b20 !important;
   opacity: 1 !important;
 }
@@ -329,11 +305,8 @@ html[data-theme='light'] .week-calendar .week-day-number.has-calorie-progress::b
   background: #fff;
 }
 
-html[data-theme='light']
-  .week-calendar
-  .week-day.is-selected
-  .week-day-number.has-calorie-progress::before {
-  background: #526b16;
+html[data-theme='light'] .week-calendar .week-day.is-selected {
+  border-color: #789d1c !important;
 }
 
 html[data-theme='light'] .calendar-popover {
