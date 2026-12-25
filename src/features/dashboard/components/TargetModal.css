@@ -1,0 +1,48 @@
+.target-modal.modal {
+  margin: auto;
+  max-width: calc(100% - 36px);
+  max-height: calc(100% - 36px);
+  color: inherit;
+}
+
+.target-modal::backdrop {
+  background: #000b;
+}
+
+.target-modal .field-grid {
+  gap: 12px;
+}
+
+.target-modal [role='alert'] {
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+
+.target-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.target-actions button {
+  flex: 1;
+  padding-inline: 6px;
+}
+
+.target-actions .secondary {
+  background: transparent !important;
+  border-color: currentColor !important;
+  color: inherit !important;
+}
+
+.edit-targets:focus-visible,
+.target-modal button:focus-visible,
+.target-modal .field input:focus-visible {
+  outline: 2px solid var(--brand-lime);
+  outline-offset: 2px;
+}
+
+html[data-theme='light'] .edit-targets:focus-visible,
+html[data-theme='light'] .target-modal :focus-visible {
+  outline-color: #587710;
+}

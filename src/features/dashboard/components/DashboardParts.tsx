@@ -64,7 +64,15 @@ export function TrackingOverview({
   );
 }
 
-export function NutritionSummary({ totals, targets }: { totals: Nutrition; targets: Nutrition }) {
+export function NutritionSummary({
+  totals,
+  targets,
+  onEditTargets,
+}: {
+  totals: Nutrition;
+  targets: Nutrition;
+  onEditTargets: () => void;
+}) {
   const status =
     targets.calories > 0
       ? totals.calories > targets.calories
@@ -89,6 +97,16 @@ export function NutritionSummary({ totals, targets }: { totals: Nutrition; targe
         <h2>
           <Flame size={19} aria-hidden="true" /> Calories
         </h2>
+        <button
+          type="button"
+          className="icon-btn edit-targets"
+          aria-label="Edit nutrition targets"
+          aria-haspopup="dialog"
+          title="Edit nutrition targets"
+          onClick={onEditTargets}
+        >
+          <Settings size={17} aria-hidden="true" />
+        </button>
       </div>
 
       <TrackingOverview value={totals.calories} goal={targets.calories} unit="kcal" />

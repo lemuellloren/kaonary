@@ -38,7 +38,11 @@ import { MealPresets } from './features/meals/MealPresets';
 import { WaterTracker } from './features/water/WaterTracker';
 import { WaterSummary } from './features/dashboard/components/WaterSummary';
 
+import { TargetModal } from './features/dashboard/components/TargetModal';
+
 import './App.css';
+
+const targetsSaved = 'Nutrition targets updated successfully.';
 
 const normalizeFoodName = (name: string) => name.trim().toLowerCase();
 
@@ -60,6 +64,7 @@ function App() {
     onConfirm: () => void;
   } | null>(null);
 
+  const [editingTargets, setEditingTargets] = useState(false);
   const [celebration, setCelebration] = useState(false);
 
   useEffect(() => {
@@ -77,14 +82,14 @@ function App() {
   }, [date, search]);
 
   useEffect(() => {
-    if (!notice) return;
+    if (!notice || celebration) return;
 
     const timeout = window.setTimeout(() => {
       setNotice('');
     }, 4000);
 
     return () => window.clearTimeout(timeout);
-  }, [notice]);
+  }, [notice, celebration]);
 
   const updateProfile = (patch: Partial<Profile>) =>
     setData((d) => ({ ...d, profile: { ...d.profile, ...patch } }));
@@ -131,7 +136,8 @@ function App() {
       // Continue showing the celebration if storage is unavailable.
     }
 
-    setNotice('');
+    // Let target-save feedback appear once the celebration closes.
+    setNotice((message) => (message === targetsSaved ? message : ''));
     setCelebration(true);
   }, [totals.calories, data.profile.calories, date]);
 
@@ -483,7 +489,11 @@ function App() {
             </div>
 
             <div className="home-tracking-grid">
-              <NutritionSummary totals={totals} targets={data.profile} />
+              <NutritionSummary
+                totals={totals}
+                targets={data.profile}
+                onEditTargets={() => setEditingTargets(true)}
+              />
 
               <WaterSummary
                 goal={data.waterGoal}
@@ -761,6 +771,18 @@ function App() {
           onConfirm={() => {
             confirmAction.onConfirm();
             setConfirmAction(null);
+          }}
+        />
+      )}
+
+      {editingTargets && (
+        <TargetModal
+          targets={data.profile}
+          onClose={() => setEditingTargets(false)}
+          onSave={(targets) => {
+            updateProfile(targets);
+            setEditingTargets(false);
+            setNotice(targetsSaved);
           }}
         />
       )}
