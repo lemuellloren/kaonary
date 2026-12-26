@@ -20,47 +20,72 @@ type Nutrition = Pick<Food, 'calories' | 'protein' | 'carbs' | 'fat'>;
 const progressFor = (value: number, goal: number) =>
   goal > 0 ? Math.min(100, Math.max(0, (value / goal) * 100)) : 0;
 
-export function TrackingOverview({
-  value,
-  goal,
-  unit,
-}: {
-  value: number;
-  goal: number;
-  unit: string;
-}) {
-  const overGoal = value > goal;
+const segmentCount = 33;
+
+function CalorieGauge({ value, goal }: { value: number; goal: number }) {
   const hasGoal = goal > 0;
+  const amount = fmt(hasGoal ? Math.abs(goal - value) : value);
+  const label = !hasGoal
+    ? 'kcal logged'
+    : value === goal
+      ? 'Goal reached'
+      : value > goal
+        ? 'kcal over goal'
+        : 'kcal remaining';
+  const percentage = hasGoal ? `${fmtDecimal((value / goal) * 100)}% of daily goal` : 'No goal set';
+  const filled = (progressFor(value, goal) / 100) * segmentCount;
 
   return (
-    <div className="tracking-overview">
-      <div
-        className="tracking-ring"
-        style={{ '--tracking-progress': `${progressFor(value, goal)}%` } as CSSProperties}
-      >
-        <div className="tracking-ring-content">
-          <strong>{fmt(hasGoal ? Math.abs(goal - value) : value)}</strong>
-          <small>
-            {unit} {hasGoal ? (overGoal ? 'over goal' : 'left') : 'logged'}
-          </small>
+    <>
+      <div className="calorie-gauge" role="img" aria-label={`${amount} ${label}, ${percentage}`}>
+        <div className="calorie-dial">
+          <svg
+            viewBox="0 0 260 134"
+            aria-hidden="true"
+            style={{ '--kaonary-gauge-fill': filled } as CSSProperties}
+          >
+            {Array.from({ length: segmentCount }, (_, index) => (
+              <g
+                key={index}
+                transform={`rotate(${-90 + (180 * index) / (segmentCount - 1)} 130 130)`}
+              >
+                <rect x="126.5" y="4" width="7" height="23" rx="3.5" />
+                <rect
+                  className="calorie-segment"
+                  x="126.5"
+                  y="4"
+                  width="7"
+                  height="23"
+                  rx="3.5"
+                  style={{ '--segment-index': index } as CSSProperties}
+                />
+              </g>
+            ))}
+          </svg>
+          <div className="calorie-readout">
+            <Flame size={20} aria-hidden="true" />
+            <strong style={{ fontSize: `min(15cqi, ${96 / amount.length}cqi)` }}>{amount}</strong>
+            <span>{label}</span>
+          </div>
         </div>
+        <div className="calorie-percent">{percentage}</div>
       </div>
 
       <dl className="tracking-metrics">
         <div>
-          <dt>Logged</dt>
+          <dt>Calories logged</dt>
           <dd>
-            {fmt(value)} <small>{unit}</small>
+            {fmt(value)} <small>kcal</small>
           </dd>
         </div>
         <div>
           <dt>Daily goal</dt>
           <dd>
-            {hasGoal ? fmt(goal) : '—'} {hasGoal && <small>{unit}</small>}
+            {hasGoal ? fmt(goal) : '—'} {hasGoal && <small>kcal</small>}
           </dd>
         </div>
       </dl>
-    </div>
+    </>
   );
 }
 
@@ -109,7 +134,7 @@ export function NutritionSummary({
         </button>
       </div>
 
-      <TrackingOverview value={totals.calories} goal={targets.calories} unit="kcal" />
+      <CalorieGauge value={totals.calories} goal={targets.calories} />
 
       <div className="nutrition-macros">
         {macros.map(({ label, key, color }) => (
