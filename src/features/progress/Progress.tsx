@@ -1,11 +1,11 @@
 import './Progress.css';
-import { useState } from 'react';
-import { BarChart3, Target, Weight } from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { BarChart3, ChevronLeft, ChevronRight, Target, Weight } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { AppState } from '../../types/app';
 import type { Food } from '../../types/food';
 import { safeNumber, fmt } from '../../utils/number';
-import { today, getWeekDays, toDateKey } from '../../utils/date';
+import { today, getWeekDays, toDateKey, formatWeekRange } from '../../utils/date';
 import { WeeklyInsights } from './WeeklyInsights';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { DateNav } from '../../components/ui/DateNav';
@@ -17,9 +17,25 @@ export function Progress({
   data: AppState;
   setData: Dispatch<SetStateAction<AppState>>;
 }) {
-  const [weekDate, setWeekDate] = useState(today);
+  const [period, setPeriod] = useState<Period>('week');
+  const [date, setDate] = useState(today);
+  const [selection, setSelection] = useState('');
   const [weight, setWeight] = useState(String(data.profile.weight));
-  const week = summarizeWeek(data.foods, weekDate);
+  const summary = summarizePeriod(data.foods, date, period);
+  const selected =
+    summary.days.find((day) => day.key === selection && !day.future) ?? summary.defaultDay;
+
+  const navigate = (next: string) => {
+    setDate(next > today() ? today() : next);
+    setSelection('');
+  };
+
+  const switchPeriod = (next: Period) => {
+    if (period === next) return;
+    setDate(selected.key);
+    setSelection(selected.key);
+    setPeriod(next);
+  };
   const latest = [...data.weights].sort((a, b) => b.date.localeCompare(a.date))[0];
 
   return (
@@ -36,13 +52,16 @@ export function Progress({
       />
 
       <StatsPanel
-        week={week}
+        summary={summary}
+        selected={selected}
+        onSelect={setSelection}
+        onPeriod={switchPeriod}
         foods={data.foods}
         target={data.profile.calories}
-        date={weekDate}
-        setDate={setWeekDate}
+        date={date}
+        setDate={navigate}
       />
-      <WeeklyInsights week={week} date={weekDate} />
+      <WeeklyInsights summary={summary} />
 
       <div className="progress-cards">
         <div className="card">
@@ -137,13 +156,33 @@ export function Progress({
   );
 }
 
-function summarizeWeek(foods: Food[], date: string) {
+type Period = 'week' | 'month';
+
+function monthStart(date: string, offset = 0) {
+  const start = new Date(date + 'T12:00:00');
+  start.setMonth(start.getMonth() + offset, 1);
+  return start;
+}
+
+function monthDays(date: string) {
+  const start = monthStart(date);
+  const year = start.getFullYear();
+  const month = start.getMonth();
+  const length = new Date(year, month + 1, 0).getDate();
+  return Array.from({ length }, (_, index) => new Date(year, month, index + 1, 12));
+}
+
+function summarizePeriod(foods: Food[], date: string, period: Period) {
   const todayKey = today();
-  const days = getWeekDays(date).map((day) => {
+  const dates = period === 'week' ? getWeekDays(date) : monthDays(date);
+  const days = dates.map((day) => {
     const key = toDateKey(day);
     return {
       key,
-      label: day.toLocaleDateString('en', { weekday: 'short' }),
+      label:
+        period === 'month'
+          ? String(day.getDate())
+          : day.toLocaleDateString('en', { weekday: 'short' }),
       fullDate: day.toLocaleDateString('en', { dateStyle: 'full' }),
       future: key > todayKey,
       entries: 0,
@@ -171,6 +210,11 @@ function summarizeWeek(foods: Food[], date: string) {
     logged.length ? logged.reduce((sum, day) => sum + day[key], 0) / logged.length : 0;
 
   return {
+    period,
+    label:
+      period === 'week'
+        ? formatWeekRange(date)
+        : dates[0].toLocaleDateString('en', { month: 'long', year: 'numeric' }),
     days,
     defaultDay:
       days.find((day) => day.key === todayKey) ??
@@ -186,20 +230,29 @@ function summarizeWeek(foods: Food[], date: string) {
   };
 }
 
-export type WeekSummary = ReturnType<typeof summarizeWeek>;
+export type PeriodSummary = ReturnType<typeof summarizePeriod>;
+
+type ChartProps = {
+  summary: PeriodSummary;
+  selected: PeriodSummary['days'][number];
+  target: number;
+  onSelect: (day: string) => void;
+};
 
 function StatsPanel({
   foods,
   target,
   date,
   setDate,
-  week,
-}: {
+  summary,
+  selected,
+  onSelect,
+  onPeriod,
+}: ChartProps & {
   foods: Food[];
-  target: number;
+  onPeriod: (period: Period) => void;
   date: string;
   setDate: (date: string) => void;
-  week: WeekSummary;
 }) {
   return (
     <div className="card stats-panel">
@@ -207,39 +260,99 @@ function StatsPanel({
         <div>
           <h2>Nutrition Balance</h2>
           <p className="muted">
-            {week.entries} food {week.entries === 1 ? 'entry' : 'entries'} logged
+            {summary.entries} food {summary.entries === 1 ? 'entry' : 'entries'} logged
           </p>
         </div>
         <BarChart3 size={19} />
       </div>
 
-      <DateNav date={date} setDate={setDate} foods={foods} calorieGoal={target} mode="week" />
+      <div className="period-toggle" role="group" aria-label="Nutrition period">
+        {(['week', 'month'] as const).map((value) => (
+          <button
+            type="button"
+            key={value}
+            aria-pressed={summary.period === value}
+            onClick={() => onPeriod(value)}
+          >
+            {value === 'week' ? 'Weekly' : 'Monthly'}
+          </button>
+        ))}
+      </div>
+
+      {summary.period === 'week' ? (
+        <DateNav date={date} setDate={setDate} foods={foods} calorieGoal={target} mode="week" />
+      ) : (
+        <div className="week-calendar-head" role="group" aria-label="Monthly nutrition calendar">
+          <strong aria-live="polite">{summary.label}</strong>
+          <div className="week-calendar-controls">
+            <button
+              type="button"
+              aria-label="Previous month"
+              onClick={() => setDate(toDateKey(monthStart(date, -1)))}
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button type="button" onClick={() => setDate(today())}>
+              This month
+            </button>
+            <button
+              type="button"
+              aria-label="Next month"
+              disabled={toDateKey(monthStart(date, 1)) > today()}
+              onClick={() => setDate(toDateKey(monthStart(date, 1)))}
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="stats-metrics">
         <div>
           <span>DAILY AVG. ON LOGGED DAYS</span>
           <b>
-            {week.count ? fmt(week.averageCalories) : '—'} <small>kcal</small>
+            {summary.count ? fmt(summary.averageCalories) : '—'} <small>kcal</small>
           </b>
         </div>
         <div>
           <span>DAYS LOGGED</span>
           <b>
-            {week.count} <small>/ {week.elapsed}</small>
+            {summary.count} <small>/ {summary.elapsed}</small>
           </b>
         </div>
       </div>
 
-      <BalanceChart key={week.days[0].key} week={week} target={target} />
+      <BalanceChart summary={summary} selected={selected} onSelect={onSelect} target={target} />
     </div>
   );
 }
 
-function BalanceChart({ week, target }: { week: WeekSummary; target: number }) {
-  const [selection, setSelection] = useState('');
-  const selected = week.days.find((day) => day.key === selection && !day.future) ?? week.defaultDay;
-  const scale = Math.max(1, target, ...week.days.map((day) => day.calories)) * 1.15;
-  const describe = (day: WeekSummary['days'][number]) => {
+function BalanceChart({ summary, target, selected, onSelect }: ChartProps) {
+  const monthly = summary.period === 'month';
+  const viewport = useRef<HTMLDivElement>(null);
+  const active = useRef<HTMLButtonElement>(null);
+  const [overflow, setOverflow] = useState(false);
+
+  useLayoutEffect(() => {
+    const container = viewport.current;
+    const bar = active.current;
+    if (!monthly || !container || !bar) return;
+    const reveal = () => {
+      setOverflow(container.scrollWidth > container.clientWidth);
+      const left = bar.offsetLeft;
+      const right = left + bar.offsetWidth;
+      if (left < container.scrollLeft || right > container.scrollLeft + container.clientWidth) {
+        container.scrollLeft = left - (container.clientWidth - bar.offsetWidth) / 2;
+      }
+    };
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [monthly, selected.key]);
+
+  const scale = Math.max(1, target, ...summary.days.map((day) => day.calories)) * 1.15;
+  const describe = (day: PeriodSummary['days'][number]) => {
     if (day.future) return 'Future date';
     if (!day.entries) return 'No food logged';
     const difference = day.calories - target;
@@ -257,41 +370,55 @@ function BalanceChart({ week, target }: { week: WeekSummary; target: number }) {
       <div className="balance-key">
         {target > 0 ? `Daily target · ${fmt(target)} kcal` : 'No target set'}
       </div>
-      <div
-        className="weekly-bars"
-        role="group"
-        aria-label="Daily calories. Select a day for details."
-      >
-        {week.days.map((day) => {
-          const status = !day.entries
-            ? 'empty'
-            : target <= 0 || day.calories < target
-              ? 'below'
-              : day.calories === target
-                ? 'at'
-                : 'above';
-          return (
-            <button
-              key={day.key}
-              type="button"
-              disabled={day.future}
-              aria-pressed={day === selected}
-              aria-label={`${day.fullDate}, ${describe(day)}`}
-              onClick={() => setSelection(day.key)}
-            >
-              <span className={`weekly-bar-track ${status}`}>
-                {!day.future && <i style={{ height: `${(day.calories / scale) * 100}%` }} />}
-              </span>
-              <span>{day.label}</span>
-            </button>
-          );
-        })}
-        {target > 0 && (
-          <div className="balance-guide" aria-hidden="true">
-            <i style={{ bottom: `${(target / scale) * 100}%` }} />
-          </div>
-        )}
+      <div ref={viewport} className={monthly ? 'monthly-viewport' : undefined}>
+        <div
+          className="weekly-bars"
+          style={
+            monthly
+              ? {
+                  minWidth: summary.days.length * 36,
+                  gridTemplateColumns: `repeat(${summary.days.length}, minmax(0, 1fr))`,
+                }
+              : undefined
+          }
+          role="group"
+          aria-label="Daily calories. Select a day for details."
+        >
+          {summary.days.map((day) => {
+            const status = !day.entries
+              ? 'empty'
+              : target <= 0 || day.calories < target
+                ? 'below'
+                : day.calories === target
+                  ? 'at'
+                  : 'above';
+            return (
+              <button
+                key={day.key}
+                type="button"
+                disabled={day.future}
+                aria-pressed={day === selected}
+                aria-label={`${day.fullDate}, ${describe(day)}`}
+                ref={day === selected ? active : undefined}
+                onClick={() => onSelect(day.key)}
+              >
+                <span className={`weekly-bar-track ${status}`}>
+                  {!day.future && <i style={{ height: `${(day.calories / scale) * 100}%` }} />}
+                </span>
+                <span>{day.label}</span>
+              </button>
+            );
+          })}
+          {target > 0 && (
+            <div className="balance-guide" aria-hidden="true">
+              <i style={{ bottom: `${(target / scale) * 100}%` }} />
+            </div>
+          )}
+        </div>
       </div>
+      {monthly && overflow && (
+        <p className="period-scroll-hint">Scroll horizontally to see more days</p>
+      )}
       <ul className="balance-legend" aria-label="Calorie status">
         <li className="below">Below</li>
         <li className="at">Reached</li>
