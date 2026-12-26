@@ -19,6 +19,7 @@ export function Progress({
 }) {
   const [weekDate, setWeekDate] = useState(today);
   const [weight, setWeight] = useState(String(data.profile.weight));
+  const week = summarizeWeek(data.foods, weekDate);
   const latest = [...data.weights].sort((a, b) => b.date.localeCompare(a.date))[0];
 
   return (
@@ -35,12 +36,13 @@ export function Progress({
       />
 
       <StatsPanel
+        week={week}
         foods={data.foods}
         target={data.profile.calories}
         date={weekDate}
         setDate={setWeekDate}
       />
-      <WeeklyInsights foods={data.foods} target={data.profile.calories} date={weekDate} />
+      <WeeklyInsights week={week} date={weekDate} />
 
       <div className="progress-cards">
         <div className="card">
@@ -135,49 +137,78 @@ export function Progress({
   );
 }
 
+function summarizeWeek(foods: Food[], date: string) {
+  const todayKey = today();
+  const days = getWeekDays(date).map((day) => {
+    const key = toDateKey(day);
+    return {
+      key,
+      label: day.toLocaleDateString('en', { weekday: 'short' }),
+      fullDate: day.toLocaleDateString('en', { dateStyle: 'full' }),
+      future: key > todayKey,
+      entries: 0,
+      calories: 0,
+      protein: 0,
+      carbs: 0,
+      fat: 0,
+    };
+  });
+
+  const byDate = new Map(days.map((day) => [day.key, day]));
+  for (const food of foods) {
+    const day = byDate.get(food.date);
+    if (!day || day.future) continue;
+    day.entries++;
+    day.calories += food.calories;
+    day.protein += food.protein;
+    day.carbs += food.carbs;
+    day.fat += food.fat;
+  }
+
+  const elapsed = days.filter((day) => !day.future);
+  const logged = elapsed.filter((day) => day.entries > 0);
+  const average = (key: 'calories' | 'protein' | 'carbs' | 'fat') =>
+    logged.length ? logged.reduce((sum, day) => sum + day[key], 0) / logged.length : 0;
+
+  return {
+    days,
+    defaultDay:
+      days.find((day) => day.key === todayKey) ??
+      logged[logged.length - 1] ??
+      elapsed[elapsed.length - 1],
+    entries: logged.reduce((sum, day) => sum + day.entries, 0),
+    count: logged.length,
+    elapsed: elapsed.length,
+    averageCalories: average('calories'),
+    averageProtein: average('protein'),
+    averageCarbs: average('carbs'),
+    averageFat: average('fat'),
+  };
+}
+
+export type WeekSummary = ReturnType<typeof summarizeWeek>;
+
 function StatsPanel({
   foods,
   target,
   date,
   setDate,
+  week,
 }: {
   foods: Food[];
   target: number;
   date: string;
   setDate: (date: string) => void;
+  week: WeekSummary;
 }) {
-  const todayKey = today();
-  const days = getWeekDays(date).map((day) => {
-    const key = toDateKey(day);
-    const future = key > todayKey;
-    const entries = future ? [] : foods.filter((food) => food.date === key);
-    const kcal = entries.reduce((sum, food) => sum + food.calories, 0);
-
-    return {
-      key,
-      label: day.toLocaleDateString('en', { weekday: 'short' }),
-      kcal,
-      entries: entries.length,
-      future,
-      status:
-        target > 0 && kcal > target ? 'over-goal' : target > 0 && kcal === target ? 'at-goal' : '',
-    };
-  });
-
-  const max = Math.max(1, ...days.map((d) => d.kcal));
-  const logged = days.reduce((sum, day) => sum + day.entries, 0);
-  const loggedDays = days.filter((day) => day.entries > 0).length;
-
-  const average = loggedDays
-    ? Math.round(days.reduce((sum, day) => sum + day.kcal, 0) / loggedDays)
-    : 0;
-
   return (
     <div className="card stats-panel">
       <div className="settings-title">
         <div>
-          <h2>Nutrition statistics</h2>
-          <p className="muted">Logged calories for the selected week.</p>
+          <h2>Nutrition Balance</h2>
+          <p className="muted">
+            {week.entries} food {week.entries === 1 ? 'entry' : 'entries'} logged
+          </p>
         </div>
         <BarChart3 size={19} />
       </div>
@@ -186,28 +217,94 @@ function StatsPanel({
 
       <div className="stats-metrics">
         <div>
-          <span>LOGGED ENTRIES</span>
-          <b>{logged}</b>
-        </div>
-
-        <div>
           <span>DAILY AVG. ON LOGGED DAYS</span>
           <b>
-            {fmt(average)} <small>kcal</small>
+            {week.count ? fmt(week.averageCalories) : '—'} <small>kcal</small>
+          </b>
+        </div>
+        <div>
+          <span>DAYS LOGGED</span>
+          <b>
+            {week.count} <small>/ {week.elapsed}</small>
           </b>
         </div>
       </div>
 
-      <div className="weekly-bars">
-        {days.map((d) => (
-          <div key={d.key}>
-            <div className={`weekly-bar-track ${d.status}${d.future ? ' is-future' : ''}`}>
-              {d.kcal > 0 && <i style={{ height: `${(d.kcal / max) * 100}%` }} />}
-            </div>
-            <b>{d.entries ? fmt(d.kcal) : '—'}</b>
-            <span>{d.label}</span>
+      <BalanceChart key={week.days[0].key} week={week} target={target} />
+    </div>
+  );
+}
+
+function BalanceChart({ week, target }: { week: WeekSummary; target: number }) {
+  const [selection, setSelection] = useState('');
+  const selected = week.days.find((day) => day.key === selection && !day.future) ?? week.defaultDay;
+  const scale = Math.max(1, target, ...week.days.map((day) => day.calories)) * 1.15;
+  const describe = (day: WeekSummary['days'][number]) => {
+    if (day.future) return 'Future date';
+    if (!day.entries) return 'No food logged';
+    const difference = day.calories - target;
+    const status =
+      target <= 0
+        ? 'No target set'
+        : difference === 0
+          ? 'At target'
+          : `${fmt(Math.abs(difference))} kcal ${difference > 0 ? 'above' : 'below'} target`;
+    return `${fmt(day.calories)} kcal · ${status}`;
+  };
+
+  return (
+    <div className="balance-chart">
+      <div className="balance-key">
+        {target > 0 ? `Daily target · ${fmt(target)} kcal` : 'No target set'}
+      </div>
+      <div
+        className="weekly-bars"
+        role="group"
+        aria-label="Daily calories. Select a day for details."
+      >
+        {week.days.map((day) => {
+          const status = !day.entries
+            ? 'empty'
+            : target <= 0 || day.calories < target
+              ? 'below'
+              : day.calories === target
+                ? 'at'
+                : 'above';
+          return (
+            <button
+              key={day.key}
+              type="button"
+              disabled={day.future}
+              aria-pressed={day === selected}
+              aria-label={`${day.fullDate}, ${describe(day)}`}
+              onClick={() => setSelection(day.key)}
+            >
+              <span className={`weekly-bar-track ${status}`}>
+                {!day.future && <i style={{ height: `${(day.calories / scale) * 100}%` }} />}
+              </span>
+              <span>{day.label}</span>
+            </button>
+          );
+        })}
+        {target > 0 && (
+          <div className="balance-guide" aria-hidden="true">
+            <i style={{ bottom: `${(target / scale) * 100}%` }} />
           </div>
-        ))}
+        )}
+      </div>
+      <ul className="balance-legend" aria-label="Calorie status">
+        <li className="below">Below</li>
+        <li className="at">Reached</li>
+        <li className="above">Above</li>
+        <li className="empty-day">No logs</li>
+      </ul>
+      <div className="balance-details" role="status" aria-atomic="true">
+        {selected && (
+          <>
+            <strong>{selected.fullDate}</strong>
+            {describe(selected)}
+          </>
+        )}
       </div>
     </div>
   );

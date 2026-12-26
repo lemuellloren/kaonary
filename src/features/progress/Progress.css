@@ -119,55 +119,165 @@
   font-weight: 400;
 }
 
-.weekly-bars {
-  height: 150px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-around;
-  gap: 10px;
-  border-bottom: 1px solid #3a3a3a;
-  padding: 0 5px;
+.balance-chart {
+  --bar-height: 144px;
+  --bar-label: 30px;
+  --chart-track: #303331;
+  --chart-muted: #b7bfbd;
+  --chart-focus: var(--brand-lime);
 }
 
-.weekly-bars > div {
-  height: 100%;
-  flex: 1;
+html[data-theme='light'] .balance-chart {
+  --chart-track: #edf0e8;
+  --chart-muted: #515c50;
+  --chart-focus: #587710;
+}
+
+.balance-key {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
-  min-width: 0;
+  gap: 7px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--chart-muted);
+}
+
+.balance-key::before {
+  content: '';
+  width: 22px;
+  border-top: 1px dashed;
+}
+
+.weekly-bars {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.weekly-bars button {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  grid-template-rows: var(--bar-height) var(--bar-label);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--chart-muted);
+  font-size: 10px;
+}
+
+.weekly-bars button:focus-visible {
+  outline: 2px solid var(--chart-focus);
+  outline-offset: 1px;
+}
+
+.weekly-bars button[aria-pressed='true'] {
+  color: var(--chart-focus);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .weekly-bar-track {
-  height: 95px;
-  width: min(100%, 27px);
   display: flex;
   align-items: flex-end;
-  background: #292d25;
-  border-radius: 8px 8px 3px 3px;
-  overflow: hidden;
+  height: 100%;
+  width: min(65%, 32px);
+  background: var(--chart-track);
+  border-radius: 6px;
 }
 
 .weekly-bar-track i {
-  display: block;
   width: 100%;
-  background: var(--nutrition-calories);
-  border-radius: 8px 8px 3px 3px;
   min-height: 3px;
+  border-radius: inherit;
+  background: var(--nutrition-calories);
 }
 
-.weekly-bars b {
-  font-size: 8px;
-  color: #cbd3c3;
+.weekly-bar-track.at i {
+  background: var(--status-success);
+}
+
+.weekly-bar-track.above i {
+  background: var(--status-danger);
+}
+
+.weekly-bar-track.empty i {
+  background: #92999c;
+}
+
+.weekly-bars button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.weekly-bars button:disabled .weekly-bar-track {
+  background: transparent;
+  border: 1px dashed currentColor;
+}
+
+.balance-guide {
+  position: absolute;
+  inset: 0 0 var(--bar-label);
+  pointer-events: none;
+}
+
+.balance-guide i {
+  position: absolute;
+  width: 100%;
+  left: 0;
+  border-top: 1px dashed currentColor;
+}
+
+.balance-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 12px;
+  margin: 6px 0 12px;
+  padding: 0;
+  list-style: none;
+  color: var(--chart-muted);
+  font-size: 11px;
+}
+
+.balance-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   white-space: nowrap;
 }
 
-.weekly-bars span {
-  font-size: 9px;
-  color: #8c9497;
-  margin-bottom: 8px;
+.balance-legend li::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--nutrition-calories);
+}
+
+.balance-legend .at::before {
+  background: var(--status-success);
+}
+
+.balance-legend .above::before {
+  background: var(--status-danger);
+}
+
+.balance-legend .empty-day::before {
+  background: var(--chart-muted);
+}
+
+.balance-details {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--chart-track);
+  font-size: 12px;
 }
 
 html[data-theme='light'] .weight-input input {
@@ -180,24 +290,8 @@ html[data-theme='light'] .progress-cards h2 {
   color: #171a14;
 }
 
-html[data-theme='light'] .weekly-bar-track {
-  background: #edf0e8;
-}
-
-html[data-theme='light'] .weekly-bars {
-  border-color: #e1e5dc;
-}
-
 html[data-theme='light'] .progress-cards .card > svg {
   color: #5c7e12;
-}
-
-.weekly-bar-track.over-goal i {
-  background: var(--status-danger);
-}
-
-.weekly-bars > div:has(.over-goal) b {
-  color: #ef7777;
 }
 
 @media (max-width: 640px) {
@@ -230,20 +324,16 @@ html[data-theme='light'] .progress-cards .card > svg {
     width: 60px;
   }
 
+  .stats-panel.card {
+    padding: 14px;
+  }
+
   .stats-metrics {
     gap: 18px;
   }
 
   .stats-metrics b {
     font-size: 18px;
-  }
-
-  .weekly-bars {
-    gap: 5px;
-  }
-
-  .weekly-bars b {
-    font-size: 7px;
   }
 }
 
@@ -262,20 +352,4 @@ html[data-theme='light'] .progress-cards .card > svg {
 .stats-panel .calendar-popover {
   top: calc(100% + 10px);
   width: min(286px, 100%);
-}
-
-.weekly-bar-track.at-goal i {
-  background: var(--status-success);
-}
-
-.weekly-bar-track.is-future {
-  opacity: 0.35;
-}
-
-html[data-theme='light'] .weekly-bars b {
-  color: #343a30;
-}
-
-html[data-theme='light'] .weekly-bars > div:has(.over-goal) b {
-  color: #b53c3c;
 }

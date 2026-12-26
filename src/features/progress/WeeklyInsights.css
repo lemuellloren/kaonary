@@ -5,49 +5,24 @@
 .weekly-insights .settings-title > svg {
   color: var(--brand-lime);
 }
-.insights-metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 20px;
+.insights-consistency {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
 }
-.insights-metrics > div,
+
+.insights-consistency strong {
+  margin-left: auto;
+  font-size: 20px;
+}
+
 .insights-macros > div {
   min-width: 0;
   padding: 16px;
   border: 1px solid #303030;
   border-radius: 12px;
   background: #181818;
-}
-.insights-metrics span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #92999c;
-  font-size: 9px;
-  letter-spacing: 1px;
-  font-weight: 600;
-}
-.insights-metrics span svg {
-  color: var(--brand-lime);
-}
-.insights-metrics strong {
-  display: block;
-  margin-top: 12px;
-  font-size: clamp(23px, 4vw, 30px);
-  letter-spacing: -1px;
-}
-.insights-metrics strong small {
-  font-size: 11px;
-  color: #92999c;
-  letter-spacing: 0;
-}
-.insights-metrics i {
-  display: block;
-  margin-top: 5px;
-  color: #92999c;
-  font-size: 10px;
-  font-style: normal;
 }
 .insights-macros {
   display: grid;
@@ -75,15 +50,11 @@
   font-size: 11px;
   line-height: 1.6;
 }
-html[data-theme='light'] .insights-metrics > div,
 html[data-theme='light'] .insights-macros > div {
   background: #f8faf4;
   border-color: #e1e7d8;
 }
-html[data-theme='light'] .insights-metrics span,
-html[data-theme='light'] .insights-macros span,
-html[data-theme='light'] .insights-metrics i,
-html[data-theme='light'] .insights-metrics strong small {
+html[data-theme='light'] .insights-macros span {
   color: #697264;
 }
 html[data-theme='light'] .insight-message {
@@ -91,8 +62,8 @@ html[data-theme='light'] .insight-message {
   color: #4e6914;
 }
 @media (max-width: 480px) {
-  .insights-metrics {
-    grid-template-columns: 1fr;
+  .weekly-insights.card {
+    padding: 14px;
   }
   .insights-macros {
     gap: 7px;
@@ -102,10 +73,10 @@ html[data-theme='light'] .insight-message {
   }
   .insights-macros b {
     font-size: 14px;
+    overflow-wrap: anywhere;
   }
 }
 
-html[data-theme='light'] .weekly-insights .settings-title > svg,
-html[data-theme='light'] .insights-metrics span svg {
+html[data-theme='light'] .weekly-insights .settings-title > svg {
   color: #5c7e12;
 }

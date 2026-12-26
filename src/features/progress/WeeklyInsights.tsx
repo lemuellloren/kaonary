@@ -1,69 +1,17 @@
 import './WeeklyInsights.css';
-import { CalendarCheck, Flame, TrendingUp } from 'lucide-react';
-import type { Food } from '../../types/food';
-import { today, getWeekDays, toDateKey, formatWeekRange } from '../../utils/date';
-import { fmt, fmtDecimal } from '../../utils/number';
+import { CalendarCheck, TrendingUp } from 'lucide-react';
+import { formatWeekRange } from '../../utils/date';
+import { fmtDecimal } from '../../utils/number';
+import type { WeekSummary } from './Progress';
 
-type DaySummary = {
-  date: string;
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-  entries: number;
-};
-
-const getSelectedDays = (foods: Food[], date: string): DaySummary[] => {
-  const todayKey = today();
-  return getWeekDays(date)
-    .map(toDateKey)
-    .filter((key) => key <= todayKey)
-    .map((key) =>
-      foods
-        .filter((food) => food.date === key)
-        .reduce<DaySummary>(
-          (summary, food) => ({
-            ...summary,
-            calories: summary.calories + food.calories,
-            protein: summary.protein + food.protein,
-            carbs: summary.carbs + food.carbs,
-            fat: summary.fat + food.fat,
-            entries: summary.entries + 1,
-          }),
-          { date: key, calories: 0, protein: 0, carbs: 0, fat: 0, entries: 0 },
-        ),
-    );
-};
-
-export function WeeklyInsights({
-  foods,
-  target,
-  date,
-}: {
-  foods: Food[];
-  target: number;
-  date: string;
-}) {
-  const days = getSelectedDays(foods, date);
-  const loggedDays = days.filter((day) => day.entries > 0);
-  const count = loggedDays.length;
-
-  const averageCalories = count
-    ? Math.round(loggedDays.reduce((sum, day) => sum + day.calories, 0) / count)
-    : 0;
-
-  const averageProtein = count ? loggedDays.reduce((sum, day) => sum + day.protein, 0) / count : 0;
-
-  const averageCarbs = count ? loggedDays.reduce((sum, day) => sum + day.carbs, 0) / count : 0;
-
-  const averageFat = count ? loggedDays.reduce((sum, day) => sum + day.fat, 0) / count : 0;
-
-  const consistency = days.length ? Math.round((count / days.length) * 100) : 0;
+export function WeeklyInsights({ week, date }: { week: WeekSummary; date: string }) {
+  const { count, elapsed, averageProtein, averageCarbs, averageFat } = week;
+  const consistency = elapsed ? Math.round((count / elapsed) * 100) : 0;
 
   const message =
     count === 0
       ? 'Start logging meals to unlock your weekly nutrition insights.'
-      : count >= Math.min(6, days.length)
+      : count >= Math.min(6, elapsed)
         ? 'Great consistency. Keep building the habit.'
         : count >= 3
           ? 'You are building a useful tracking habit. Keep going.'
@@ -80,34 +28,10 @@ export function WeeklyInsights({
         <TrendingUp size={20} />
       </div>
 
-      <div className="insights-metrics">
-        <div>
-          <span>
-            <CalendarCheck size={14} /> DAYS LOGGED
-          </span>
-          <strong>
-            {count}
-            <small> / {days.length}</small>
-          </strong>
-          <i>{consistency}% consistency</i>
-        </div>
-
-        <div>
-          <span>
-            <Flame size={14} /> AVG. CALORIES
-          </span>
-          <strong>
-            {fmt(averageCalories)}
-            <small> kcal</small>
-          </strong>
-          <i>
-            {count
-              ? averageCalories === target
-                ? 'Matches daily target'
-                : `${fmt(Math.abs(target - averageCalories))} kcal ${averageCalories > target ? 'above' : 'below'} target`
-              : 'No entries yet'}
-          </i>
-        </div>
+      <div className="insights-consistency">
+        <CalendarCheck size={16} aria-hidden="true" />
+        Logging consistency
+        <strong>{consistency}%</strong>
       </div>
 
       <div className="insights-macros">
