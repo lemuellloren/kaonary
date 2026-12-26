@@ -18,6 +18,8 @@ import {
 import type { AppState as State, WaterEntry } from './types/app';
 import type { Food, Meal } from './types/food';
 import type { Profile } from './types/profile';
+import { normalizeLibrary } from './services/storage/libraryStorage';
+import type { CommitFoods } from './features/library/libraryFoodUtils';
 import { LibraryPage } from './features/library/LibraryPage';
 import {
   defaults,
@@ -356,6 +358,34 @@ function App() {
     a.remove();
 
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const commitLibraryFoods: CommitFoods = (foods, message) => {
+    if (recovery) return 'Saving is paused. Restore a valid backup before changing the Library.';
+    const next = { ...data, library: { ...data.library, foods } };
+    try {
+      normalizeLibrary(next.library);
+    } catch {
+      return 'Invalid food library data. Check the food details and try again.';
+    }
+    try {
+      backupBlob(next);
+    } catch {
+      return 'This change would exceed the 5 MB backup limit. Reduce your saved data first.';
+    }
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (persisted.current && saved !== JSON.stringify(persisted.current))
+        return 'Saved data changed elsewhere. Reload before updating your library.';
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      return 'Could not save this change. Check available browser storage and retry.';
+    }
+    persisted.current = next;
+    setWriteFailed(false);
+    setData(next);
+    setNotice(message);
+    return null;
   };
 
   const exportData = () => {
@@ -718,7 +748,9 @@ function App() {
           </>
         )}
 
-        {tab === 'library' && <LibraryPage library={data.library} />}
+        {tab === 'library' && (
+          <LibraryPage library={data.library} locked={!!recovery} commit={commitLibraryFoods} />
+        )}
 
         {tab === 'water' && (
           <>

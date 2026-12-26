@@ -173,9 +173,6 @@
   font-size: 12px;
 }
 
-.water-goal-editor input:focus {
-  border-color: var(--water-accent);
-}
 
 .water-goal-editor .muted {
   margin: 0;
@@ -220,9 +217,6 @@
   font-size: 12px;
 }
 
-.water-custom-input input:focus {
-  border-color: var(--water-accent);
-}
 
 .water-custom-input .primary {
   flex-shrink: 0;
@@ -344,10 +338,6 @@ html[data-theme='light'] .water-custom-input input {
   border-color: #dce1d6;
 }
 
-html[data-theme='light'] .water-goal-editor input:focus,
-html[data-theme='light'] .water-custom-input input:focus {
-  border-color: var(--hydration-blue-light);
-}
 
 html[data-theme='light'] .water-goal-toggle,
 html[data-theme='light'] .water-quick-btn.secondary {

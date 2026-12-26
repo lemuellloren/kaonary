@@ -36,13 +36,12 @@
 }
 
 .edit-targets:focus-visible,
-.target-modal button:focus-visible,
-.target-modal .field input:focus-visible {
+.target-modal button:focus-visible {
   outline: 2px solid var(--brand-lime);
   outline-offset: 2px;
 }
 
 html[data-theme='light'] .edit-targets:focus-visible,
-html[data-theme='light'] .target-modal :focus-visible {
+html[data-theme='light'] .target-modal button:focus-visible {
   outline-color: #587710;
 }

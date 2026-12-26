@@ -80,10 +80,6 @@
   color: #939b9e;
 }
 
-.weight-input input:focus {
-  border-color: var(--brand-lime);
-}
-
 .period-toggle {
   display: flex;
   width: min(100%, 224px);

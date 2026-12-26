@@ -176,9 +176,6 @@
   font-size: 11px;
 }
 
-.meal-preset-form > input:focus {
-  border-color: var(--brand-lime);
-}
 
 .meal-preset-food-options {
   display: grid;

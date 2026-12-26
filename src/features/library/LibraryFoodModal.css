@@ -1,0 +1,152 @@
+.personal-editor.modal {
+  margin: auto;
+  max-width: calc(100% - 24px);
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: inherit;
+}
+.personal-editor::backdrop {
+  background: #000b;
+}
+.personal-editor form,
+.personal-editor .field-grid,
+.personal-macros,
+.personal-actions {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  align-items: start;
+}
+.personal-editor form {
+  grid-template-columns: minmax(0, 1fr);
+}
+.personal-editor .modal-head,
+.personal-editor p,
+.personal-editor h3 {
+  margin: 0;
+}
+.personal-editor .modal-head .eyebrow {
+  margin-bottom: 4px;
+}
+.personal-editor .field {
+  color: var(--library-muted);
+  font-size: 11px;
+}
+.personal-editor .field input {
+  height: 44px;
+  min-height: 0;
+  padding: 9px 10px;
+}
+.personal-editor h3.eyebrow {
+  text-transform: uppercase;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  letter-spacing: 1.3px;
+}
+.personal-macros {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.personal-macros label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.personal-macros label::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--macro);
+  flex-shrink: 0;
+}
+.personal-editor fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.personal-editor legend {
+  padding: 0;
+  font-size: 11px;
+  color: var(--library-muted);
+}
+.personal-editor .period-toggle {
+  margin: 7px 0;
+  width: 100%;
+}
+.personal-editor .period-toggle label {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.personal-editor .period-toggle input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.personal-editor .period-toggle span {
+  display: block;
+  text-align: center;
+  padding: 10px 0;
+  font-size: 11px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.personal-editor .period-toggle input:checked + span {
+  background: var(--brand-lime);
+  color: var(--brand-lime-ink);
+}
+.personal-editor #source-help {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--library-muted);
+}
+.personal-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.personal-actions .secondary {
+  background: transparent !important;
+  border-color: var(--tracking-muted, #858d90) !important;
+  color: inherit !important;
+}
+.personal-editor button:not(.field-dropdown-trigger):focus-visible,
+.personal-delete button:focus-visible {
+  outline: 2px solid var(--library-accent, currentColor);
+  outline-offset: 2px;
+}
+.personal-editor .period-toggle input:focus-visible + span {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+.personal-editor .personal-error {
+  color: #ff9898;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+html[data-theme='light'] .personal-editor .personal-error {
+  color: #a12626;
+}
+.personal-editor .field input[aria-invalid='true']:not(:focus) {
+  border-color: var(--status-danger);
+}
+@media (max-width: 360px) {
+  .personal-editor.modal {
+    padding: 14px;
+  }
+  .personal-editor .field input {
+    padding-inline: 7px;
+  }
+  .personal-macros label {
+    font-size: 10px;
+  }
+  .personal-editor .period-toggle span {
+    font-size: 10px;
+  }
+}

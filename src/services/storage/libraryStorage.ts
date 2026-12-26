@@ -3,7 +3,16 @@ import { isValidDateKey } from '../../utils/date';
 
 // Bound synchronous validation and leave space for diary and water history.
 // Actual capacity also depends on record lengths and the browser's quota.
-const maxFoods = 3000;
+export const libraryLimits = {
+  foods: 3000,
+  name: 80,
+  unit: 32,
+  servingQuantity: 100000,
+  calories: 10000,
+  protein: 1000,
+  carbs: 1000,
+  fat: 1000,
+} as const;
 const maxRestaurants = 500;
 
 export function emptyLibrary(): FoodLibrary {
@@ -46,7 +55,7 @@ export function normalizeLibrary(value: unknown): FoodLibrary {
   const input = record(value);
   check(input.version === 1);
   check(Array.isArray(input.restaurants) && input.restaurants.length <= maxRestaurants);
-  check(Array.isArray(input.foods) && input.foods.length <= maxFoods);
+  check(Array.isArray(input.foods) && input.foods.length <= libraryLimits.foods);
   const ids = new Set<string>();
   function common(item: Record<string, unknown>) {
     const id = text(item.id);
@@ -56,7 +65,13 @@ export function normalizeLibrary(value: unknown): FoodLibrary {
     const createdAt = timestamp(item.createdAt);
     const updatedAt = timestamp(item.updatedAt);
     check(Date.parse(updatedAt) >= Date.parse(createdAt));
-    return { id, name: text(item.name), favorite: item.favorite, createdAt, updatedAt };
+    return {
+      id,
+      name: text(item.name, libraryLimits.name),
+      favorite: item.favorite,
+      createdAt,
+      updatedAt,
+    };
   }
   const restaurants: Restaurant[] = input.restaurants.map((item) => common(record(item)));
   const restaurantIds = new Set(restaurants.map((r) => r.id));
@@ -69,18 +84,18 @@ export function normalizeLibrary(value: unknown): FoodLibrary {
     );
     const source = item.source;
     check(source === 'official' || source === 'estimated' || source === 'custom');
-    const servingQuantity = numberInRange(item.servingQuantity, 100000);
+    const servingQuantity = numberInRange(item.servingQuantity, libraryLimits.servingQuantity);
     check(servingQuantity > 0);
     return {
       ...common(item),
       restaurantId,
       source,
       servingQuantity,
-      servingUnit: text(item.servingUnit, 32),
-      calories: numberInRange(item.calories, 10000),
-      protein: numberInRange(item.protein, 1000),
-      carbs: numberInRange(item.carbs, 1000),
-      fat: numberInRange(item.fat, 1000),
+      servingUnit: text(item.servingUnit, libraryLimits.unit),
+      calories: numberInRange(item.calories, libraryLimits.calories),
+      protein: numberInRange(item.protein, libraryLimits.protein),
+      carbs: numberInRange(item.carbs, libraryLimits.carbs),
+      fat: numberInRange(item.fat, libraryLimits.fat),
     };
   });
   return { version: 1, foods, restaurants };

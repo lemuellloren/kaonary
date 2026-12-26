@@ -1,10 +1,20 @@
-.food-library {
+.library-page {
   --library-muted: #b1b8bb;
   --library-accent: var(--brand-lime);
 }
-html[data-theme='light'] .food-library {
+html[data-theme='light'] .library-page {
   --library-muted: #596458;
   --library-accent: #587710;
+}
+
+.personal-protein {
+  --macro: var(--nutrition-protein);
+}
+.personal-carbs {
+  --macro: var(--nutrition-carbs);
+}
+.personal-fat {
+  --macro: var(--nutrition-fat);
 }
 
 .food-library .search-box {
@@ -111,4 +121,20 @@ html[data-theme='light'] .food-library {
   .library-actions button {
     padding-inline: 18px;
   }
+}
+
+.food-library .period-toggle [role='tab']:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+.personal-delete .modal-backdrop {
+  overflow-y: auto;
+  padding-block: 48px;
+}
+.personal-delete .confirm-modal {
+  overflow-wrap: anywhere;
+}
+.library-actions .primary:focus-visible {
+  outline: 2px solid var(--library-accent);
+  outline-offset: 3px;
 }
