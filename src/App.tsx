@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
   Droplets,
   Home,
   House,
+  Library,
   Plus,
   Search,
   Settings,
@@ -17,7 +18,15 @@ import {
 import type { AppState as State, WaterEntry } from './types/app';
 import type { Food, Meal } from './types/food';
 import type { Profile } from './types/profile';
-import { defaults, readState, STORAGE_KEY, normalizeAppState } from './services/storage/storage';
+import { LibraryPage } from './features/library/LibraryPage';
+import {
+  defaults,
+  readState,
+  STORAGE_KEY,
+  BACKUP_LIMIT,
+  backupBlob,
+  parseBackup,
+} from './services/storage/storage';
 import { today } from './utils/date';
 import { safeNumber, fmt } from './utils/number';
 import { Onboarding } from './features/onboarding/Onboarding';
@@ -48,8 +57,14 @@ const targetsSaved = 'Nutrition targets updated successfully.';
 const normalizeFoodName = (name: string) => name.trim().toLowerCase();
 
 function App() {
-  const [data, setData] = useState<State>(readState);
-  const [tab, setTab] = useState<'home' | 'diary' | 'water' | 'progress' | 'settings'>('home');
+  const [initial] = useState(readState);
+  const [data, setData] = useState<State>(initial.data);
+  const [recovery, setRecovery] = useState(initial.recovery);
+  const [writeFailed, setWriteFailed] = useState(false);
+  const persisted = useRef<State | null>(null);
+  const [tab, setTab] = useState<'home' | 'diary' | 'library' | 'water' | 'progress' | 'settings'>(
+    'home',
+  );
   const [date, setDate] = useState(today());
   const [modal, setModal] = useState<boolean | Meal>(false);
   const [editing, setEditing] = useState<Food | null>(null);
@@ -72,15 +87,22 @@ function App() {
   const [editingTargets, setEditingTargets] = useState(false);
   const [celebration, setCelebration] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = data.theme;
-
+    if (recovery) {
+      if (data !== initial.data) setNotice('Saving is paused. Changes are temporary.');
+      return;
+    }
+    if (persisted.current === data) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      persisted.current = data;
+      setWriteFailed(false);
     } catch {
-      setNotice('Storage is full. Export a backup and remove older records.');
+      setWriteFailed(true);
+      setNotice('Could not save changes. Export a backup before leaving.');
     }
-  }, [data]);
+  }, [data, recovery, initial]);
 
   useEffect(() => {
     if (!notice || celebration) return;
@@ -322,16 +344,12 @@ function App() {
       },
     });
 
-  const exportData = () => {
-    const blob = new Blob([JSON.stringify(data, null, 2)], {
-      type: 'application/json',
-    });
-
+  const download = (blob: Blob, kind: 'backup' | 'recovery') => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
 
     a.href = url;
-    a.download = `kaonary-backup-${today()}.json`;
+    a.download = `kaonary-${kind}-${today()}.json`;
 
     document.body.appendChild(a);
     a.click();
@@ -340,8 +358,16 @@ function App() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  const exportData = () => {
+    try {
+      download(backupBlob(data), 'backup');
+    } catch {
+      setNotice('Backup exceeds the 5 MB import limit. Reduce the data size before exporting.');
+    }
+  };
+
   const importData = (file: File) => {
-    if (!file.name.toLowerCase().endsWith('.json') || file.size > 5 * 1024 * 1024) {
+    if (!file.name.toLowerCase().endsWith('.json') || file.size > BACKUP_LIMIT) {
       setNotice('Choose a valid JSON backup no larger than 5 MB.');
       return;
     }
@@ -352,15 +378,33 @@ function App() {
 
     reader.onload = () => {
       try {
-        const parsed: unknown = JSON.parse(String(reader.result));
-        const imported = normalizeAppState(parsed);
+        const imported = parseBackup(String(reader.result));
+        const { library } = imported;
+        const clearsLibrary =
+          (data.library.foods.length || data.library.restaurants.length) &&
+          !library.foods.length &&
+          !library.restaurants.length;
+        const warning = recovery
+          ? ' This will overwrite the protected original data.'
+          : clearsLibrary
+            ? ' This backup has no Library records. Your current Library and favorites will be erased.'
+            : '';
 
         setConfirmAction({
           title: 'Import backup?',
-          message: `This will replace your current Kaonary data with ${imported.foods.length} food entries, ${imported.weights.length} weight records, and ${imported.waterIntakes.length} water entries.`,
+          message: `Replace all data with ${imported.foods.length} diary entries, ${imported.weights.length} weight records, ${imported.waterIntakes.length} water entries, ${imported.mealPresets.length} meal presets, ${library.foods.length} Library foods and ${library.restaurants.length} restaurants?${warning}`,
           confirmLabel: 'Import backup',
           onConfirm: () => {
-            setData({ ...imported, onboarded: true });
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+            } catch {
+              setNotice('Could not save the backup. Your existing data was not replaced.');
+              return;
+            }
+            persisted.current = imported;
+            setRecovery(null);
+            setWriteFailed(false);
+            setData(imported);
             setNotice('Backup imported successfully.');
           },
         });
@@ -372,20 +416,50 @@ function App() {
     reader.readAsText(file);
   };
 
+  const storageWarning = (recovery || writeFailed) && (
+    <div className="card" role="alert">
+      {recovery ? (
+        <>
+          {recovery} Changes are temporary. Import a valid backup in Settings to resume saving.
+          <button
+            type="button"
+            className="text-action"
+            onClick={() => {
+              try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw === null) throw new Error();
+                download(new Blob([raw], { type: 'application/json' }), 'recovery');
+              } catch {
+                setNotice('Could not read the original storage.');
+              }
+            }}
+          >
+            Download original data
+          </button>
+        </>
+      ) : (
+        'Changes are not saved. Export a backup before leaving.'
+      )}
+    </div>
+  );
+
   if (!data.onboarded)
     return (
-      <Onboarding
-        profile={data.profile}
-        onChange={updateProfile}
-        onFinish={() => {
-          setTab('home');
-          setData((d) => ({
-            ...d,
-            onboarded: true,
-            weights: d.weights.length ? d.weights : [{ date: today(), weight: d.profile.weight }],
-          }));
-        }}
-      />
+      <>
+        {storageWarning}
+        <Onboarding
+          profile={data.profile}
+          onChange={updateProfile}
+          onFinish={() => {
+            setTab('home');
+            setData((d) => ({
+              ...d,
+              onboarded: true,
+              weights: d.weights.length ? d.weights : [{ date: today(), weight: d.profile.weight }],
+            }));
+          }}
+        />
+      </>
     );
 
   return (
@@ -404,6 +478,7 @@ function App() {
             [
               ['home', Home, 'Overview'],
               ['diary', Utensils, 'Food diary'],
+              ['library', Library, 'Food library'],
               ['water', Droplets, 'Water tracker'],
               ['progress', TrendingUp, 'Progress'],
               ['settings', Settings, 'Settings'],
@@ -454,6 +529,7 @@ function App() {
           </button>
         </header>
 
+        {storageWarning}
         {tab === 'home' && (
           <>
             <div className="home-header">
@@ -642,6 +718,8 @@ function App() {
           </>
         )}
 
+        {tab === 'library' && <LibraryPage library={data.library} />}
+
         {tab === 'water' && (
           <>
             <PageHeader
@@ -687,15 +765,19 @@ function App() {
               setConfirmAction({
                 title: 'Delete all app data?',
                 message:
-                  'This permanently removes your profile, food diary, weight history, and water history from this device. Export a backup first if needed.',
+                  'This permanently removes your profile, food diary, meal presets, weight history, water history, Library foods, restaurants and favorites from this device. Export a backup first if needed.',
                 confirmLabel: 'Delete all data',
                 onConfirm: () => {
                   try {
                     localStorage.removeItem(STORAGE_KEY);
                   } catch {
-                    // State is still reset in memory if browser storage is unavailable.
+                    setNotice('Could not delete saved data. Please check browser storage.');
+                    return;
                   }
 
+                  persisted.current = defaults;
+                  setRecovery(null);
+                  setWriteFailed(false);
                   setData(defaults);
                 },
               })
@@ -730,9 +812,9 @@ function App() {
           <Plus size={25} />
         </button>
 
-        <button className={tab === 'water' ? 'selected' : ''} onClick={() => setTab('water')}>
-          <Droplets size={19} />
-          <span>Water</span>
+        <button className={tab === 'library' ? 'selected' : ''} onClick={() => setTab('library')}>
+          <Library size={19} />
+          <span>Library</span>
         </button>
 
         <button className={tab === 'progress' ? 'selected' : ''} onClick={() => setTab('progress')}>

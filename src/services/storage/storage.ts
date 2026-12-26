@@ -1,3 +1,4 @@
+import { emptyLibrary, normalizeLibrary } from './libraryStorage';
 import type { AppState, MealPreset, WaterEntry } from '../../types/app';
 import type { Food, Meal } from '../../types/food';
 import type { Profile } from '../../types/profile';
@@ -8,6 +9,7 @@ export const STORAGE_KEY = 'kaonary.v1';
 
 export const defaults: AppState = {
   onboarded: false,
+  library: emptyLibrary(),
   theme: 'dark',
   profile: {
     name: '',
@@ -236,6 +238,7 @@ export const normalizeAppState = (value: unknown): AppState => {
 
   return {
     onboarded: input.onboarded === true,
+    library: normalizeLibrary(input.library),
     theme: input.theme === 'light' ? 'light' : 'dark',
     profile,
     foods,
@@ -246,20 +249,60 @@ export const normalizeAppState = (value: unknown): AppState => {
   };
 };
 
-export const readState = (): AppState => {
+export const BACKUP_LIMIT = 5 * 1024 * 1024;
+
+export function backupBlob(data: AppState) {
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  if (blob.size > BACKUP_LIMIT) throw new Error('Backup exceeds 5 MB');
+  return blob;
+}
+
+export function parseBackup(raw: string): AppState {
+  const input = JSON.parse(raw);
+  const state = normalizeAppState(input);
+  // Imports replace the whole store. Never silently drop invalid collection records.
+  if (
+    state.foods.length !== input.foods.length ||
+    state.weights.length !== input.weights.length ||
+    ['mealPresets', 'waterIntakes'].some(
+      (key) => input[key] !== undefined && !Array.isArray(input[key]),
+    ) ||
+    state.mealPresets.length !== (input.mealPresets?.length ?? 0) ||
+    state.waterIntakes.length !== (input.waterIntakes?.length ?? 0) ||
+    state.mealPresets.some(
+      (preset, i) => preset.foods.length !== input.mealPresets[i].foods.length,
+    ) ||
+    (input.profile !== undefined &&
+      (!input.profile || typeof input.profile !== 'object' || Array.isArray(input.profile)))
+  ) {
+    throw new Error('Invalid backup records');
+  }
+  return { ...state, onboarded: true };
+}
+
+type StoredState = { data: AppState; recovery: string | null };
+
+export function readState(): StoredState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-
-    if (!raw) return defaults;
-
-    const parsed: unknown = JSON.parse(raw);
-    const normalized = normalizeAppState(parsed);
-
-    return {
-      ...normalized,
-      onboarded: (parsed as Record<string, unknown>)?.onboarded === true,
-    };
+    if (raw === null) return { data: defaults, recovery: null };
+    const parsed = JSON.parse(raw);
+    try {
+      return { data: normalizeAppState(parsed), recovery: null };
+    } catch (error) {
+      if (!parsed || !Object.prototype.hasOwnProperty.call(parsed, 'library')) throw error;
+      // A newer or damaged library must not cause the rest of the profile to reset.
+      return {
+        data: normalizeAppState({ ...parsed, library: undefined }),
+        recovery:
+          'The saved Food Library is damaged or uses an unsupported version. The original data is protected.',
+      };
+    }
   } catch {
-    return defaults;
+    return {
+      data: defaults,
+      recovery:
+        'Saved data could not be read. Automatic saving is paused to protect the original data.',
+    };
   }
-};
+}

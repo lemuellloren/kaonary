@@ -1,0 +1,114 @@
+.food-library {
+  --library-muted: #b1b8bb;
+  --library-accent: var(--brand-lime);
+}
+html[data-theme='light'] .food-library {
+  --library-muted: #596458;
+  --library-accent: #587710;
+}
+
+.food-library .search-box {
+  padding: 12px;
+  color: var(--library-muted);
+}
+
+.food-library input::placeholder {
+  color: inherit;
+  opacity: 0.9;
+}
+
+.food-library input:disabled {
+  cursor: not-allowed;
+}
+
+.library-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.library-actions button {
+  padding-inline: 4px;
+  gap: 5px;
+}
+.library-actions button:disabled {
+  opacity: 0.68;
+}
+
+.library-actions button:disabled:hover {
+  transform: none;
+}
+.library-actions .secondary {
+  color: inherit !important;
+  background: transparent !important;
+  border-color: currentColor !important;
+}
+
+.food-library .library-note,
+.food-library .empty p,
+.library-item p {
+  color: var(--library-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.library-note {
+  margin: 10px 0 20px;
+}
+.food-library .period-toggle {
+  width: min(100%, 420px);
+}
+.food-library [role='tab'] {
+  padding: 10px 2px;
+}
+.food-library [aria-selected='true'] {
+  background: var(--brand-lime);
+  color: var(--brand-lime-ink);
+}
+
+.food-library [role='tabpanel'] {
+  display: grid;
+  gap: 10px;
+  border-radius: 15px;
+}
+.food-library [role='tabpanel']:focus-visible {
+  outline: 2px solid var(--library-accent);
+  outline-offset: 3px;
+}
+.food-library .empty p {
+  max-width: 360px;
+  margin: 8px auto 0;
+}
+.library-item.card {
+  overflow-wrap: anywhere;
+  padding: 16px;
+}
+.library-item h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+}
+.library-item svg {
+  flex-shrink: 0;
+  color: var(--library-accent);
+}
+.library-item p {
+  margin: 6px 0 0;
+}
+
+/* Keep the wider notebook artwork clear of the message on small phones. */
+@media (max-width: 375px) {
+  .library-page .kary-banner-image {
+    max-height: calc(100vw - 176px);
+  }
+}
+
+@media (min-width: 641px) {
+  .library-actions {
+    display: flex;
+  }
+  .library-actions button {
+    padding-inline: 18px;
+  }
+}

@@ -1,3 +1,4 @@
+import type { FoodLibrary } from './library';
 import type { Profile } from './profile';
 import type { Food } from './food';
 
@@ -17,6 +18,7 @@ export type WaterEntry = {
 
 export type AppState = {
   onboarded: boolean;
+  library: FoodLibrary;
   profile: Profile;
   foods: Food[];
   weights: WeightEntry[];
