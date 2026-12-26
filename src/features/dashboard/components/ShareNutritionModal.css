@@ -1,0 +1,86 @@
+.share-nutrition.modal {
+  margin: auto;
+  width: min(440px, calc(100% - 24px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: inherit;
+}
+
+.share-nutrition::backdrop {
+  background: #000b;
+}
+
+.share-nutrition .modal-head {
+  margin-bottom: 14px;
+}
+
+.share-nutrition .muted {
+  margin-top: 3px;
+}
+
+.share-nutrition .period-toggle {
+  margin: 0 auto 12px;
+}
+
+.share-preview {
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 140px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.share-preview img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 52vh;
+  max-height: clamp(180px, 100dvh - 305px, 550px);
+  border-radius: 10px;
+  border: 1px solid #343638;
+}
+
+.share-resolution,
+.share-nutrition [role='alert'] {
+  text-align: center;
+  margin: 10px 0 14px;
+  font-size: 12px;
+}
+
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.share-actions button {
+  padding-inline: 6px;
+  flex: 1 0 116px;
+  gap: 6px;
+}
+
+.share-actions .secondary {
+  background: transparent !important;
+  border-color: currentColor !important;
+  color: inherit !important;
+}
+
+.share-actions button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.share-nutrition button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+@media (max-width: 360px) {
+  .share-nutrition.modal {
+    padding: 14px;
+  }
+}

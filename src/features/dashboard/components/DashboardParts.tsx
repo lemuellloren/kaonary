@@ -6,6 +6,7 @@ import {
   Moon,
   Plus,
   Settings,
+  Share2,
   Sun,
   Trash2,
   Utensils,
@@ -93,10 +94,12 @@ export function NutritionSummary({
   totals,
   targets,
   onEditTargets,
+  onShare,
 }: {
   totals: Nutrition;
   targets: Nutrition;
   onEditTargets: () => void;
+  onShare: () => void;
 }) {
   const status =
     targets.calories > 0
@@ -122,16 +125,28 @@ export function NutritionSummary({
         <h2>
           <Flame size={19} aria-hidden="true" /> Calories
         </h2>
-        <button
-          type="button"
-          className="icon-btn edit-targets"
-          aria-label="Edit nutrition targets"
-          aria-haspopup="dialog"
-          title="Edit nutrition targets"
-          onClick={onEditTargets}
-        >
-          <Settings size={17} aria-hidden="true" />
-        </button>
+        <div className="nutrition-actions">
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Share nutrition"
+            title="Share nutrition"
+            aria-haspopup="dialog"
+            onClick={onShare}
+          >
+            <Share2 size={17} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="icon-btn edit-targets"
+            aria-label="Edit nutrition targets"
+            aria-haspopup="dialog"
+            title="Edit nutrition targets"
+            onClick={onEditTargets}
+          >
+            <Settings size={17} aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       <CalorieGauge value={totals.calories} goal={targets.calories} />

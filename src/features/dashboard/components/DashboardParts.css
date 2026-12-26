@@ -39,6 +39,20 @@
   flex-shrink: 0;
 }
 
+.nutrition-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.nutrition-actions button:focus-visible {
+  outline: 2px solid var(--brand-lime);
+  outline-offset: 2px;
+}
+
+html[data-theme='light'] .nutrition-actions button:focus-visible {
+  outline-color: #587710;
+}
+
 @property --kaonary-gauge-fill {
   syntax: '<number>';
   inherits: true;

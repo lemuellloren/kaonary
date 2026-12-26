@@ -37,6 +37,8 @@ import { MealPresets } from './features/meals/MealPresets';
 import { WaterTracker } from './features/water/WaterTracker';
 import { WaterSummary } from './features/dashboard/components/WaterSummary';
 
+import { ShareNutritionModal } from './features/dashboard/components/ShareNutritionModal';
+import type { NutritionSnapshot } from './features/dashboard/components/nutritionImage';
 import { TargetModal } from './features/dashboard/components/TargetModal';
 
 import './App.css';
@@ -66,6 +68,7 @@ function App() {
     onConfirm: () => void;
   } | null>(null);
 
+  const [shareSnapshot, setShareSnapshot] = useState<NutritionSnapshot | null>(null);
   const [editingTargets, setEditingTargets] = useState(false);
   const [celebration, setCelebration] = useState(false);
 
@@ -479,6 +482,16 @@ function App() {
                 totals={totals}
                 targets={data.profile}
                 onEditTargets={() => setEditingTargets(true)}
+                onShare={() => {
+                  const { calories, protein, carbs, fat } = data.profile;
+                  setShareSnapshot({
+                    date,
+                    totals,
+                    targets: { calories, protein, carbs, fat },
+                    water: dayWaterEntries.reduce((sum, entry) => sum + entry.amount, 0),
+                    waterGoal: data.waterGoal,
+                  });
+                }}
               />
 
               <WaterSummary
@@ -737,6 +750,10 @@ function App() {
             setConfirmAction(null);
           }}
         />
+      )}
+
+      {shareSnapshot && (
+        <ShareNutritionModal snapshot={shareSnapshot} onClose={() => setShareSnapshot(null)} />
       )}
 
       {editingTargets && (
