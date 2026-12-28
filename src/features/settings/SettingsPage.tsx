@@ -1,4 +1,13 @@
-import { Download, LockKeyhole, Moon, ShieldCheck, Sun, Target, Trash2 } from 'lucide-react';
+import {
+  Download,
+  Upload,
+  LockKeyhole,
+  Moon,
+  ShieldCheck,
+  Sun,
+  Target,
+  Trash2,
+} from 'lucide-react';
 import type { Profile } from '../../types/profile';
 import { Dropdown, Field } from '../../components/ui/Field';
 import { PageHeader } from '../../components/ui/PageHeader';
@@ -136,11 +145,19 @@ export function SettingsPage({
         </div>
 
         <div className="theme-options">
-          <button className={theme === 'dark' ? 'chosen' : ''} onClick={() => setTheme('dark')}>
+          <button
+            aria-pressed={theme === 'dark'}
+            className={theme === 'dark' ? 'chosen' : ''}
+            onClick={() => setTheme('dark')}
+          >
             <Moon size={17} /> Dark mode
           </button>
 
-          <button className={theme === 'light' ? 'chosen' : ''} onClick={() => setTheme('light')}>
+          <button
+            aria-pressed={theme === 'light'}
+            className={theme === 'light' ? 'chosen' : ''}
+            onClick={() => setTheme('light')}
+          >
             <Sun size={17} /> Light mode
           </button>
         </div>
@@ -165,12 +182,12 @@ export function SettingsPage({
         </div>
 
         <div className="settings-actions">
-          <button className="secondary" onClick={exportData}>
+          <button className="primary" onClick={exportData}>
             <Download size={16} /> Export backup
           </button>
 
           <label className="secondary upload-btn">
-            Import backup
+            <Upload size={16} aria-hidden="true" /> Import backup
             <input
               type="file"
               accept="application/json,.json"

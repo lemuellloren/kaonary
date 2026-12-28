@@ -1,5 +1,5 @@
 import './DateNav.css';
-import { useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { today, toDateKey, getWeekDays, formatWeekRange } from '../../utils/date';
@@ -14,9 +14,34 @@ type DateNavProps = {
 };
 
 export function DateNav({ date, setDate, foods, calorieGoal, mode = 'day' }: DateNavProps) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  const picker = useRef<HTMLDivElement>(null);
+  const pickerId = useId();
+  const daily = mode === 'day';
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState(() => new Date(`${date}T12:00:00`));
 
+  useLayoutEffect(() => {
+    if (daily && open) picker.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [daily, open, month]);
+
+  function closeCalendar() {
+    setOpen(false);
+    if (daily) trigger.current?.focus({ preventScroll: true });
+  }
+  useEffect(() => {
+    if (!daily || !open) return;
+    function dismiss(event: Event) {
+      const target = event.target as Node;
+      if (!picker.current?.contains(target) && !trigger.current?.contains(target)) setOpen(false);
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+    };
+  }, [daily, open]);
   const todayKey = today();
   const selectedDate = new Date(`${date}T12:00:00`);
   const goal = Math.max(1, calorieGoal);
@@ -67,17 +92,25 @@ export function DateNav({ date, setDate, foods, calorieGoal, mode = 'day' }: Dat
 
   return (
     <section
-      className="date-nav-wrap"
+      className={daily ? 'date-nav-wrap daily-date-nav' : 'date-nav-wrap'}
       aria-label={mode === 'week' ? 'Weekly nutrition calendar' : 'Daily calendar'}
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && open) setOpen(false);
+        if (event.key === 'Escape' && open) closeCalendar();
       }}
     >
       <div className="week-calendar-head">
         <strong>
           {mode === 'week'
             ? formatWeekRange(date)
-            : selectedDate.toLocaleDateString('en', { month: 'long', year: 'numeric' })}
+            : (date === todayKey
+                ? 'Today'
+                : selectedDate.toLocaleDateString('en', { weekday: 'long' })) +
+              ', ' +
+              selectedDate.toLocaleDateString('en', {
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric',
+              })}
         </strong>
 
         <div className="week-calendar-controls">
@@ -87,13 +120,23 @@ export function DateNav({ date, setDate, foods, calorieGoal, mode = 'day' }: Dat
 
           <button
             type="button"
+            ref={trigger}
             onClick={openCalendar}
+            onKeyDown={(event) => {
+              if (daily && open && event.key === 'Tab' && !event.shiftKey) {
+                event.preventDefault();
+                picker.current?.querySelector<HTMLButtonElement>('button')?.focus();
+              }
+            }}
+            aria-controls={open ? pickerId : undefined}
             className="week-today-button"
             aria-expanded={open}
-            aria-label="Open calendar date selection"
+            aria-label={
+              daily ? (open ? 'Close calendar' : 'Open calendar') : 'Open calendar date selection'
+            }
           >
-            <CalendarDays size={13} />
-            {mode === 'week' ? 'Week' : 'Today'}
+            <CalendarDays size={daily ? 18 : 13} aria-hidden="true" />
+            {!daily && 'Week'}
           </button>
 
           <button
@@ -108,7 +151,7 @@ export function DateNav({ date, setDate, foods, calorieGoal, mode = 'day' }: Dat
       </div>
 
       {open && (
-        <div className="calendar-popover">
+        <div id={pickerId} ref={picker} className="calendar-popover">
           <div className="calendar-head">
             <button
               type="button"
@@ -156,7 +199,7 @@ export function DateNav({ date, setDate, foods, calorieGoal, mode = 'day' }: Dat
                     .join(' ')}
                   onClick={() => {
                     setDate(calendarDateKey(day));
-                    setOpen(false);
+                    closeCalendar();
                   }}
                 >
                   {day}
@@ -173,13 +216,13 @@ export function DateNav({ date, setDate, foods, calorieGoal, mode = 'day' }: Dat
               onClick={() => {
                 setDate(todayKey);
                 setMonth(new Date());
-                setOpen(false);
+                closeCalendar();
               }}
             >
               Today
             </button>
 
-            <button type="button" onClick={() => setOpen(false)}>
+            <button type="button" onClick={closeCalendar}>
               Close
             </button>
           </div>
@@ -226,21 +269,17 @@ export function DateNav({ date, setDate, foods, calorieGoal, mode = 'day' }: Dat
                   year: 'numeric',
                 })}${hasProgress ? `, ${Math.round(progress)}% of calorie goal` : ', no calories logged'}`}
                 aria-pressed={isSelected}
+                aria-current={isToday ? 'date' : undefined}
               >
                 <span className="week-day-name">
                   {day.toLocaleDateString('en', { weekday: 'short' })}
                 </span>
 
                 <span
-                  className={['week-day-number', hasProgress ? 'has-calorie-progress' : '']
-                    .filter(Boolean)
-                    .join(' ')}
+                  className="week-day-ring"
+                  aria-hidden="true"
                   style={hasProgress ? progressStyle : undefined}
-                >
-                  <strong>{day.getDate()}</strong>
-                </span>
-
-                <span className="week-day-today">{isToday ? 'Today' : '\u00A0'}</span>
+                />
               </button>
             );
           })}
