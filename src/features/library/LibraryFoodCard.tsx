@@ -16,14 +16,66 @@ import './LibraryFoodCard.css';
 
 const icons = { official: FileText, estimated: Calculator, custom: Pencil };
 const actions = [
-  { id: 'edit', label: 'Edit food', icon: Pencil },
-  { id: 'duplicate', label: 'Duplicate food', icon: Copy },
-  { id: 'delete', label: 'Delete food', icon: Trash2 },
+  { id: 'edit', label: 'Edit', icon: Pencil },
+  { id: 'duplicate', label: 'Duplicate', icon: Copy },
+  { id: 'delete', label: 'Delete', icon: Trash2 },
 ] as const;
-type Props = { food: LibraryFood; locked: boolean; onAction: (action: FoodAction) => void };
+type Props = {
+  food: LibraryFood;
+  restaurantName?: string;
+  locked: boolean;
+  onAction: (action: FoodAction) => void;
+};
 
-export function LibraryFoodCard({ food, locked, onAction }: Props) {
+export function LibraryFoodCard({ food, restaurantName, locked, onAction }: Props) {
   const Source = icons[food.source];
+  return (
+    <article className="personal-card card">
+      <div className="personal-card-head">
+        <span className="food-icon">
+          <Utensils size={17} aria-hidden="true" />
+        </span>
+        <div>
+          <h3>
+            {food.name} {food.favorite && <Star size={13} role="img" aria-label="Favorite" />}
+          </h3>
+          <p>
+            {restaurantName ?? 'Personal food'} · {food.servingQuantity} {food.servingUnit}
+          </p>
+        </div>
+        <LibraryMenu
+          name={restaurantName ? food.name + ' at ' + restaurantName : food.name}
+          locked={locked}
+          onAction={onAction}
+        />
+      </div>
+      <div className="personal-energy">
+        <strong>
+          {fmtDecimal(food.calories)} <small>kcal</small>
+        </strong>
+        <span title="Nutrition source selected by you">
+          <Source size={14} aria-hidden="true" />
+          {sources[food.source].label}
+        </span>
+      </div>
+      <dl>
+        {macros.map((key) => (
+          <div key={key} className={'personal-' + key}>
+            <dt>{key}</dt>
+            <dd>{fmtDecimal(food[key])} g</dd>
+          </div>
+        ))}
+      </dl>
+    </article>
+  );
+}
+
+type MenuProps = { name: string; locked: boolean } & (
+  | { restaurant: true; onAction: (action: 'edit' | 'delete') => void }
+  | { restaurant?: false; onAction: (action: FoodAction) => void }
+);
+export function LibraryMenu(props: MenuProps) {
+  const { name, locked } = props;
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -68,117 +120,88 @@ export function LibraryFoodCard({ food, locked, onAction }: Props) {
   }, [open]);
 
   return (
-    <article className="personal-card card">
-      <div className="personal-card-head">
-        <span className="food-icon">
-          <Utensils size={17} aria-hidden="true" />
-        </span>
-        <div>
-          <h3>
-            {food.name} {food.favorite && <Star size={13} role="img" aria-label="Favorite" />}
-          </h3>
-          <p>
-            Personal food · {food.servingQuantity} {food.servingUnit}
-          </p>
-        </div>
-        <div className="personal-management">
-          <button
-            ref={trigger}
-            type="button"
-            disabled={locked}
-            className="icon-btn"
-            aria-label={'Manage ' + food.name}
-            aria-haspopup="menu"
-            aria-controls={open ? menuId : undefined}
-            aria-expanded={open}
-            onClick={() => {
-              startAtEnd.current = false;
-              setOpen(!open);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-                e.preventDefault();
-                startAtEnd.current = e.key === 'ArrowUp';
-                setOpen(true);
-              }
-            }}
-          >
-            <EllipsisVertical size={18} aria-hidden="true" />
-          </button>
-          {open && (
-            <div
-              role="menu"
-              aria-label={'Manage ' + food.name}
-              id={menuId}
-              ref={menu}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') {
-                  e.preventDefault();
+    <div className="personal-management">
+      <button
+        ref={trigger}
+        type="button"
+        disabled={locked}
+        className="icon-btn"
+        aria-label={'Manage ' + name}
+        aria-haspopup="menu"
+        aria-controls={open ? menuId : undefined}
+        aria-expanded={open}
+        onClick={() => {
+          startAtEnd.current = false;
+          setOpen(!open);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            startAtEnd.current = e.key === 'ArrowUp';
+            setOpen(true);
+          }
+        }}
+      >
+        <EllipsisVertical size={18} aria-hidden="true" />
+      </button>
+      {open && (
+        <div
+          role="menu"
+          aria-label={'Manage ' + name}
+          id={menuId}
+          ref={menu}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              close();
+              return;
+            }
+            const items = Array.from(e.currentTarget.querySelectorAll('button'));
+            const index = items.indexOf(document.activeElement as HTMLButtonElement);
+            let next;
+            switch (e.key) {
+              case 'ArrowDown':
+                next = (index + 1) % items.length;
+                break;
+              case 'ArrowUp':
+                next = (index + items.length - 1) % items.length;
+                break;
+              case 'Home':
+                next = 0;
+                break;
+              case 'End':
+                next = items.length - 1;
+                break;
+              case 'Tab':
+                setOpen(false);
+                return;
+              default:
+                return;
+            }
+            e.preventDefault();
+            items[next].focus();
+          }}
+        >
+          {actions
+            .filter((a) => !props.restaurant || a.id !== 'duplicate')
+            .map(({ id, icon: Icon, label }) => (
+              <button
+                type="button"
+                role="menuitem"
+                key={id}
+                tabIndex={-1}
+                onClick={() => {
                   close();
-                  return;
-                }
-                const items = Array.from(e.currentTarget.querySelectorAll('button'));
-                const index = items.indexOf(document.activeElement as HTMLButtonElement);
-                let next;
-                switch (e.key) {
-                  case 'ArrowDown':
-                    next = (index + 1) % items.length;
-                    break;
-                  case 'ArrowUp':
-                    next = (index + items.length - 1) % items.length;
-                    break;
-                  case 'Home':
-                    next = 0;
-                    break;
-                  case 'End':
-                    next = items.length - 1;
-                    break;
-                  case 'Tab':
-                    setOpen(false);
-                    return;
-                  default:
-                    return;
-                }
-                e.preventDefault();
-                items[next].focus();
-              }}
-            >
-              {actions.map(({ id, icon: Icon, label }) => (
-                <button
-                  type="button"
-                  role="menuitem"
-                  key={id}
-                  tabIndex={-1}
-                  onClick={() => {
-                    close();
-                    onAction(id);
-                  }}
-                >
-                  <Icon size={15} aria-hidden="true" />
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
+                  if (!props.restaurant) props.onAction(id);
+                  else if (id !== 'duplicate') props.onAction(id);
+                }}
+              >
+                <Icon size={15} aria-hidden="true" />
+                {label} {props.restaurant ? 'restaurant' : 'food'}
+              </button>
+            ))}
         </div>
-      </div>
-      <div className="personal-energy">
-        <strong>
-          {fmtDecimal(food.calories)} <small>kcal</small>
-        </strong>
-        <span title="Nutrition source selected by you">
-          <Source size={14} aria-hidden="true" />
-          {sources[food.source].label}
-        </span>
-      </div>
-      <dl>
-        {macros.map((key) => (
-          <div key={key} className={'personal-' + key}>
-            <dt>{key}</dt>
-            <dd>{fmtDecimal(food[key])} g</dd>
-          </div>
-        ))}
-      </dl>
-    </article>
+      )}
+    </div>
   );
 }

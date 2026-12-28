@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { Dropdown } from '../../components/ui/Field';
-import type { LibraryFood, NutritionSource } from '../../types/library';
+import type { FoodLibrary, NutritionSource } from '../../types/library';
 import {
   macros,
   makeDraft,
@@ -12,7 +12,7 @@ import {
   type Draft,
   type Editor,
   type Errors,
-  type CommitFoods,
+  type CommitLibrary,
 } from './libraryFoodUtils';
 import './LibraryFoodModal.css';
 
@@ -23,17 +23,23 @@ const unitOptions = [
 
 type Props = {
   editor: Editor;
-  foods: LibraryFood[];
-  commit: CommitFoods;
+  library: FoodLibrary;
+  commit: CommitLibrary;
   onClose: () => void;
   onSaved: () => void;
 };
 
-export function LibraryFoodModal({ editor, foods, commit, onClose, onSaved }: Props) {
+export function LibraryFoodModal({ editor, library, commit, onClose, onSaved }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [draft, setDraft] = useState(() => makeDraft(editor, foods));
+  const [draft, setDraft] = useState(() => makeDraft(editor, library.foods));
   const [errors, setErrors] = useState<Errors>({});
-  const title = { create: 'Add food', edit: 'Edit food', duplicate: 'Duplicate food' }[editor.mode];
+  const menuItem =
+    (editor.mode === 'create' ? editor.restaurantId : editor.food.restaurantId) !== null;
+  const title = menuItem
+    ? { create: 'Add menu item', edit: 'Edit menu item', duplicate: 'Duplicate menu item' }[
+        editor.mode
+      ]
+    : { create: 'Add food', edit: 'Edit food', duplicate: 'Duplicate food' }[editor.mode];
   useLayoutEffect(() => {
     const element = dialog.current!;
     element.showModal();
@@ -86,12 +92,12 @@ export function LibraryFoodModal({ editor, foods, commit, onClose, onSaved }: Pr
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          const result = prepareFood(editor, draft, foods);
+          const result = prepareFood(editor, draft, library);
           if ('errors' in result) {
             setErrors(result.errors);
             return;
           }
-          const problem = commit(result.foods, result.message);
+          const problem = commit({ ...library, foods: result.foods }, result.message);
           if (problem) {
             setErrors({ form: problem });
             return;
@@ -114,7 +120,8 @@ export function LibraryFoodModal({ editor, foods, commit, onClose, onSaved }: Pr
           </button>
         </div>
         <p className="sr-only" id="personal-description">
-          Save a personal food for one defined serving. This does not log it to your Diary.
+          Save a {menuItem ? 'menu item' : 'personal food'} for one defined serving. This does not
+          log it to your Diary.
         </p>
         {field('name', 'Food name')}
         <div className="field-grid">
@@ -164,7 +171,7 @@ export function LibraryFoodModal({ editor, foods, commit, onClose, onSaved }: Pr
             Cancel
           </button>
           <button type="submit" className="primary">
-            Save food
+            {menuItem ? 'Save menu item' : 'Save food'}
           </button>
         </div>
       </form>

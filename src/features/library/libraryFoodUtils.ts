@@ -1,5 +1,5 @@
 import { libraryLimits } from '../../services/storage/libraryStorage';
-import type { LibraryFood, NutritionSource } from '../../types/library';
+import type { FoodLibrary, LibraryFood, NutritionSource } from '../../types/library';
 
 export const units = ['g', 'mL', 'piece', 'serving', 'cup', 'bowl', 'plate', 'scoop'];
 export const macros = ['protein', 'carbs', 'fat'] as const;
@@ -11,16 +11,18 @@ export const sources = {
   estimated: { label: 'Estimated', help: 'Approximate values based on your best estimate.' },
   custom: { label: 'Custom', help: 'Nutrition values you enter from your own recipe or notes.' },
 };
-export type Editor = { mode: 'create' } | { mode: 'edit' | 'duplicate'; food: LibraryFood };
+export type Editor =
+  | { mode: 'create'; restaurantId: string | null }
+  | { mode: 'edit' | 'duplicate'; food: LibraryFood };
 export type FoodAction = 'edit' | 'duplicate' | 'delete';
-export type CommitFoods = (foods: LibraryFood[], message: string) => string | null;
+export type CommitLibrary = (library: FoodLibrary, message: string) => string | null;
 
-const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
-const normalized = (s: string) => clean(s).toLowerCase();
+export const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
+export const normalized = (s: string) => clean(s).toLowerCase();
 
-function copyName(name: string, foods: LibraryFood[]) {
+function copyName({ name, restaurantId }: LibraryFood, foods: LibraryFood[]) {
   const names = new Set(
-    foods.filter((f) => f.restaurantId === null).map((f) => normalized(f.name)),
+    foods.filter((f) => f.restaurantId === restaurantId).map((f) => normalized(f.name)),
   );
   for (let n = 1; ; n++) {
     const suffix = n === 1 ? ' (Copy)' : ` (Copy ${n})`;
@@ -36,7 +38,7 @@ export function makeDraft(editor: Editor, foods: LibraryFood[]) {
   const food = editor.mode === 'create' ? undefined : editor.food;
   const unit = food?.servingUnit ?? 'serving';
   return {
-    name: editor.mode === 'duplicate' ? copyName(editor.food.name, foods) : (food?.name ?? ''),
+    name: editor.mode === 'duplicate' ? copyName(editor.food, foods) : (food?.name ?? ''),
     servingQuantity: String(food?.servingQuantity ?? 1),
     unit: units.includes(unit) ? unit : 'custom',
     customUnit: units.includes(unit) ? '' : unit,
@@ -53,7 +55,14 @@ export const servingUnit = (draft: Draft) =>
   draft.unit === 'custom' ? clean(draft.customUnit) : draft.unit;
 type Result = { errors: Errors } | { foods: LibraryFood[]; message: string };
 
-export function prepareFood(editor: Editor, draft: Draft, foods: LibraryFood[]): Result {
+export function prepareFood(
+  editor: Editor,
+  draft: Draft,
+  { foods, restaurants }: FoodLibrary,
+): Result {
+  const restaurantId = editor.mode === 'create' ? editor.restaurantId : editor.food.restaurantId;
+  if (restaurantId !== null && !restaurants.some((r) => r.id === restaurantId))
+    return { errors: { form: 'This restaurant is no longer available.' } };
   const errors: Errors = {};
   const name = clean(draft.name);
   const unit = servingUnit(draft);
@@ -86,9 +95,9 @@ export function prepareFood(editor: Editor, draft: Draft, foods: LibraryFood[]):
   const original =
     editor.mode === 'create'
       ? undefined
-      : foods.find((f) => f.id === editor.food.id && f.restaurantId === null);
+      : foods.find((f) => f.id === editor.food.id && f.restaurantId === restaurantId);
   if (editor.mode !== 'create' && !original)
-    return { errors: { form: 'This personal food is no longer available.' } };
+    return { errors: { form: 'This food is no longer available.' } };
   const editing = editor.mode === 'edit' ? original : undefined;
   if (!editing && foods.length >= libraryLimits.foods)
     return {
@@ -96,7 +105,7 @@ export function prepareFood(editor: Editor, draft: Draft, foods: LibraryFood[]):
     };
   const duplicate = foods.some(
     (f) =>
-      f.restaurantId === null &&
+      f.restaurantId === restaurantId &&
       f.id !== editing?.id &&
       normalized(f.name) === normalized(name) &&
       normalized(f.servingUnit) === normalized(unit) &&
@@ -106,7 +115,7 @@ export function prepareFood(editor: Editor, draft: Draft, foods: LibraryFood[]):
   );
   if (duplicate)
     return {
-      errors: { name: 'A personal food with this name, serving and nutrition already exists.' },
+      errors: { name: 'This name, serving and nutrition already exist in this collection.' },
     };
   const now = new Date().toISOString();
   if (editing) {
@@ -119,7 +128,7 @@ export function prepareFood(editor: Editor, draft: Draft, foods: LibraryFood[]):
   const item: LibraryFood = {
     ...fields,
     id: crypto.randomUUID(),
-    restaurantId: null,
+    restaurantId,
     favorite: false,
     createdAt: now,
     updatedAt: now,

@@ -1,0 +1,6 @@
+.restaurant-editor .personal-actions button {
+  padding-inline: 4px;
+  white-space: normal;
+  min-height: 44px;
+  height: auto;
+}

@@ -19,7 +19,7 @@ import type { AppState as State, WaterEntry } from './types/app';
 import type { Food, Meal } from './types/food';
 import type { Profile } from './types/profile';
 import { normalizeLibrary } from './services/storage/libraryStorage';
-import type { CommitFoods } from './features/library/libraryFoodUtils';
+import type { CommitLibrary } from './features/library/libraryFoodUtils';
 import { LibraryPage } from './features/library/LibraryPage';
 import {
   defaults,
@@ -360,11 +360,11 @@ function App() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const commitLibraryFoods: CommitFoods = (foods, message) => {
+  const commitLibrary: CommitLibrary = (library, message) => {
     if (recovery) return 'Saving is paused. Restore a valid backup before changing the Library.';
-    const next = { ...data, library: { ...data.library, foods } };
+    const next = { ...data, library };
     try {
-      normalizeLibrary(next.library);
+      next.library = normalizeLibrary(library);
     } catch {
       return 'Invalid food library data. Check the food details and try again.';
     }
@@ -749,7 +749,7 @@ function App() {
         )}
 
         {tab === 'library' && (
-          <LibraryPage library={data.library} locked={!!recovery} commit={commitLibraryFoods} />
+          <LibraryPage library={data.library} locked={!!recovery} commit={commitLibrary} />
         )}
 
         {tab === 'water' && (

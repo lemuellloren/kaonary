@@ -56,7 +56,7 @@ html[data-theme='light'] .library-page {
 
 .food-library .library-note,
 .food-library .empty p,
-.library-item p {
+.library-item small {
   color: var(--library-muted);
   font-size: 12px;
   line-height: 1.6;
@@ -92,21 +92,36 @@ html[data-theme='light'] .library-page {
   overflow-wrap: anywhere;
   padding: 16px;
 }
-.library-item h3 {
-  display: flex;
+
+.restaurant-link {
+  display: grid;
   align-items: center;
-  gap: 8px;
-  margin: 0;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  text-align: left;
+  color: inherit;
+  width: 100%;
   font-size: 14px;
 }
-.library-item svg {
-  flex-shrink: 0;
+.restaurant-link svg {
   color: var(--library-accent);
 }
-.library-item p {
-  margin: 6px 0 0;
+.restaurant-link strong svg {
+  display: inline;
+  vertical-align: middle;
 }
-
+.restaurant-link small {
+  display: block;
+  margin-top: 4px;
+}
+.restaurant-link:focus-visible,
+.library-actions .secondary:focus-visible {
+  outline: 2px solid var(--library-accent);
+  outline-offset: 3px;
+}
+.food-library [role='tabpanel'] {
+  grid-template-columns: minmax(0, 1fr);
+}
 /* Keep the wider notebook artwork clear of the message on small phones. */
 @media (max-width: 375px) {
   .library-page .kary-banner-image {

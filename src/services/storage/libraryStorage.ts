@@ -13,7 +13,7 @@ export const libraryLimits = {
   carbs: 1000,
   fat: 1000,
 } as const;
-const maxRestaurants = 500;
+export const maxRestaurants = 500;
 
 export function emptyLibrary(): FoodLibrary {
   return { version: 1, foods: [], restaurants: [] };
