@@ -1,0 +1,23 @@
+.library-star {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  background: none;
+  color: var(--library-muted);
+  border: 0;
+  border-radius: 10px;
+  padding: 0;
+}
+.library-star[aria-pressed='true'] {
+  color: var(--library-accent);
+}
+.library-star:focus-visible {
+  outline: 2px solid var(--library-accent);
+  outline-offset: -3px;
+}
+.library-star:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

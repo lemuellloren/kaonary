@@ -19,9 +19,16 @@
   font-size: 14px;
   margin: 0;
 }
-.personal-card h3 svg {
-  display: inline;
-  color: var(--library-accent);
+.food-card-actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  margin-right: -6px;
+}
+@media (max-width: 360px) {
+  .personal-card-head {
+    gap: 4px;
+  }
 }
 .personal-card p,
 .personal-energy span,

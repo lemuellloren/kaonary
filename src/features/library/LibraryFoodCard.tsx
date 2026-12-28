@@ -1,4 +1,5 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { FavoriteButton } from './FavoriteButton';
+import { memo, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
   FileText,
   Calculator,
@@ -7,7 +8,6 @@ import {
   Copy,
   Trash2,
   Utensils,
-  Star,
 } from 'lucide-react';
 import type { LibraryFood } from '../../types/library';
 import { fmtDecimal } from '../../utils/number';
@@ -24,10 +24,17 @@ type Props = {
   food: LibraryFood;
   restaurantName?: string;
   locked: boolean;
-  onAction: (action: FoodAction) => void;
+  onFavorite: (id: string) => void;
+  onAction: (food: LibraryFood, action: FoodAction) => void;
 };
 
-export function LibraryFoodCard({ food, restaurantName, locked, onAction }: Props) {
+export const LibraryFoodCard = memo(function LibraryFoodCard({
+  food,
+  restaurantName,
+  locked,
+  onFavorite,
+  onAction,
+}: Props) {
   const Source = icons[food.source];
   return (
     <article className="personal-card card">
@@ -36,18 +43,25 @@ export function LibraryFoodCard({ food, restaurantName, locked, onAction }: Prop
           <Utensils size={17} aria-hidden="true" />
         </span>
         <div>
-          <h3>
-            {food.name} {food.favorite && <Star size={13} role="img" aria-label="Favorite" />}
-          </h3>
+          <h3>{food.name}</h3>
           <p>
             {restaurantName ?? 'Personal food'} · {food.servingQuantity} {food.servingUnit}
           </p>
         </div>
-        <LibraryMenu
-          name={restaurantName ? food.name + ' at ' + restaurantName : food.name}
-          locked={locked}
-          onAction={onAction}
-        />
+        <div className="food-card-actions">
+          <FavoriteButton
+            id={food.id}
+            favorite={food.favorite}
+            locked={locked}
+            onToggle={() => onFavorite(food.id)}
+            label={'food ' + food.name + (restaurantName ? ' at ' + restaurantName : '')}
+          />
+          <LibraryMenu
+            name={restaurantName ? food.name + ' at ' + restaurantName : food.name}
+            locked={locked}
+            onAction={(action) => onAction(food, action)}
+          />
+        </div>
       </div>
       <div className="personal-energy">
         <strong>
@@ -68,7 +82,7 @@ export function LibraryFoodCard({ food, restaurantName, locked, onAction }: Prop
       </dl>
     </article>
   );
-}
+});
 
 type MenuProps = { name: string; locked: boolean } & (
   | { restaurant: true; onAction: (action: 'edit' | 'delete') => void }

@@ -7,17 +7,26 @@ import './RestaurantDetail.css';
 type Props = {
   restaurant: Restaurant;
   count: number;
+  fromFavorites: boolean;
   locked: boolean;
   onBack: () => void;
   onAdd: () => void;
   onAction: (action: 'edit' | 'delete') => void;
 };
-export function RestaurantDetail({ restaurant, count, locked, onBack, onAdd, onAction }: Props) {
+export function RestaurantDetail({
+  restaurant,
+  count,
+  fromFavorites,
+  locked,
+  onBack,
+  onAdd,
+  onAction,
+}: Props) {
   return (
     <div className="restaurant-detail">
       <button type="button" className="restaurant-back" onClick={onBack}>
         <ArrowLeft size={16} />
-        All restaurants
+        {fromFavorites ? 'Back to Favorites' : 'All restaurants'}
       </button>
       <div className="restaurant-heading">
         <div>

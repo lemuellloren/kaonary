@@ -17,11 +17,6 @@ html[data-theme='light'] .library-page {
   --macro: var(--nutrition-fat);
 }
 
-.food-library .search-box {
-  padding: 12px;
-  color: var(--library-muted);
-}
-
 .food-library input::placeholder {
   color: inherit;
   opacity: 0.9;
@@ -54,16 +49,47 @@ html[data-theme='light'] .library-page {
   border-color: currentColor !important;
 }
 
-.food-library .library-note,
+.library-results,
 .food-library .empty p,
 .library-item small {
   color: var(--library-muted);
   font-size: 12px;
   line-height: 1.6;
 }
-.library-note {
-  margin: 10px 0 20px;
+
+.library-actions {
+  margin-bottom: 18px;
 }
+.library-results {
+  margin: 0;
+}
+.food-library [role='tabpanel'] section[id^='favorite-'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.food-library [role='tabpanel'] section > h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  margin: 6px 0;
+  scroll-margin-block: 100px;
+}
+.food-library [role='tabpanel'] section > h3 span {
+  color: var(--library-accent);
+  font-size: 13px;
+}
+.food-library .empty button {
+  margin: 10px 4px 0;
+  padding-inline: 10px;
+  min-height: 40px;
+}
+.food-library .empty button:focus-visible {
+  outline: 2px solid var(--library-accent);
+  outline-offset: 2px;
+}
+
 .food-library .period-toggle {
   width: min(100%, 420px);
 }
@@ -89,8 +115,26 @@ html[data-theme='light'] .library-page {
   margin: 8px auto 0;
 }
 .library-item.card {
+  position: relative;
   overflow-wrap: anywhere;
-  padding: 16px;
+  padding: 0;
+}
+.library-item .library-star {
+  position: absolute;
+  right: 34px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.library-item .restaurant-link {
+  background: transparent;
+  border: none;
+  padding: 16px 12px;
+  border-radius: inherit;
+  overflow-wrap: anywhere;
+}
+.restaurant-link span {
+  padding-right: 40px;
+  min-width: 0;
 }
 
 .restaurant-link {
@@ -106,10 +150,7 @@ html[data-theme='light'] .library-page {
 .restaurant-link svg {
   color: var(--library-accent);
 }
-.restaurant-link strong svg {
-  display: inline;
-  vertical-align: middle;
-}
+
 .restaurant-link small {
   display: block;
   margin-top: 4px;
@@ -152,4 +193,9 @@ html[data-theme='light'] .library-page {
 .library-actions .primary:focus-visible {
   outline: 2px solid var(--library-accent);
   outline-offset: 3px;
+}
+
+.library-more:focus-visible {
+  outline: 2px solid var(--library-accent);
+  outline-offset: 2px;
 }

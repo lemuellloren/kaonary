@@ -1,0 +1,133 @@
+.library-filters {
+  margin-bottom: 12px;
+}
+.library-search {
+  display: flex;
+  gap: 8px;
+}
+.library-search .search-box {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
+  padding: 0 10px;
+  height: 46px;
+  color: var(--library-muted);
+}
+.library-search input {
+  height: 100%;
+  width: 0;
+}
+.library-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.library-search button {
+  display: grid;
+  place-items: center;
+  position: relative;
+  color: inherit;
+  width: 46px;
+  flex: none;
+  padding: 0;
+}
+.library-search .search-box button {
+  width: 40px;
+  height: 100%;
+  margin-right: -8px;
+  background: none;
+  border: none;
+}
+.library-search .filter-trigger span {
+  position: absolute;
+  right: -3px;
+  top: -4px;
+  background: var(--brand-lime);
+  color: var(--brand-lime-ink);
+  border-radius: 50%;
+  width: 17px;
+  font-size: 11px;
+  line-height: 17px;
+  font-weight: 700;
+}
+.library-search .filter-trigger:has(span) {
+  color: var(--library-accent);
+  border-color: currentColor;
+}
+.library-filter-panel.card {
+  padding: 14px;
+  margin-top: 10px;
+}
+.library-filter-panel[hidden] {
+  display: none;
+}
+.library-filter-panel h2 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.library-filter-panel fieldset {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  margin: 0 0 12px;
+}
+.library-filter-panel legend {
+  font-size: 12px;
+  color: var(--library-muted);
+  margin-bottom: 6px;
+}
+.food-library .library-filter-panel .period-toggle {
+  display: grid;
+  width: 100%;
+  margin: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.food-library .library-filter-panel .filter-source,
+.filter-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.filter-actions {
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--library-muted) 24%, transparent);
+}
+.filter-actions .secondary {
+  background: transparent !important;
+  border-color: var(--tracking-muted, #858d90) !important;
+  color: inherit !important;
+}
+.filter-actions button {
+  padding-inline: 4px;
+  min-height: 42px;
+}
+.library-filter-panel label {
+  position: relative;
+}
+.library-filter-panel input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.library-filter-panel label span {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  text-transform: capitalize;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 8px;
+}
+.library-filter-panel input:checked + span {
+  background: var(--brand-lime);
+  color: var(--brand-lime-ink);
+}
+.library-filter-panel input:focus-visible + span,
+.library-filters button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
