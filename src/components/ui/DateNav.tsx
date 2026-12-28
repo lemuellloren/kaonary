@@ -18,6 +18,12 @@ export function DateNav({ date, setDate, foods, calorieGoal, mode = 'day' }: Dat
   const picker = useRef<HTMLDivElement>(null);
   const pickerId = useId();
   const daily = mode === 'day';
+  const [weekAnchor, setWeekAnchor] = useState(date);
+
+  useLayoutEffect(() => {
+    if (daily) setWeekAnchor(date);
+  }, [daily, date]);
+
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState(() => new Date(`${date}T12:00:00`));
 
@@ -51,7 +57,7 @@ export function DateNav({ date, setDate, foods, calorieGoal, mode = 'day' }: Dat
     return totals;
   }, {});
 
-  const weekDays = getWeekDays(date);
+  const weekDays = getWeekDays(daily ? weekAnchor : date);
   const weekStart = weekDays[0];
 
   const nextWeekStart = new Date(weekStart);
@@ -59,11 +65,12 @@ export function DateNav({ date, setDate, foods, calorieGoal, mode = 'day' }: Dat
   const canGoNext = toDateKey(nextWeekStart) <= todayKey;
 
   const shiftWeek = (amount: number) => {
-    const nextDate = new Date(selectedDate);
-    nextDate.setDate(selectedDate.getDate() + amount * 7);
+    const nextDate = new Date(daily ? weekStart : selectedDate);
+    nextDate.setDate(nextDate.getDate() + amount * 7);
 
     const nextKey = toDateKey(nextDate);
-    setDate(nextKey > todayKey ? todayKey : nextKey);
+    if (daily) setWeekAnchor(nextKey);
+    else setDate(nextKey > todayKey ? todayKey : nextKey);
   };
 
   const firstDay = new Date(month.getFullYear(), month.getMonth(), 1);
@@ -84,6 +91,13 @@ export function DateNav({ date, setDate, foods, calorieGoal, mode = 'day' }: Dat
   const isFutureMonth = monthKey > currentMonthKey;
 
   const calendarDateKey = (day: number) => `${monthKey}-${String(day).padStart(2, '0')}`;
+
+  function selectCalendarDate(key: string) {
+    // Recenter even when the picker reselects the current value.
+    if (daily) setWeekAnchor(key);
+    setDate(key);
+    closeCalendar();
+  }
 
   const openCalendar = () => {
     setMonth(new Date(`${date}T12:00:00`));
@@ -198,8 +212,7 @@ export function DateNav({ date, setDate, foods, calorieGoal, mode = 'day' }: Dat
                     .filter(Boolean)
                     .join(' ')}
                   onClick={() => {
-                    setDate(calendarDateKey(day));
-                    closeCalendar();
+                    selectCalendarDate(calendarDateKey(day));
                   }}
                 >
                   {day}
@@ -214,9 +227,8 @@ export function DateNav({ date, setDate, foods, calorieGoal, mode = 'day' }: Dat
             <button
               type="button"
               onClick={() => {
-                setDate(todayKey);
                 setMonth(new Date());
-                closeCalendar();
+                selectCalendarDate(todayKey);
               }}
             >
               Today
