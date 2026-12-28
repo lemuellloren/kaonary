@@ -70,3 +70,48 @@
   border-left: 2px solid var(--nutrition-calories);
   padding-left: 10px;
 }
+
+.serving-calculator .serving-log {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.serving-calculator .serving-log h3 {
+  margin: 0;
+  color: var(--library-muted);
+  font-size: 10px;
+}
+.serving-log input[type='date'] {
+  min-width: 0;
+  max-width: 100%;
+  color-scheme: dark;
+}
+html[data-theme='light'] .serving-log input[type='date'] {
+  color-scheme: light;
+}
+.serving-log input[type='date']:focus {
+  outline: 0;
+  box-shadow: none;
+  border-color: var(--control-focus);
+}
+.serving-log input[type='date']::-webkit-date-and-time-value {
+  text-align: left;
+}
+.serving-calculator .personal-actions button {
+  padding-inline: 4px;
+  min-height: 44px;
+}
+.serving-calculator .primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (max-width: 359px) {
+  .serving-calculator .serving-log .field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (forced-colors: active) {
+  .serving-log input[type='date']:focus {
+    outline: 2px solid Highlight;
+  }
+}

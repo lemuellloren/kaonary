@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, Plus, Search, X } from 'lucide-react';
 import type { Food } from '../../types/food';
 import { Dropdown, Field } from '../../components/ui/Field';
-import { safeNumber } from '../../utils/number';
+import { safeNumber, fmtDecimal } from '../../utils/number';
 import './FoodModal.css';
 
 type MealType = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
@@ -31,6 +31,7 @@ export function FoodModal({
 }) {
   const [name, setName] = useState(initial?.name || '');
   const [meal, setMeal] = useState<MealType>(initial?.meal ?? defaultMeal ?? 'Breakfast');
+  const fractionalEdit = !!initial && !Number.isInteger(initial.calories);
   const [calories, setCalories] = useState(String(initial?.calories ?? ''));
   const [protein, setProtein] = useState(String(initial?.protein ?? ''));
   const [carbs, setCarbs] = useState(String(initial?.carbs ?? ''));
@@ -65,7 +66,7 @@ export function FoodModal({
             id: initial?.id,
             name,
             meal,
-            calories: Math.round(safeNumber(calories)),
+            calories: fractionalEdit ? safeNumber(calories) : Math.round(safeNumber(calories)),
             protein: safeNumber(protein),
             carbs: safeNumber(carbs),
             fat: safeNumber(fat),
@@ -110,7 +111,8 @@ export function FoodModal({
                     <span>
                       <b>{food.name}</b>
                       <small>
-                        {food.calories} kcal · P {food.protein}g · C {food.carbs}g · F {food.fat}g
+                        {fmtDecimal(food.calories)} kcal · P {fmtDecimal(food.protein)}g · C{' '}
+                        {fmtDecimal(food.carbs)}g · F {fmtDecimal(food.fat)}g
                       </small>
                     </span>
                     <Plus size={17} />
@@ -149,7 +151,7 @@ export function FoodModal({
             value={calories}
             onChange={setCalories}
             type="number"
-            allowDecimal={false}
+            allowDecimal={fractionalEdit}
           />
           <Field label="Protein (g)" value={protein} onChange={setProtein} type="number" />
           <Field label="Carbs (g)" value={carbs} onChange={setCarbs} type="number" />

@@ -3,6 +3,7 @@ import { memo, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
   FileText,
   Calculator,
+  Plus,
   Pencil,
   EllipsisVertical,
   Copy,
@@ -80,12 +81,12 @@ export const LibraryFoodCard = memo(function LibraryFoodCard({
         className="adjust-serving"
         aria-haspopup="dialog"
         aria-label={
-          'Adjust serving for ' + food.name + (restaurantName ? ' at ' + restaurantName : '')
+          'Log food for ' + food.name + (restaurantName ? ' at ' + restaurantName : '')
         }
         onClick={(event) => onCalculate(food.id, event.currentTarget)}
       >
-        <Calculator size={15} aria-hidden="true" />
-        Adjust serving
+        <Plus size={15} aria-hidden="true" />
+        Log food
       </button>
     </article>
   );

@@ -5,6 +5,7 @@ import type { Profile } from '../../types/profile';
 import { isValidDateKey, today } from '../../utils/date';
 import { safeNumber } from '../../utils/number';
 
+export const DIARY_FOOD_LIMIT = 20000;
 export const STORAGE_KEY = 'kaonary.v1';
 
 export const defaults: AppState = {
@@ -206,7 +207,7 @@ export const normalizeAppState = (value: unknown): AppState => {
   }
 
   if (
-    input.foods.length > 20000 ||
+    input.foods.length > DIARY_FOOD_LIMIT ||
     input.weights.length > 5000 ||
     (Array.isArray(input.mealPresets) && input.mealPresets.length > 500) ||
     (Array.isArray(input.waterIntakes) && input.waterIntakes.length > 20000)

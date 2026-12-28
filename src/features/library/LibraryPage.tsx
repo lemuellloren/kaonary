@@ -1,3 +1,4 @@
+import { type LogServing, type DiaryDestination } from './diaryLoggingUtils';
 import { ServingCalculatorModal } from './ServingCalculatorModal';
 import { KaryToast } from '../../components/ui/KaryToast';
 import { FavoriteButton } from './FavoriteButton';
@@ -88,8 +89,15 @@ function ConfirmRemoval({
   );
 }
 
-type Props = { library: FoodLibrary; locked: boolean; commit: CommitLibrary };
-export function LibraryPage({ library, locked, commit }: Props) {
+type Props = {
+  selectedDate: string;
+  onLog: LogServing;
+  library: FoodLibrary;
+  locked: boolean;
+  commit: CommitLibrary;
+};
+export function LibraryPage({ selectedDate, onLog, library, locked, commit }: Props) {
+  const [lastDestination, setLastDestination] = useState<DiaryDestination | null>(null);
   const [calculatorFoodId, setCalculatorFoodId] = useState<string | null>(null);
   const calculatorTrigger = useRef<HTMLButtonElement | null>(null);
   const calculatorFood = calculatorFoodId
@@ -531,6 +539,14 @@ export function LibraryPage({ library, locked, commit }: Props) {
         <ServingCalculatorModal
           key={calculatorFood.id}
           food={calculatorFood}
+          selectedDate={selectedDate}
+          lastDestination={lastDestination}
+          locked={locked}
+          onLog={(request) => {
+            const error = onLog(request);
+            if (!error) setLastDestination({ date: request.date, meal: request.meal });
+            return error;
+          }}
           restaurantName={
             calculatorFood.restaurantId ? names.get(calculatorFood.restaurantId) : undefined
           }

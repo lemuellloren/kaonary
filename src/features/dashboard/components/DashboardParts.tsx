@@ -292,7 +292,7 @@ export function FoodList({ foods, onEdit, onDelete }: FoodListProps) {
             </span>
           </div>
           <strong className="food-kcal">
-            {fmt(f.calories)} <small>kcal</small>
+            {fmtDecimal(f.calories)} <small>kcal</small>
           </strong>
           <button className="icon-btn" onClick={() => onEdit(f)} aria-label="Edit food">
             <Settings size={16} />
@@ -332,8 +332,8 @@ export function RecentFoods({ foods, onAdd }: { foods: Food[]; onAdd: (f: Food) 
           <div className="food-info">
             <b>{f.name}</b>
             <span>
-              {fmt(f.calories)} kcal · P {fmtDecimal(f.protein)}g · C {fmtDecimal(f.carbs)}g · F{' '}
-              {fmtDecimal(f.fat)}g
+              {fmtDecimal(f.calories)} kcal · P {fmtDecimal(f.protein)}g · C {fmtDecimal(f.carbs)}g
+              · F {fmtDecimal(f.fat)}g
             </span>
           </div>
           <button className="quick-add-btn" onClick={() => onAdd(f)}>

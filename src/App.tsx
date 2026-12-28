@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -20,11 +20,13 @@ import type { Food, Meal } from './types/food';
 import type { Profile } from './types/profile';
 import { normalizeLibrary } from './services/storage/libraryStorage';
 import type { CommitLibrary } from './features/library/libraryFoodUtils';
+import { prepareDiaryEntry, type LogServing } from './features/library/diaryLoggingUtils';
 import { LibraryPage } from './features/library/LibraryPage';
 import {
   defaults,
   readState,
   STORAGE_KEY,
+  DIARY_FOOD_LIMIT,
   BACKUP_LIMIT,
   backupBlob,
   parseBackup,
@@ -132,27 +134,34 @@ function App() {
     { calories: 0, protein: 0, carbs: 0, fat: 0 },
   );
 
-  useEffect(() => {
-    const goalReached = totals.calories >= data.profile.calories && totals.calories > 0;
+  const libraryFeedback = useRef('');
+  const celebrateGoal = useCallback(
+    (day: string, calories: number) => {
+      const goalReached = calories >= data.profile.calories && calories > 0;
 
-    if (date !== today() || !goalReached) {
-      return;
-    }
+      if (day !== today() || !goalReached) {
+        return;
+      }
 
-    const key = `kaonary.goal-celebrated.${date}`;
+      const key = `kaonary.goal-celebrated.${day}`;
 
-    try {
-      if (localStorage.getItem(key)) return;
+      try {
+        if (localStorage.getItem(key)) return;
 
-      localStorage.setItem(key, '1');
-    } catch {
-      // Continue showing the celebration if storage is unavailable.
-    }
+        localStorage.setItem(key, '1');
+      } catch {
+        // Continue showing the celebration if storage is unavailable.
+      }
 
-    // Let target-save feedback appear once the celebration closes.
-    setNotice((message) => (message === targetsSaved ? message : ''));
-    setCelebration(true);
-  }, [totals.calories, data.profile.calories, date]);
+      // Keep target and Library confirmations until the celebration closes.
+      setNotice((message) =>
+        message === targetsSaved || message === libraryFeedback.current ? message : '',
+      );
+      setCelebration(true);
+    },
+    [data.profile.calories],
+  );
+  useEffect(() => celebrateGoal(date, totals.calories), [celebrateGoal, date, totals.calories]);
 
   const addWater = (amount: number) => {
     const entry: WaterEntry = {
@@ -232,12 +241,16 @@ function App() {
       return 'Please enter a food name.';
     }
 
-    const duplicate = data.foods.some(
-      (existingFood) =>
-        existingFood.date === date &&
-        normalizeFoodName(existingFood.name) === normalizeFoodName(item.name) &&
-        existingFood.id !== item.id,
-    );
+    const original = food.id ? data.foods.find((entry) => entry.id === food.id) : undefined;
+    const unchanged = original && normalizeFoodName(original.name) === normalizeFoodName(item.name);
+    const duplicate =
+      !unchanged &&
+      data.foods.some(
+        (existingFood) =>
+          existingFood.date === date &&
+          normalizeFoodName(existingFood.name) === normalizeFoodName(item.name) &&
+          existingFood.id !== item.id,
+      );
 
     if (duplicate) {
       return `${item.name} is already logged for this date.`;
@@ -360,14 +373,8 @@ function App() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const commitLibrary: CommitLibrary = (library, message) => {
-    if (recovery) return 'Saving is paused. Restore a valid backup before changing the Library.';
-    const next = { ...data, library };
-    try {
-      next.library = normalizeLibrary(library);
-    } catch {
-      return 'Invalid food library data. Check the food details and try again.';
-    }
+  const commitSnapshot = (next: State, message: string): string | null => {
+    if (recovery) return 'Saving is paused. Restore a valid backup first.';
     try {
       backupBlob(next);
     } catch {
@@ -376,7 +383,7 @@ function App() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (persisted.current && saved !== JSON.stringify(persisted.current))
-        return 'Saved data changed elsewhere. Reload before updating your library.';
+        return 'Saved data changed elsewhere. Reload before saving changes.';
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
       return 'Could not save this change. Check available browser storage and retry.';
@@ -385,6 +392,40 @@ function App() {
     setWriteFailed(false);
     setData(next);
     setNotice(message);
+    return null;
+  };
+
+  const commitLibrary: CommitLibrary = (library, message) => {
+    if (recovery) return 'Saving is paused. Restore a valid backup before changing the Library.';
+    const next = { ...data, library };
+    try {
+      next.library = normalizeLibrary(library);
+    } catch {
+      return 'Invalid food library data. Check the food details and try again.';
+    }
+
+    return commitSnapshot(next, message);
+  };
+
+  const logServing: LogServing = (request) => {
+    if (recovery) return 'Restore a valid backup before logging food.';
+    if (!persisted.current)
+      return 'Could not verify saved data. Check browser storage and reload before logging.';
+    if (data.foods.length >= DIARY_FOOD_LIMIT)
+      return 'Your Diary has reached the 20,000 entry limit.';
+    const entry = prepareDiaryEntry(data.library, request);
+    if (typeof entry === 'string') return entry;
+    const foods = [entry, ...data.foods];
+    const destination = entry.date === date ? '' : ' on ' + entry.date;
+    const message = entry.name + ' added to ' + entry.meal + destination + '.';
+    const error = commitSnapshot({ ...data, foods }, message);
+    if (error) return error;
+    libraryFeedback.current = message;
+    // The normal goal effect only observes the globally selected day.
+    if (entry.date !== date && entry.date === today()) {
+      const total = foods.reduce((sum, f) => (f.date === entry.date ? sum + f.calories : sum), 0);
+      celebrateGoal(entry.date, total);
+    }
     return null;
   };
 
@@ -749,7 +790,13 @@ function App() {
         )}
 
         {tab === 'library' && (
-          <LibraryPage library={data.library} locked={!!recovery} commit={commitLibrary} />
+          <LibraryPage
+            selectedDate={date}
+            onLog={logServing}
+            library={data.library}
+            locked={!!recovery}
+            commit={commitLibrary}
+          />
         )}
 
         {tab === 'water' && (
