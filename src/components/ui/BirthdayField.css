@@ -1,0 +1,59 @@
+.birthday-field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  font-size: 12px;
+}
+.birthday-field legend {
+  padding: 0;
+  font-weight: 500;
+}
+.birthday-parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.15fr);
+  gap: 6px;
+  margin-block: 8px;
+}
+.birthday-parts .field-dropdown-trigger {
+  padding: 8px;
+  gap: 2px;
+}
+.birthday-parts .field-dropdown-option {
+  padding: 8px 3px;
+  gap: 2px;
+  min-height: 42px;
+}
+.birthday-parts .field-dropdown-menu {
+  padding: 4px;
+}
+.birthday-parts .field-dropdown-trigger span.is-placeholder {
+  color: #aab1b3;
+}
+html[data-theme='light'] .birthday-parts .field-dropdown-trigger span.is-placeholder {
+  color: #596458;
+}
+.birthday-field small {
+  display: block;
+  line-height: 1.5;
+  font-size: 11px;
+}
+.birthday-field .kaonary-field-error {
+  margin-bottom: 7px;
+}
+.birthday-clear {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  min-height: 40px;
+  text-decoration: underline;
+  padding: 0;
+}
+.birthday-clear:focus-visible {
+  outline: 2px solid var(--control-focus);
+}
+@media (max-width: 360px) {
+  .birthday-parts .field-dropdown-trigger {
+    padding-inline: 5px;
+  }
+}

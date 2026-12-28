@@ -1,3 +1,6 @@
+import { useState, useEffect } from 'react';
+import { ageAt, eligibleAge, profileError } from '../../utils/profile';
+import { BirthdayField } from '../../components/ui/BirthdayField';
 import {
   Download,
   Upload,
@@ -11,7 +14,7 @@ import {
 import type { Profile } from '../../types/profile';
 import { Dropdown, Field } from '../../components/ui/Field';
 import { PageHeader } from '../../components/ui/PageHeader';
-import { safeNumber } from '../../utils/number';
+
 import './SettingsPage.css';
 
 const genderOptions = [
@@ -64,43 +67,42 @@ export function SettingsPage({
           <Target size={19} />
         </div>
 
-        <div className="field-grid">
-          <Field
+        <div className="field-grid profile-fields">
+          <ProfileField
+            field="name"
             label="Name"
-            value={profile.name}
-            onChange={(v) => update({ name: v.slice(0, 40) })}
+            profile={profile}
+            update={update}
             placeholder="e.g. Alex"
           />
 
           <Dropdown
             label="Gender"
-            value={profile.gender}
+            value={profile.gender ?? ''}
             onChange={(value) => update({ gender: value as Profile['gender'] })}
             options={genderOptions}
           />
 
-          <Field label="Age (optional)" value={profile.age} onChange={(v) => update({ age: v })} />
+          <BirthDate profile={profile} update={update} />
 
-          <Field
+          <ProfileField
+            field="height"
             label="Height in cm (optional)"
-            value={profile.height}
-            onChange={(v) => update({ height: v })}
+            profile={profile}
+            update={update}
           />
-
-          <Field
+          <ProfileField
+            field="weight"
             label="Current weight (kg)"
-            value={String(profile.weight)}
-            onChange={(v) => update({ weight: safeNumber(v, 1, 500) })}
-            type="number"
+            profile={profile}
+            update={update}
           />
-
-          <Field
+          <ProfileField
+            field="goalWeight"
             label="Goal weight (kg)"
-            value={String(profile.goalWeight)}
-            onChange={(v) => update({ goalWeight: safeNumber(v, 1, 500) })}
-            type="number"
+            profile={profile}
+            update={update}
           />
-
           <Dropdown
             label="Goal"
             value={profile.goal}
@@ -116,21 +118,7 @@ export function SettingsPage({
               ['Fat (g)', 'fat'],
             ] as const
           ).map(([label, key]) => (
-            <Field
-              key={key}
-              label={label}
-              value={String(profile[key])}
-              onChange={(v) =>
-                update({
-                  [key]:
-                    key === 'calories'
-                      ? Math.round(safeNumber(v, 0, 10000))
-                      : safeNumber(v, 0, 10000),
-                } as Partial<Profile>)
-              }
-              type="number"
-              allowDecimal={key !== 'calories'}
-            />
+            <ProfileField key={key} field={key} label={label} profile={profile} update={update} />
           ))}
         </div>
       </div>
@@ -207,5 +195,80 @@ export function SettingsPage({
 
       <p className="version-note">KAONARY · VERSION 1.2.0 · YOUR DATA STAYS YOURS</p>
     </>
+  );
+}
+
+function BirthDate({
+  profile,
+  update,
+}: {
+  profile: Profile;
+  update: (p: Partial<Profile>) => void;
+}) {
+  const [draft, setDraft] = useState(profile.dateOfBirth ?? '');
+  useEffect(() => setDraft(profile.dateOfBirth ?? ''), [profile.dateOfBirth]);
+  const age = profile.dateOfBirth ? ageAt(profile.dateOfBirth) : null;
+  return (
+    <div className="settings-birth">
+      <BirthdayField
+        value={draft}
+        optional
+        showIncomplete={Boolean(draft)}
+        onChange={(value) => {
+          setDraft(value);
+          if (!value) {
+            update({ dateOfBirth: undefined, age: String(age ?? profile.age) });
+            return;
+          }
+          const nextAge = eligibleAge(value);
+          if (nextAge !== null) update({ dateOfBirth: value, age: String(nextAge) });
+        }}
+      />
+
+      {age === null && (
+        <ProfileField field="age" label="Age (optional)" profile={profile} update={update} />
+      )}
+    </div>
+  );
+}
+
+function ProfileField({
+  field,
+  label,
+  profile,
+  update,
+  placeholder,
+}: {
+  field: Parameters<typeof profileError>[0];
+  label: string;
+  profile: Profile;
+  update: (patch: Partial<Profile>) => void;
+  placeholder?: string;
+}) {
+  const saved = String(profile[field]);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [touched, setTouched] = useState(false);
+  const value = draft ?? saved;
+  const error = profileError(field, value, true);
+  const text = field === 'name' || field === 'height' || field === 'age';
+  return (
+    <Field
+      label={label}
+      placeholder={placeholder}
+      type={text ? 'text' : 'number'}
+      allowDecimal={field !== 'calories'}
+      value={value}
+      error={touched ? error : undefined}
+      onBlur={() => setTouched(true)}
+      onChange={(raw) => {
+        const next = field === 'name' ? raw.slice(0, 40) : raw;
+        if (profileError(field, next, true)) {
+          setDraft(next);
+          return;
+        }
+        setDraft(null);
+        update({ [field]: text ? next : Number(next) });
+      }}
+    />
   );
 }

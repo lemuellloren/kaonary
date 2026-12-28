@@ -262,3 +262,30 @@ html[data-theme='light'] .field-dropdown-option.is-selected {
 html[data-theme='light'] .field-dropdown-option svg {
   color: #5c7e12;
 }
+
+/* Opt-in field feedback. Keep the normal focus border during correction. */
+.kaonary-field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  color: var(--status-danger);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.kaonary-field-error svg {
+  flex: none;
+  margin-top: 2px;
+}
+html[data-theme='light'] .kaonary-field-error {
+  color: color-mix(in srgb, var(--status-danger) 65%, black);
+}
+.field:has(.kaonary-field-error) {
+  align-self: start;
+}
+.field:has(.kaonary-field-error) input[aria-invalid='true']:not(:focus),
+.field-dropdown-trigger[aria-invalid='true']:not(:focus) {
+  border-color: var(--status-danger);
+  border-color: color-mix(in srgb, var(--status-danger) 80%, transparent);
+}

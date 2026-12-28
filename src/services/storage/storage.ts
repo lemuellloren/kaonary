@@ -1,3 +1,4 @@
+import { ageAt } from '../../utils/profile';
 import { emptyLibrary, normalizeLibrary } from './libraryStorage';
 import type { AppState, MealPreset, WaterEntry } from '../../types/app';
 import type { Food, Meal } from '../../types/food';
@@ -54,8 +55,11 @@ const normalizeProfile = (value: unknown): Profile => {
   return {
     name: typeof input.name === 'string' ? input.name.trim().slice(0, 40) : defaults.profile.name,
 
-    gender: input.gender === 'Female' ? 'Female' : 'Male',
+    gender: input.gender === 'Female' || input.gender === 'Male' ? input.gender : undefined,
 
+    ...(typeof input.dateOfBirth === 'string' && ageAt(input.dateOfBirth) !== null
+      ? { dateOfBirth: input.dateOfBirth }
+      : {}),
     age:
       typeof input.age === 'string' || typeof input.age === 'number'
         ? String(input.age).slice(0, 3)
@@ -63,7 +67,9 @@ const normalizeProfile = (value: unknown): Profile => {
 
     height:
       typeof input.height === 'string' || typeof input.height === 'number'
-        ? String(input.height).slice(0, 5)
+        ? Number.isFinite(Number(input.height))
+          ? String(input.height).trim()
+          : ''
         : '',
 
     weight: safeNumber(numericInput(input.weight, defaults.profile.weight), 1, 500),

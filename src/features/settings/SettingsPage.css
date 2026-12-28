@@ -123,3 +123,15 @@ html[data-theme='light'] .theme-options button.chosen svg {
     padding: 16px;
   }
 }
+
+.settings-birth {
+  display: grid;
+  grid-column: 1/-1;
+  gap: 10px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.settings-section .profile-fields {
+  align-items: start;
+}

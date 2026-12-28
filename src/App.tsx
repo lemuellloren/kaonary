@@ -1,3 +1,4 @@
+import { karyAddress } from './utils/karyMessages';
 import { dashboardMessage, diaryMessage, greeting, waterMessage } from './utils/karyMessages';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
@@ -642,6 +643,7 @@ function App() {
                 onShare={() => {
                   const { calories, protein, carbs, fat } = data.profile;
                   setShareSnapshot({
+                    address: karyAddress(data.profile.gender),
                     date,
                     totals,
                     targets: { calories, protein, carbs, fat },
@@ -939,7 +941,12 @@ function App() {
         />
       )}
 
-      {celebration && <CelebrationModal onClose={() => setCelebration(false)} />}
+      {celebration && (
+        <CelebrationModal
+          address={karyAddress(data.profile.gender)}
+          onClose={() => setCelebration(false)}
+        />
+      )}
 
       {modal && (
         <FoodModal

@@ -5,6 +5,7 @@ import { fmt, fmtDecimal } from '../../../utils/number';
 
 type Nutrition = Pick<Food, 'calories' | 'protein' | 'carbs' | 'fat'>;
 export type NutritionSnapshot = {
+  address: string;
   date: string;
   totals: Nutrition;
   targets: Nutrition;
@@ -108,7 +109,7 @@ export async function nutritionImage(
   text('KAONARY', logo?.naturalWidth ? 148 : 72, top + 30, 39, white, 420, 800);
   text('DAILY NUTRITION REPORT', 72, top + (story ? 116 : 103), 26, lime, 560, 700);
   text(
-    exact ? 'You crushed it, bro!' : over ? 'Stay consistent, bro!' : 'Keep fueling, bro!',
+    (exact ? 'You crushed it' : over ? 'Stay consistent' : 'Keep fueling') + snapshot.address + '!',
     72,
     top + (story ? 190 : 168),
     58,

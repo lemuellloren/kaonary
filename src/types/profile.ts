@@ -3,8 +3,9 @@ export type ActivityLevel =
 
 export type Profile = {
   name: string;
-  gender: 'Male' | 'Female';
+  gender?: 'Male' | 'Female';
   age: string;
+  dateOfBirth?: string;
   height: string;
   weight: number;
   goalWeight: number;

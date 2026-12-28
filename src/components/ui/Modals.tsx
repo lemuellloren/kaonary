@@ -51,7 +51,7 @@ export function ConfirmModal({
   );
 }
 
-export function CelebrationModal({ onClose }: { onClose: () => void }) {
+export function CelebrationModal({ address, onClose }: { address: string; onClose: () => void }) {
   return (
     <div
       className="modal-backdrop celebration-backdrop"
@@ -72,7 +72,7 @@ export function CelebrationModal({ onClose }: { onClose: () => void }) {
 
         <p className="eyebrow">DAILY GOAL ACHIEVED</p>
 
-        <h2 id="celebration-title">You crushed it, bro!</h2>
+        <h2 id="celebration-title">You crushed it{address}!</h2>
 
         <p id="celebration-message">
           You reached your calorie goal for today. Keep building those consistent habits.

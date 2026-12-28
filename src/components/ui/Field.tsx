@@ -1,8 +1,19 @@
 import './Field.css';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, CircleAlert } from 'lucide-react';
+
+export function FieldError({ id, message }: { id: string; message: string }) {
+  return (
+    <span className="kaonary-field-error" id={id} role="alert">
+      <CircleAlert size={14} aria-hidden="true" />
+      <span>{message}</span>
+    </span>
+  );
+}
 
 export function Field({
+  error,
+  onBlur,
   label,
   value,
   onChange,
@@ -16,7 +27,10 @@ export function Field({
   placeholder?: string;
   type?: string;
   allowDecimal?: boolean;
+  error?: string;
+  onBlur?: () => void;
 }) {
+  const id = useId();
   const isNumeric = type === 'number';
   const displayValue =
     isNumeric && !allowDecimal && value !== '' && Number.isFinite(Number(value))
@@ -34,8 +48,11 @@ export function Field({
 
   return (
     <label className="field">
-      <span>{label}</span>
+      <span id={id}>{label}</span>
       <input
+        aria-labelledby={error ? id : undefined}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? id + '-error' : undefined}
         type={isNumeric ? 'text' : type}
         inputMode={isNumeric ? (allowDecimal ? 'decimal' : 'numeric') : undefined}
         value={isNumeric ? draft : value}
@@ -55,6 +72,7 @@ export function Field({
           onChange(next);
         }}
         onBlur={() => {
+          onBlur?.();
           if (!isNumeric) return;
 
           setIsEditing(false);
@@ -71,6 +89,7 @@ export function Field({
           }
         }}
       />
+      {error && <FieldError id={id + '-error'} message={error} />}
     </label>
   );
 }
@@ -81,6 +100,7 @@ type DropdownOption = {
 };
 
 export function Dropdown({
+  errorId,
   label,
   value,
   onChange,
@@ -91,6 +111,7 @@ export function Dropdown({
   value: string;
   onChange: (value: string) => void;
   options: DropdownOption[];
+  errorId?: string;
   placeholder?: string;
 }) {
   const [active, setActive] = useState<number | null>(null);
@@ -218,6 +239,8 @@ export function Dropdown({
           ref={trigger}
           type="button"
           role="combobox"
+          aria-invalid={errorId ? true : undefined}
+          aria-describedby={errorId}
           className="field-dropdown-trigger"
           aria-label={label}
           aria-expanded={open}

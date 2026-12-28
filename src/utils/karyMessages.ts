@@ -149,3 +149,7 @@ export function progressMessage(
     '.'
   );
 }
+
+export function karyAddress(gender?: string) {
+  return gender === 'Male' ? ', bro' : gender === 'Female' ? ', sis' : '';
+}
