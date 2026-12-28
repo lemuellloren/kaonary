@@ -1,3 +1,4 @@
+import { KaryCompanion } from './KaryCompanion';
 import type { ReactNode } from 'react';
 import './PageHeader.css';
 
@@ -32,16 +33,23 @@ type PageHeaderProps = {
 export function PageHeader({ page, eyebrow, title, message, children }: PageHeaderProps) {
   return (
     <div className="kary-page-header">
-      <div className="kary-banner">
-        <div className="kary-banner-content">
+      {page === 'onboarding' || page === 'onboarding-success' ? (
+        <div className="kary-banner">
+          <div className="kary-banner-content">
+            <p className="eyebrow">{eyebrow}</p>
+            <h1>{title}</h1>
+            <p className="muted">{message}</p>
+          </div>
+
+          <img className="kary-banner-image" src={karyImages[page]} alt="" draggable={false} />
+        </div>
+      ) : (
+        <div className="kary-heading">
           <p className="eyebrow">{eyebrow}</p>
           <h1>{title}</h1>
-          <p className="muted">{message}</p>
+          <KaryCompanion artwork={karyImages[page]} message={message} />
         </div>
-
-        <img className="kary-banner-image" src={karyImages[page]} alt="" draggable={false} />
-      </div>
-
+      )}{' '}
       {children && <div className="kary-header-actions">{children}</div>}
     </div>
   );

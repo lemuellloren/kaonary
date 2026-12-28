@@ -1,3 +1,4 @@
+import { libraryMessage } from '../../utils/karyMessages';
 import { type LogServing, type DiaryDestination } from './diaryLoggingUtils';
 import { ServingCalculatorModal } from './ServingCalculatorModal';
 import { KaryToast } from '../../components/ui/KaryToast';
@@ -361,7 +362,11 @@ export function LibraryPage({ selectedDate, onLog, library, locked, commit }: Pr
             Food <em>library.</em>
           </>
         }
-        message="Know your fuel, bro!"
+        message={libraryMessage(
+          library,
+          favorites ? 'favorites' : active === 1 ? 'restaurants' : 'foods',
+          selected ? total : undefined,
+        )}
       />
       <section className="food-library" aria-label="Food library">
         <LibraryFilters

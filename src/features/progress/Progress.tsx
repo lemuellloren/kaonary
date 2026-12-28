@@ -1,3 +1,4 @@
+import { progressMessage } from '../../utils/karyMessages';
 import './Progress.css';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BarChart3, ChevronLeft, ChevronRight, Target, Weight } from 'lucide-react';
@@ -48,7 +49,7 @@ export function Progress({
             Your <em>progress.</em>
           </>
         }
-        message="Consistency builds strength."
+        message={progressMessage(summary, summary.days[summary.days.length - 1].key < today())}
       />
 
       <StatsPanel

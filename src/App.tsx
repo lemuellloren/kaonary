@@ -1,3 +1,4 @@
+import { dashboardMessage, diaryMessage, greeting, waterMessage } from './utils/karyMessages';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
@@ -123,6 +124,8 @@ function App() {
 
   const dayFoods = data.foods.filter((f) => f.date === date);
   const dayWaterEntries = data.waterIntakes.filter((entry) => entry.date === date);
+  const waterTotal = dayWaterEntries.reduce((sum, entry) => sum + entry.amount, 0);
+  const historical = date < today();
 
   const totals = dayFoods.reduce(
     (a, f) => ({
@@ -609,11 +612,18 @@ function App() {
                 eyebrow="YOUR DAILY CHECK-IN"
                 title={
                   <>
-                    Good day, {data.profile.name.trim().split(' ')[0] || 'there'}.{' '}
-                    <em>Let's fuel up.</em>
+                    {greeting(new Date().getHours())},{' '}
+                    <em>{data.profile.name.trim().split(/\s+/)[0] || 'there'}!</em>
                   </>
                 }
-                message="Let's get stronger, bro!"
+                message={dashboardMessage({
+                  historical,
+                  entries: dayFoods.length,
+                  calories: totals.calories,
+                  target: data.profile.calories,
+                  water: waterTotal,
+                  waterGoal: data.waterGoal,
+                })}
               >
                 <DateNav
                   date={date}
@@ -635,7 +645,7 @@ function App() {
                     date,
                     totals,
                     targets: { calories, protein, carbs, fat },
-                    water: dayWaterEntries.reduce((sum, entry) => sum + entry.amount, 0),
+                    water: waterTotal,
                     waterGoal: data.waterGoal,
                   });
                 }}
@@ -705,7 +715,7 @@ function App() {
                   Food <em>diary.</em>
                 </>
               }
-              message="Fuel your gains."
+              message={diaryMessage(dayFoods, historical)}
             >
               <DateNav
                 date={date}
@@ -809,7 +819,7 @@ function App() {
                   Water <em>tracker.</em>
                 </>
               }
-              message="Stay hydrated, bro!"
+              message={waterMessage(waterTotal, data.waterGoal, historical)}
             >
               <DateNav
                 date={date}

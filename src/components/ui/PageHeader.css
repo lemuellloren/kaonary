@@ -29,14 +29,14 @@
 }
 
 /* Keep header typography independent of the onboarding page's h1 rules. */
-.kary-page-header .kary-banner-content h1 {
+.kary-page-header :is(.kary-banner-content, .kary-heading) h1 {
   font-size: 24px;
   font-weight: 700;
   line-height: 1.2;
   margin: 5px 0;
 }
 
-.kary-page-header .kary-banner-content h1 em {
+.kary-page-header :is(.kary-banner-content, .kary-heading) h1 em {
   display: block;
   color: var(--brand-lime);
   font-style: normal;
@@ -74,7 +74,7 @@ html[data-theme='light'] .kary-banner {
   color: var(--brand-lime-ink);
 }
 
-html[data-theme='light'] .kary-page-header .kary-banner-content h1 em {
+html[data-theme='light'] .kary-page-header :is(.kary-banner-content, .kary-heading) h1 em {
   color: #52751b;
 }
 
@@ -98,7 +98,7 @@ html[data-theme='light'] .kary-page-header .kary-banner-content .muted {
     max-width: 52%;
   }
 
-  .kary-page-header .kary-banner-content h1 {
+  .kary-page-header :is(.kary-banner-content, .kary-heading) h1 {
     font-size: 20px;
   }
 
@@ -115,4 +115,15 @@ html[data-theme='light'] .kary-page-header .kary-banner-content .muted {
   .kary-header-actions {
     justify-content: center;
   }
+}
+
+.kary-heading {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.kary-page-header .kary-heading h1 {
+  margin: 4px 0 8px;
+}
+.kary-page-header .kary-heading h1 em {
+  display: inline;
 }

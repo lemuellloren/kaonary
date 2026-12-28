@@ -1,0 +1,103 @@
+.kary-companion {
+  --speech-bg: var(--tracking-surface, #1d1d1d);
+  --speech-border: var(--tracking-border, #303030);
+  --speech-label: var(--brand-lime);
+  border: 1px solid #343d25;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #191e14, #28351a);
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 84px;
+  padding: 0 10px 0 0;
+}
+/* Redistribute existing heading space to clear the taller artwork. */
+.kary-heading > .eyebrow {
+  position: relative;
+  bottom: 4px;
+}
+.kary-heading > h1 {
+  position: relative;
+  bottom: 10px;
+}
+.kary-companion img {
+  /* Keep the grid contribution at 82px, including the transparent bottom edge. */
+  width: auto;
+  max-width: none;
+  height: 104px;
+  margin-block: -18px -4px;
+  position: relative;
+  right: 5px;
+  justify-self: center;
+  object-fit: contain;
+  object-position: bottom center;
+  align-self: end;
+  pointer-events: none;
+  user-select: none;
+}
+.kary-speech {
+  position: relative;
+  min-width: 0;
+  margin: 6px 0;
+  padding: 7px 11px;
+  border: 1px solid var(--speech-border);
+  border-radius: 13px;
+  background: var(--speech-bg);
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.kary-speech::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -5px;
+  width: 8px;
+  height: 8px;
+  transform: translateY(-50%) rotate(45deg);
+  background: var(--speech-bg);
+  border: solid var(--speech-border);
+  border-width: 0 0 1px 1px;
+}
+.kary-speech strong {
+  display: block;
+  color: var(--speech-label);
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+.kary-speech p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+html[data-theme='light'] .kary-companion {
+  background: linear-gradient(110deg, #f5f9eb, #e6f4ce);
+  border-color: #dce8cb;
+}
+html[data-theme='light'] .kary-speech {
+  --speech-bg: var(--tracking-surface, #fff);
+  --speech-border: var(--tracking-border, #e1e5dc);
+  --speech-label: #52751b;
+  color: var(--brand-lime-ink);
+}
+@media (min-width: 641px) {
+  .kary-companion {
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 14px;
+    padding-inline: 10px 16px;
+  }
+  .kary-companion img {
+    height: 120px;
+    margin-block: -19px -5px;
+    right: 4px;
+  }
+  .kary-speech {
+    justify-self: start;
+    padding: 10px 16px;
+  }
+  .kary-speech p {
+    font-size: 14px;
+  }
+}
