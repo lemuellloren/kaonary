@@ -1,0 +1,72 @@
+.serving-calculator[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.serving-calculator #serving-description h3 {
+  font-size: 15px;
+}
+.serving-calculator #serving-description p,
+.serving-calculator .serving-warning {
+  color: var(--library-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 3px;
+}
+.serving-stepper,
+.serving-portions {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+.serving-calculator .serving-stepper input {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+.serving-portions {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.serving-control {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--library-muted);
+  border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0;
+}
+.serving-portions .serving-control[aria-pressed='true'] {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  border-color: currentColor;
+  color: inherit;
+}
+.serving-control:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.serving-results {
+  padding: 14px;
+  background: color-mix(in srgb, var(--library-muted) 7%, transparent);
+  border-radius: 12px;
+}
+.serving-calculator .serving-results h3.eyebrow {
+  font-size: 10px;
+  color: var(--library-muted);
+  margin: 0;
+}
+.serving-results .personal-energy {
+  margin: 6px 0 10px;
+}
+.serving-results .personal-energy strong {
+  min-width: 0;
+  font-size: 25px;
+}
+.serving-calculator .serving-warning {
+  border-left: 2px solid var(--nutrition-calories);
+  padding-left: 10px;
+}

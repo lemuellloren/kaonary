@@ -1,3 +1,4 @@
+import { ServingCalculatorModal } from './ServingCalculatorModal';
 import { KaryToast } from '../../components/ui/KaryToast';
 import { FavoriteButton } from './FavoriteButton';
 import { LibraryFilters } from './LibraryFilters';
@@ -89,6 +90,22 @@ function ConfirmRemoval({
 
 type Props = { library: FoodLibrary; locked: boolean; commit: CommitLibrary };
 export function LibraryPage({ library, locked, commit }: Props) {
+  const [calculatorFoodId, setCalculatorFoodId] = useState<string | null>(null);
+  const calculatorTrigger = useRef<HTMLButtonElement | null>(null);
+  const calculatorFood = calculatorFoodId
+    ? library.foods.find((food) => food.id === calculatorFoodId)
+    : undefined;
+  const openCalculator = useCallback((id: string, trigger: HTMLButtonElement) => {
+    calculatorTrigger.current = trigger;
+    setCalculatorFoodId(id);
+  }, []);
+  useLayoutEffect(() => {
+    if (calculatorFood || !calculatorTrigger.current) return;
+    const trigger = calculatorTrigger.current;
+    calculatorTrigger.current = null;
+    setCalculatorFoodId(null);
+    (trigger.isConnected ? trigger : records.current)?.focus({ preventScroll: true });
+  }, [calculatorFood]);
   const [editor, setEditor] = useState<Editor | null>(null);
   const [deleting, setDeleting] = useState<LibraryFood | null>(null);
   const [problem, setProblem] = useState('');
@@ -280,6 +297,7 @@ export function LibraryPage({ library, locked, commit }: Props) {
         food={food}
         restaurantName={food.restaurantId ? names.get(food.restaurantId) : undefined}
         locked={locked}
+        onCalculate={openCalculator}
         onFavorite={toggle}
         onAction={onAction}
       />
@@ -508,6 +526,17 @@ export function LibraryPage({ library, locked, commit }: Props) {
         </div>
       </section>
       {warning && <KaryToast message={warning} onClose={() => setWarning('')} />}
+
+      {calculatorFood && (
+        <ServingCalculatorModal
+          key={calculatorFood.id}
+          food={calculatorFood}
+          restaurantName={
+            calculatorFood.restaurantId ? names.get(calculatorFood.restaurantId) : undefined
+          }
+          onClose={() => setCalculatorFoodId(null)}
+        />
+      )}
       {restaurantEditor !== undefined && (
         <RestaurantModal
           library={library}

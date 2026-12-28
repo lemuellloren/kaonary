@@ -24,6 +24,7 @@ type Props = {
   food: LibraryFood;
   restaurantName?: string;
   locked: boolean;
+  onCalculate: (id: string, trigger: HTMLButtonElement) => void;
   onFavorite: (id: string) => void;
   onAction: (food: LibraryFood, action: FoodAction) => void;
 };
@@ -33,6 +34,7 @@ export const LibraryFoodCard = memo(function LibraryFoodCard({
   restaurantName,
   locked,
   onFavorite,
+  onCalculate,
   onAction,
 }: Props) {
   const Source = icons[food.source];
@@ -72,14 +74,19 @@ export const LibraryFoodCard = memo(function LibraryFoodCard({
           {sources[food.source].label}
         </span>
       </div>
-      <dl>
-        {macros.map((key) => (
-          <div key={key} className={'personal-' + key}>
-            <dt>{key}</dt>
-            <dd>{fmtDecimal(food[key])} g</dd>
-          </div>
-        ))}
-      </dl>
+      <MacroValues values={food} />
+      <button
+        type="button"
+        className="adjust-serving"
+        aria-haspopup="dialog"
+        aria-label={
+          'Adjust serving for ' + food.name + (restaurantName ? ' at ' + restaurantName : '')
+        }
+        onClick={(event) => onCalculate(food.id, event.currentTarget)}
+      >
+        <Calculator size={15} aria-hidden="true" />
+        Adjust serving
+      </button>
     </article>
   );
 });
@@ -217,5 +224,22 @@ export function LibraryMenu(props: MenuProps) {
         </div>
       )}
     </div>
+  );
+}
+
+export function MacroValues({
+  values,
+}: {
+  values: Pick<LibraryFood, 'protein' | 'carbs' | 'fat'> | null;
+}) {
+  return (
+    <dl>
+      {macros.map((key) => (
+        <div key={key} className={'personal-' + key}>
+          <dt>{key}</dt>
+          <dd>{values ? fmtDecimal(values[key]) : '—'} g</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
