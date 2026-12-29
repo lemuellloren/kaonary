@@ -1,6 +1,6 @@
 import { karyAddress } from './utils/karyMessages';
 import { dashboardMessage, diaryMessage, greeting, waterMessage } from './utils/karyMessages';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -23,7 +23,8 @@ import type { Profile } from './types/profile';
 import { normalizeLibrary } from './services/storage/libraryStorage';
 import type { CommitLibrary } from './features/library/libraryFoodUtils';
 import { prepareDiaryEntry, type LogServing } from './features/library/diaryLoggingUtils';
-import { LibraryPage } from './features/library/LibraryPage';
+import { FeatureBoundary } from './components/ui/FeatureBoundary';
+import './components/ui/PeriodToggle.css';
 import {
   defaults,
   readState,
@@ -45,18 +46,29 @@ import {
   RecentFoods,
 } from './features/dashboard/components/DashboardParts';
 import { FoodModal } from './features/food/FoodModal';
-import { Progress } from './features/progress/Progress';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { ConfirmModal, CelebrationModal } from './components/ui/Modals';
 import { MealPresets } from './features/meals/MealPresets';
 import { WaterTracker } from './features/water/WaterTracker';
 import { WaterSummary } from './features/dashboard/components/WaterSummary';
 
-import { ShareNutritionModal } from './features/dashboard/components/ShareNutritionModal';
 import type { NutritionSnapshot } from './features/dashboard/components/nutritionImage';
 import { TargetModal } from './features/dashboard/components/TargetModal';
 
 import './App.css';
+
+const LibraryPage = lazy(() =>
+  import('./features/library/LibraryPage').then((m) => ({ default: m.LibraryPage })),
+);
+
+const Progress = lazy(() =>
+  import('./features/progress/Progress').then((m) => ({ default: m.Progress })),
+);
+const ShareNutritionModal = lazy(() =>
+  import('./features/dashboard/components/ShareNutritionModal').then((m) => ({
+    default: m.ShareNutritionModal,
+  })),
+);
 
 const targetsSaved = 'Nutrition targets updated successfully.';
 
@@ -90,6 +102,9 @@ function App() {
   } | null>(null);
 
   const [shareSnapshot, setShareSnapshot] = useState<NutritionSnapshot | null>(null);
+  useEffect(() => {
+    if (tab !== 'home') setShareSnapshot(null);
+  }, [tab]);
   const [editingTargets, setEditingTargets] = useState(false);
   const [celebration, setCelebration] = useState(false);
 
@@ -641,6 +656,7 @@ function App() {
                 targets={data.profile}
                 onEditTargets={() => setEditingTargets(true)}
                 onShare={() => {
+                  if (shareSnapshot) return;
                   const { calories, protein, carbs, fat } = data.profile;
                   setShareSnapshot({
                     address: karyAddress(data.profile.gender),
@@ -802,13 +818,15 @@ function App() {
         )}
 
         {tab === 'library' && (
-          <LibraryPage
-            selectedDate={date}
-            onLog={logServing}
-            library={data.library}
-            locked={!!recovery}
-            commit={commitLibrary}
-          />
+          <FeatureBoundary name="Food library" onDismiss={() => setTab('home')}>
+            <LibraryPage
+              selectedDate={date}
+              onLog={logServing}
+              library={data.library}
+              locked={!!recovery}
+              commit={commitLibrary}
+            />
+          </FeatureBoundary>
         )}
 
         {tab === 'water' && (
@@ -842,7 +860,11 @@ function App() {
           </>
         )}
 
-        {tab === 'progress' && <Progress data={data} setData={setData} />}
+        {tab === 'progress' && (
+          <FeatureBoundary name="Progress" onDismiss={() => setTab('home')}>
+            <Progress data={data} setData={setData} />
+          </FeatureBoundary>
+        )}
 
         {tab === 'settings' && (
           <SettingsPage
@@ -925,8 +947,10 @@ function App() {
         />
       )}
 
-      {shareSnapshot && (
-        <ShareNutritionModal snapshot={shareSnapshot} onClose={() => setShareSnapshot(null)} />
+      {tab === 'home' && shareSnapshot && (
+        <FeatureBoundary name="Share nutrition" modal onDismiss={() => setShareSnapshot(null)}>
+          <ShareNutritionModal snapshot={shareSnapshot} onClose={() => setShareSnapshot(null)} />
+        </FeatureBoundary>
       )}
 
       {editingTargets && (
