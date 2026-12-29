@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import './PageHeader.css';
 
 import dashboard from '../../assets/kary/dashboard.webp';
-import library from '../../assets/kary/library.webp?inline';
+import library from '../../assets/kary/library.webp';
 import diary from '../../assets/kary/diary.webp';
 import water from '../../assets/kary/water.webp';
 import progress from '../../assets/kary/progress.webp';

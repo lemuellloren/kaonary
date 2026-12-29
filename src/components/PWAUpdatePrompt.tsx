@@ -15,6 +15,8 @@ export function PWAUpdatePrompt() {
     let installingWorker: ServiceWorker | null = null;
 
     const handleControllerChange = () => {
+      // Another tab may have activated the waiting worker. Keep this tab's state.
+      setWaitingWorker(null);
       if (updateRequested.current) {
         window.location.reload();
       }
@@ -45,6 +47,7 @@ export function PWAUpdatePrompt() {
         registration = await navigator.serviceWorker.register('/sw.js');
 
         registration.addEventListener('updatefound', handleUpdateFound);
+        if (registration.installing) handleUpdateFound();
 
         checkForUpdate();
 

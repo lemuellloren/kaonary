@@ -1,5 +1,5 @@
-import dashboard from '../../../assets/kary/dashboard.webp?inline';
-import reached from '../../../assets/kary/share-reached.webp?inline';
+import dashboard from '../../../assets/kary/dashboard.webp';
+import reached from '../../../assets/kary/share-reached.webp';
 import type { Food } from '../../../types/food';
 import { fmt, fmtDecimal } from '../../../utils/number';
 
