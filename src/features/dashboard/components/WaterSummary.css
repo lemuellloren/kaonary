@@ -32,20 +32,6 @@
   line-height: 1.15;
 }
 
-.hydration-drops {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  justify-items: center;
-  gap: 2%;
-}
-
-.hydration-drops svg {
-  width: 100%;
-  max-width: 16px;
-  height: auto;
-}
-
 .hydration-status {
   align-items: center;
   justify-content: space-between;

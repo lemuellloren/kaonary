@@ -252,17 +252,19 @@ export async function nutritionImage(
     'right',
   );
   text(fmt(water) + ' / ' + fmt(waterGoal) + ' mL', 106, hydrationY + 132, 35, white, 404, 700);
-  const drop = new Path2D('M12 0C10 5 0 13 0 20a12 12 0 0 0 24 0C24 13 14 5 12 0Z');
+  const capsuleHeight = 70;
   for (let i = 0; i < 8; i++) {
+    const x = 538 + i * 56;
+    const y = hydrationY + 95;
+    const fill = capsuleHeight * clamp(hydration * 8 - i);
     ctx.save();
-    ctx.translate(539 + i * 56, hydrationY + 101);
-    ctx.scale(1.8, 1.8);
+    ctx.beginPath();
+    ctx.roundRect(x, y, 44, capsuleHeight, 22);
     ctx.fillStyle = track;
-    ctx.fill(drop);
-    ctx.clip(drop);
+    ctx.fill();
+    ctx.clip();
     ctx.fillStyle = hydrationColor;
-    const height = 32 * clamp(hydration * 8 - i);
-    ctx.fillRect(0, 32 - height, 24, height);
+    ctx.fillRect(x, y + capsuleHeight - fill, 44, fill);
     ctx.restore();
   }
   const footer = story ? 1625 : 1262;

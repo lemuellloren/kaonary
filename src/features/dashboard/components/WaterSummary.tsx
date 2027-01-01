@@ -1,10 +1,8 @@
 import { ArrowRight, Droplets, Plus, Undo2 } from 'lucide-react';
 import type { WaterEntry } from '../../../types/app';
 import { fmt, fmtDecimal } from '../../../utils/number';
+import { WaterCapsules } from '../../water/WaterCapsules';
 import './WaterSummary.css';
-
-const dropletCount = 8;
-const dropletPath = 'M12 0C10 5 0 13 0 20a12 12 0 0 0 24 0C24 13 14 5 12 0Z';
 
 type Props = {
   goal: number;
@@ -18,7 +16,6 @@ export function WaterSummary({ goal, entries, onAdd, onUndo, onOpen }: Props) {
   const total = entries.reduce((sum, entry) => sum + entry.amount, 0);
   const ratio = goal > 0 ? total / goal : 0;
   const percentage = fmtDecimal(ratio * 100);
-  const filled = Math.min(1, ratio) * dropletCount;
   const remaining = Math.max(0, goal - total);
 
   return (
@@ -39,21 +36,7 @@ export function WaterSummary({ goal, entries, onAdd, onUndo, onOpen }: Props) {
           <strong>{fmt(total)} mL</strong>
           <span>/ {fmt(goal)} mL</span>
         </div>
-        <div className="hydration-drops" aria-hidden="true">
-          {Array.from({ length: dropletCount }, (_, index) => {
-            const fill = Math.min(1, Math.max(0, filled - index));
-            return (
-              <svg key={index} viewBox="0 0 24 32" aria-hidden="true">
-                <path d={dropletPath} fill="var(--tracking-track)" />
-                <path
-                  d={dropletPath}
-                  fill="var(--tracking-accent)"
-                  style={{ clipPath: `inset(${(1 - fill) * 100}% 0 0)` }}
-                />
-              </svg>
-            );
-          })}
-        </div>
+        <WaterCapsules ratio={ratio} />
       </div>
 
       <div className="hydration-status">

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Droplets, Plus, Settings2, Trash2 } from 'lucide-react';
 import type { WaterEntry } from '../../types/app';
-import { fmt } from '../../utils/number';
+import { fmt, fmtDecimal } from '../../utils/number';
+import { WaterCapsules } from './WaterCapsules';
 import './water.css';
 
 type Props = {
@@ -25,7 +26,8 @@ export function WaterTracker({ date, goal, entries, onAdd, onDelete, onGoalChang
   }, [goal]);
 
   const total = entries.reduce((sum, entry) => sum + entry.amount, 0);
-  const progress = Math.min(100, Math.round((total / Math.max(1, goal)) * 100));
+  const ratio = goal > 0 ? total / goal : 0;
+  const percentage = fmtDecimal(ratio * 100);
   const remaining = Math.max(0, goal - total);
 
   const handleAdd = (value: number) => {
@@ -70,18 +72,18 @@ export function WaterTracker({ date, goal, entries, onAdd, onDelete, onGoalChang
             <p className="muted">of {fmt(goal)} mL daily goal</p>
           </div>
 
-          <strong className="water-percentage">{progress}%</strong>
+          <strong className="water-percentage">{percentage}%</strong>
         </div>
 
         <div
-          className="bar water-bar"
           role="progressbar"
-          aria-valuenow={progress}
+          aria-valuenow={Math.min(100, ratio * 100)}
+          aria-valuetext={`${fmt(total)} mL of ${fmt(goal)} mL (${percentage}%)`}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label="Daily water intake progress"
         >
-          <i style={{ width: `${progress}%` }} />
+          <WaterCapsules ratio={ratio} />
         </div>
 
         <div className="water-progress-footer">

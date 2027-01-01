@@ -66,20 +66,27 @@
   line-height: 1;
 }
 
-.water-progress-card .water-bar {
-  height: 7px;
-  margin: 0;
-  background: var(--progress-track);
-  border-radius: 20px;
-  overflow: hidden;
+.water-capsules {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 2%;
 }
 
-.water-progress-card .water-bar i {
-  display: block;
-  height: 100%;
-  background: var(--water-accent);
-  border-radius: inherit;
-  transition: width 0.3s ease;
+.water-capsules > span {
+  display: flex;
+  align-items: flex-end;
+  width: min(100%, 24px);
+  height: 38px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--progress-track);
+}
+
+.water-capsules i {
+  width: 100%;
+  background: var(--hydration-accent);
 }
 
 .water-progress-footer {
