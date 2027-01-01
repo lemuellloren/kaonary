@@ -1,14 +1,62 @@
-/* Fixed brand and feature colors. Theme-dependent surfaces are separate. */
+/* Brand and the always-dark nutrition export stay independent of the active theme. */
 :root {
   --brand-lime: #d5ff5f;
   --brand-lime-hover: #e2ff8e;
   --brand-lime-ink: #17200b;
-  --nutrition-calories: #facc15;
-  --nutrition-protein: #60a5fa;
-  --nutrition-carbs: #f59e0b;
-  --nutrition-fat: #f472b6;
-  --hydration-blue: #55b9f5;
-  --hydration-blue-light: #2586c5;
-  --status-danger: #ef6666;
-  --status-success: #22c55e;
+  --export-nutrition-calories: var(--brand-lime);
+  --export-nutrition-protein: #b6d875;
+  --export-nutrition-carbs: #9eba60;
+  --export-nutrition-fat: #819a48;
+  --export-hydration-accent: #a3d95b;
+  --export-status-success: #57cd89;
+  --export-status-danger: #ef6666;
+  --export-text-primary: #f7f8f5;
+  --export-text-secondary: #aab2a7;
+  --export-canvas: #101010;
+  --export-surface-card: #1b1b1b;
+  --export-surface-elevated: #252525;
+  --export-border-subtle: #303030;
+  --export-progress-track: #363934;
+
+  --nutrition-calories: var(--export-nutrition-calories);
+  --nutrition-protein: var(--export-nutrition-protein);
+  --nutrition-carbs: var(--export-nutrition-carbs);
+  --nutrition-fat: var(--export-nutrition-fat);
+  --hydration-accent: var(--export-hydration-accent);
+  --status-success: var(--export-status-success);
+  --status-danger: var(--export-status-danger);
+  --status-empty: #929d90;
+  --text-primary: var(--export-text-primary);
+  --text-secondary: var(--export-text-secondary);
+  --canvas: var(--export-canvas);
+  --surface-card: var(--export-surface-card);
+  --surface-elevated: var(--export-surface-elevated);
+  --surface-accent: #24291c;
+  --border-subtle: var(--export-border-subtle);
+  --border-control: #879580;
+  --progress-track: var(--export-progress-track);
+  --focus-ring: var(--brand-lime);
+  --card-radius: 16px;
+  --tile-radius: 10px;
+}
+
+html[data-theme='light'] {
+  --nutrition-calories: #587710;
+  --nutrition-protein: #38621e;
+  --nutrition-carbs: #526f15;
+  --nutrition-fat: #626a23;
+  --hydration-accent: #2c7235;
+  --status-success: #075830;
+  --status-danger: #b32c34;
+  --status-empty: #647062;
+  --text-primary: #171a14;
+  --text-secondary: #596458;
+  --canvas: #f4f6f0;
+  --surface-card: #fff;
+  --surface-elevated: #f7f8f4;
+  --surface-accent: #edf3dc;
+  --border-subtle: #e1e5dc;
+  --border-control: #708064;
+  --progress-track: #e2e7dd;
+  --focus-ring: var(--nutrition-calories);
 }

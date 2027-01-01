@@ -1,11 +1,9 @@
 /* Shared tracking overview and dashboard food rows */
 .tracking-summary.card {
   --tracking-accent: var(--nutrition-calories);
-  --tracking-surface: #1d1d1d;
-  --tracking-tile: #171717;
-  --tracking-border: #303030;
-  --tracking-track: #393b32;
-  --tracking-muted: #a0a8aa;
+  --tracking-track: var(--progress-track);
+  --tracking-muted: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -45,12 +43,8 @@
 }
 
 .nutrition-actions button:focus-visible {
-  outline: 2px solid var(--brand-lime);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-}
-
-html[data-theme='light'] .nutrition-actions button:focus-visible {
-  outline-color: #587710;
 }
 
 @property --kaonary-gauge-fill {
@@ -133,10 +127,11 @@ html[data-theme='light'] .nutrition-actions button:focus-visible {
 .tracking-metrics > div {
   display: grid;
   gap: 4px;
-  padding: 9px 10px;
-  border: 1px solid var(--tracking-border);
-  border-radius: 10px;
-  background: var(--tracking-tile);
+  padding-inline: 12px;
+}
+
+.tracking-metrics > div + div {
+  border-left: 1px solid var(--border-subtle);
 }
 
 .tracking-metrics dt {
@@ -155,11 +150,13 @@ html[data-theme='light'] .nutrition-actions button:focus-visible {
 
 .tracking-metrics dd small {
   color: var(--tracking-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 400;
 }
 
 .nutrition-macros {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 12px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
@@ -170,10 +167,7 @@ html[data-theme='light'] .nutrition-actions button:focus-visible {
   align-content: space-between;
   gap: 7px;
   min-width: 0;
-  padding: 10px;
-  border: 1px solid var(--tracking-border);
-  border-radius: 10px;
-  background: var(--tracking-tile);
+  padding-inline: 3px;
 }
 
 .nutrition-macro-label {
@@ -181,7 +175,7 @@ html[data-theme='light'] .nutrition-actions button:focus-visible {
   align-items: center;
   gap: 5px;
   color: var(--tracking-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .nutrition-macro-label::before {
@@ -209,7 +203,7 @@ html[data-theme='light'] .nutrition-actions button:focus-visible {
 }
 
 .nutrition-macro-values small {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--tracking-muted);
 }
 
@@ -228,22 +222,14 @@ html[data-theme='light'] .nutrition-actions button:focus-visible {
   transition: width 0.2s ease;
 }
 
-html[data-theme='light'] .tracking-summary.card {
-  --tracking-surface: #fff;
-  --tracking-tile: #f7f8f4;
-  --tracking-border: #e1e5dc;
-  --tracking-track: #e7e9e1;
-  --tracking-muted: #596458;
-}
-
 @media (max-width: 640px) {
   .tracking-summary.card {
-    padding: 13px;
+    padding: 14px;
     gap: 11px;
   }
 
   .tracking-metrics > div {
-    padding: 8px 7px;
+    padding-inline: 8px;
   }
 
   .nutrition-macros {
@@ -251,7 +237,7 @@ html[data-theme='light'] .tracking-summary.card {
   }
 
   .nutrition-macro {
-    padding: 8px 7px;
+    padding-inline: 0;
     gap: 6px;
   }
 
@@ -356,8 +342,54 @@ html[data-theme='light'] .tracking-summary.card {
   color: var(--nutrition-calories);
 }
 
-html[data-theme='light'] .fuel-total.has-calories {
-  color: color-mix(in srgb, var(--nutrition-calories) 48%, black);
+.main-home .fuel-groups {
+  gap: 8px;
+}
+
+.main-home .fuel-toggle {
+  padding-block: 10px;
+}
+
+.main-home .fuel-label {
+  min-width: 0;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.main-home .fuel-label small,
+.main-home .fuel-total:not(.has-calories),
+.main-home .fuel-group .food-info span,
+.main-home .fuel-group .food-kcal small {
+  color: var(--text-secondary);
+  opacity: 1;
+  font-size: 11px;
+}
+
+.main-home .fuel-group .food-icon {
+  background: var(--surface-accent);
+  color: var(--nutrition-calories);
+}
+
+.main-home .fuel-add {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--tile-radius);
+  color: var(--nutrition-calories);
+}
+
+.main-home .fuel-add:hover {
+  background: var(--surface-accent);
+  border-color: currentColor;
+}
+
+.main-home .fuel-add:focus-visible {
+  outline-color: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.main-home .fuel-group .food-row {
+  font-variant-numeric: tabular-nums;
+  padding-block: 10px;
 }
 
 .fuel-group > .food-list {

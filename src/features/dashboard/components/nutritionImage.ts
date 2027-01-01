@@ -46,12 +46,12 @@ export async function nutritionImage(
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas unavailable');
   const styles = getComputedStyle(document.documentElement);
-  const token = (name: string) => styles.getPropertyValue('--' + name).trim();
-  const white = '#f7fbff';
-  const muted = '#b3babd';
-  const track = '#383d40';
-  const lime = token('brand-lime');
-  const blue = token('hydration-blue');
+  const token = (name: string) => styles.getPropertyValue('--export-' + name).trim();
+  const white = token('text-primary');
+  const muted = token('text-secondary');
+  const track = token('progress-track');
+  const lime = token('nutrition-calories');
+  const hydrationColor = token('hydration-accent');
   const accent = token(exact ? 'status-success' : over ? 'status-danger' : 'nutrition-calories');
   function text(
     value: string,
@@ -88,13 +88,14 @@ export async function nutritionImage(
     c.fillStyle = color;
     c.fill();
     if (border) {
-      c.strokeStyle = '#343638';
+      c.strokeStyle = token('border-subtle');
       c.lineWidth = 2;
       c.stroke();
     }
   }
-  const card = (x: number, y: number, w: number, h: number) => box(x, y, w, h, 32, '#1d1d1d', true);
-  ctx.fillStyle = '#101010';
+  const card = (x: number, y: number, w: number, h: number) =>
+    box(x, y, w, h, 32, token('surface-card'), true);
+  ctx.fillStyle = token('canvas');
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   const top = story ? 206 : 62;
@@ -189,7 +190,7 @@ export async function nutritionImage(
   );
 
   function metric(label: string, value: string, x: number, y: number, w: number) {
-    box(x, y, w, 116, 20, '#151515');
+    box(x, y, w, 116, 20, token('surface-elevated'));
     text(label, x + 24, y + 32, 23, muted, w - 48, 500);
     text(value, x + 24, y + 80, 37, white, w - 48, 700);
   }
@@ -230,7 +231,7 @@ export async function nutritionImage(
     974,
     hydrationY + 49,
     34,
-    blue,
+    hydrationColor,
     390,
     700,
     'right',
@@ -241,10 +242,10 @@ export async function nutritionImage(
     ctx.save();
     ctx.translate(539 + i * 56, hydrationY + 101);
     ctx.scale(1.8, 1.8);
-    ctx.fillStyle = '#303c45';
+    ctx.fillStyle = track;
     ctx.fill(drop);
     ctx.clip(drop);
-    ctx.fillStyle = blue;
+    ctx.fillStyle = hydrationColor;
     const height = 32 * clamp(hydration * 8 - i);
     ctx.fillRect(0, 32 - height, 24, height);
     ctx.restore();

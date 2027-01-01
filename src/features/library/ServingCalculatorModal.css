@@ -67,7 +67,7 @@
   font-size: 25px;
 }
 .serving-calculator .serving-warning {
-  border-left: 2px solid var(--nutrition-calories);
+  border-left: 2px solid var(--status-danger);
   padding-left: 10px;
 }
 

@@ -103,17 +103,17 @@
 
 /* Warning notification. */
 .kary-toast.warning .kary-toast-bubble {
-  background: #30291b;
-  border-color: #80642e;
-  color: #ffe1a3;
+  background: color-mix(in srgb, var(--status-danger) 10%, var(--surface-card));
+  border-color: var(--status-danger);
+  color: var(--text-primary);
 }
 
 .kary-toast.warning .kary-toast-bubble::after {
-  border-color: #80642e;
+  border-color: var(--status-danger);
 }
 
 .kary-toast.warning .kary-toast-content strong {
-  color: #fbbf24;
+  color: var(--status-danger);
 }
 
 /* Light theme. */
@@ -129,20 +129,6 @@
 
 [data-theme='light'] .kary-toast-content strong {
   color: #52751b;
-}
-
-[data-theme='light'] .kary-toast.warning .kary-toast-bubble {
-  background: #fff6df;
-  border-color: #e5c77d;
-  color: #795514;
-}
-
-[data-theme='light'] .kary-toast.warning .kary-toast-bubble::after {
-  border-color: #e5c77d;
-}
-
-[data-theme='light'] .kary-toast.warning .kary-toast-content strong {
-  color: #946200;
 }
 
 @media (max-width: 640px) {

@@ -3,8 +3,8 @@
 ======================================== */
 
 :root {
-  --water-accent: var(--hydration-blue);
-  --water-accent-soft: rgba(85, 185, 245, 0.12);
+  --water-accent: var(--hydration-accent);
+  --water-accent-soft: var(--surface-accent);
 }
 
 /* ========================================
@@ -69,7 +69,7 @@
 .water-progress-card .water-bar {
   height: 7px;
   margin: 0;
-  background: #303a40;
+  background: var(--progress-track);
   border-radius: 20px;
   overflow: hidden;
 }
@@ -315,18 +315,6 @@ html[data-theme='light'] .water-progress-summary h2 small {
   color: #737b70;
 }
 
-html[data-theme='light'] .water-percentage {
-  color: var(--hydration-blue-light);
-}
-
-html[data-theme='light'] .water-progress-card .water-bar {
-  background: #e2eaf0;
-}
-
-html[data-theme='light'] .water-progress-card .water-bar i {
-  background: var(--hydration-blue-light);
-}
-
 html[data-theme='light'] .water-goal-editor {
   border-color: #e1e5dc;
 }
@@ -361,11 +349,6 @@ html[data-theme='light'] .water-quick-btn.secondary:active {
 
 html[data-theme='light'] .water-history-item {
   border-color: #e1e5dc;
-}
-
-html[data-theme='light'] .water-history-icon {
-  background: rgba(37, 134, 197, 0.1);
-  color: var(--hydration-blue-light);
 }
 
 html[data-theme='light'] .water-history-details strong,

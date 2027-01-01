@@ -242,6 +242,3 @@ html[data-theme='light'] .onboarding {
 .ob-card [class^='ob-summary-'] b {
   color: var(--metric);
 }
-html[data-theme='light'] .ob-card [class^='ob-summary-'] b {
-  color: color-mix(in srgb, var(--metric) 50%, black);
-}

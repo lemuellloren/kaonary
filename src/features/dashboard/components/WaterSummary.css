@@ -1,6 +1,5 @@
 .water-summary.tracking-summary.card {
-  --tracking-accent: var(--hydration-blue);
-  --tracking-track: #303a40;
+  --tracking-accent: var(--hydration-accent);
 }
 
 .hydration-percent {
@@ -10,7 +9,7 @@
 
 .hydration-progress {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   flex: 1;
   align-content: center;
 }
@@ -28,6 +27,8 @@
 .hydration-amount strong {
   color: var(--tracking-accent);
   font-size: clamp(24px, 6vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
   line-height: 1.15;
 }
 
@@ -72,24 +73,19 @@
   justify-content: center;
   gap: 6px;
   border-radius: 9px;
-  border: 1px solid #3a3a3a;
-  background: #282828;
-  color: #e9eeee;
-  font-size: 11px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  font-size: 12px;
   font-weight: 600;
   transition:
     background 0.2s ease,
     border-color 0.2s ease;
 }
 
-html[data-theme='light'] .water-summary.tracking-summary.card {
-  --tracking-accent: var(--hydration-blue-light);
-  --tracking-track: #e2eaf0;
-}
-
 .water-summary-actions button:enabled:hover {
-  background: #343434;
-  border-color: #505050;
+  background: var(--surface-accent);
+  border-color: var(--border-control);
 }
 
 .water-summary-actions .water-summary-undo {
@@ -111,17 +107,6 @@ html[data-theme='light'] .water-summary.tracking-summary.card {
 }
 
 .water-summary-actions button:focus-visible {
-  outline: 2px solid var(--tracking-accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
-}
-
-html[data-theme='light'] .water-summary-actions button {
-  background: #f0f2ec;
-  border-color: #dfe3d9;
-  color: #343a30;
-}
-
-html[data-theme='light'] .water-summary-actions button:enabled:hover {
-  background: #e5eadc;
-  border-color: #cbd4bf;
 }

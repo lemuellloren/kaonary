@@ -142,15 +142,9 @@
 .balance-chart {
   --bar-height: 144px;
   --bar-label: 30px;
-  --chart-track: #303331;
-  --chart-muted: #b7bfbd;
-  --chart-focus: var(--brand-lime);
-}
-
-html[data-theme='light'] .balance-chart {
-  --chart-track: #edf0e8;
-  --chart-muted: #515c50;
-  --chart-focus: #587710;
+  --chart-track: var(--progress-track);
+  --chart-muted: var(--text-secondary);
+  --chart-focus: var(--focus-ring);
 }
 
 .balance-key {
@@ -225,7 +219,7 @@ html[data-theme='light'] .balance-chart {
 }
 
 .weekly-bar-track.empty i {
-  background: #92999c;
+  background: var(--status-empty);
 }
 
 .weekly-bars button:disabled {
@@ -287,7 +281,7 @@ html[data-theme='light'] .balance-chart {
 }
 
 .balance-legend .empty-day::before {
-  background: var(--chart-muted);
+  background: var(--status-empty);
 }
 
 .balance-details {

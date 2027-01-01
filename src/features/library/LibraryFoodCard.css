@@ -52,9 +52,6 @@
 .personal-energy small {
   font-size: 12px;
 }
-html[data-theme='light'] .personal-energy strong {
-  color: color-mix(in srgb, var(--nutrition-calories) 48%, black);
-}
 .personal-card dl {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
