@@ -47,12 +47,6 @@
   outline-offset: 2px;
 }
 
-@property --kaonary-gauge-fill {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0;
-}
-
 .calorie-gauge {
   width: min(100%, 252px);
   margin-inline: auto;
@@ -63,21 +57,16 @@
 .calorie-dial {
   position: relative;
   container-type: inline-size;
+  /* Reserve the original readout height. The halo extends only at the sides. */
+  aspect-ratio: 260 / 134;
 }
 
 .calorie-dial > svg {
-  display: block;
+  position: absolute;
+  inset: 0 auto auto 0;
   width: 100%;
-  fill: var(--tracking-track);
-  transition: --kaonary-gauge-fill 420ms ease-out;
-}
-
-.calorie-segment {
-  fill: var(--tracking-accent);
-  transform-box: fill-box;
-  transform-origin: bottom;
-  transform: scaleY(clamp(0, var(--kaonary-gauge-fill) - var(--segment-index), 1));
-  transition: fill 180ms ease;
+  color: var(--tracking-accent);
+  fill: currentColor;
 }
 
 .calorie-readout {
@@ -110,8 +99,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .calorie-dial > svg,
-  .calorie-segment,
   .nutrition-summary .nutrition-macro-track i {
     transition: none;
   }

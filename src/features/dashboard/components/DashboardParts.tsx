@@ -21,7 +21,10 @@ type Nutrition = Pick<Food, 'calories' | 'protein' | 'carbs' | 'fat'>;
 const progressFor = (value: number, goal: number) =>
   goal > 0 ? Math.min(100, Math.max(0, (value / goal) * 100)) : 0;
 
-const segmentCount = 33;
+// Same local geometry as the Canvas nutrition export.
+const radius = 114;
+const arc = (x: number, y: number) =>
+  `M ${-radius} 0 A ${radius} ${radius} 0 0 1 ${x} ${y}`;
 
 function CalorieGauge({ value, goal }: { value: number; goal: number }) {
   const hasGoal = goal > 0;
@@ -34,34 +37,26 @@ function CalorieGauge({ value, goal }: { value: number; goal: number }) {
         ? 'kcal over goal'
         : 'kcal remaining';
   const percentage = hasGoal ? `${fmtDecimal((value / goal) * 100)}% of daily goal` : 'No goal set';
-  const filled = (progressFor(value, goal) / 100) * segmentCount;
+  const angle = Math.PI * (progressFor(value, goal) / 100);
+  const x = -radius * Math.cos(angle);
+  const y = -radius * Math.sin(angle);
 
   return (
     <>
       <div className="calorie-gauge" role="img" aria-label={`${amount} ${label}, ${percentage}`}>
         <div className="calorie-dial">
-          <svg
-            viewBox="0 0 260 134"
-            aria-hidden="true"
-            style={{ '--kaonary-gauge-fill': filled } as CSSProperties}
-          >
-            {Array.from({ length: segmentCount }, (_, index) => (
-              <g
-                key={index}
-                transform={`rotate(${-90 + (180 * index) / (segmentCount - 1)} 130 130)`}
-              >
-                <rect x="126.5" y="4" width="7" height="23" rx="3.5" />
-                <rect
-                  className="calorie-segment"
-                  x="126.5"
-                  y="4"
-                  width="7"
-                  height="23"
-                  rx="3.5"
-                  style={{ '--segment-index': index } as CSSProperties}
-                />
-              </g>
-            ))}
+          <svg viewBox="0 0 260 146" aria-hidden="true">
+            <g transform="translate(130 130)" strokeWidth="12" strokeLinecap="round">
+              <path d={arc(radius, 0)} fill="none" stroke="var(--tracking-track)" />
+              {angle > 0 && (
+                <>
+                  <path d={arc(x, y)} fill="none" stroke="currentColor" />
+                  <circle cx={x} cy={y} r="14" opacity="0.2" />
+                  <circle cx={x} cy={y} r="8" />
+                  <circle cx={x} cy={y} r="3" fill="var(--surface-card)" />
+                </>
+              )}
+            </g>
           </svg>
           <div className="calorie-readout">
             <Flame size={20} aria-hidden="true" />

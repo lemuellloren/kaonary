@@ -151,13 +151,28 @@ export async function nutritionImage(
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(scale, scale);
-  for (let i = 0; i < 33; i++) {
-    ctx.save();
-    ctx.rotate(-Math.PI / 2 + (Math.PI * i) / 32);
-    box(-3.5, -126, 7, 23, 3.5, track);
-    const height = 23 * clamp(progress * 33 - i);
-    if (height > 0) box(-3.5, -103 - height, 7, height, 3.5, accent);
-    ctx.restore();
+  // Match the dashboard SVG in unscaled dial coordinates.
+  const radius = 114;
+  const angle = Math.PI * clamp(progress);
+  ctx.lineWidth = 12;
+  ctx.lineCap = 'round';
+  const arc = (sweep: number, color: string) => {
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, Math.PI, Math.PI + sweep);
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  };
+  arc(Math.PI, track);
+  if (angle > 0) {
+    arc(angle, accent);
+    ctx.translate(-radius * Math.cos(angle), -radius * Math.sin(angle));
+    for (const r of [14, 8, 3]) {
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, 2 * Math.PI);
+      ctx.globalAlpha = r === 14 ? 0.2 : 1;
+      ctx.fillStyle = r === 3 ? token('surface-card') : accent;
+      ctx.fill();
+    }
   }
   ctx.restore();
   ctx.save();
