@@ -107,41 +107,94 @@ button {
   margin-bottom: 5px;
 }
 .primary,
-.secondary {
-  border-radius: 9px;
-  padding: 12px 17px;
+.secondary,
+.danger-confirm,
+.danger-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  font-size: 11px;
+  gap: 8px;
+  min-height: var(--control-height);
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--control-radius);
+  font-size: 12px;
   font-weight: 600;
-  transition: 0.15s;
-  background: var(--brand-lime) !important;
-  color: #101010 !important;
-  border: 1px solid var(--brand-lime) !important;
+  line-height: 1.4;
 }
-.primary:hover {
-  transform: translateY(-1px);
+:is(.primary, .secondary, .danger-confirm, .danger-btn) > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.primary {
+  background: var(--brand-lime);
+  color: var(--brand-lime-ink);
+}
+html[data-theme='light'] .primary {
+  border-color: var(--focus-ring);
 }
 .primary.small {
-  padding: 10px 14px;
+  min-height: 36px;
+  padding: 9px 14px;
+  font-size: 11px;
+}
+.secondary {
+  background: transparent;
+  color: var(--text-primary);
+  border-color: var(--border-control);
+}
+.danger-confirm,
+.danger-btn {
+  background: var(--status-danger);
+  color: var(--danger-ink);
 }
 .icon-btn {
-  border: 0;
-  background: transparent;
-  color: #858d90;
-  padding: 7px;
-  border-radius: 7px;
   display: grid;
   place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--text-secondary);
 }
-.icon-btn:hover {
-  background: var(--surface-elevated);
-  color: var(--text-primary);
+:where(.search-box, .nutrition-actions, .food-row, .meal-preset-item-top) .icon-btn {
+  width: 34px;
+  height: 34px;
 }
-.icon-btn.danger:hover {
-  color: var(--status-danger);
+:is(.primary, .secondary, .danger-confirm, .danger-btn, .icon-btn):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .primary:enabled:hover {
+    background: var(--brand-lime-hover);
+  }
+  :is(.secondary, .icon-btn):not(:disabled):hover {
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+  }
+  .icon-btn.danger:enabled:hover {
+    color: var(--status-danger);
+  }
+  :is(.danger-btn, .danger-confirm):enabled:hover {
+    border-color: var(--danger-ink);
+  }
+}
+:is(.primary, .secondary, .danger-confirm, .danger-btn, .icon-btn):not(:disabled):active {
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+:is(.primary, .secondary, .danger-confirm, .danger-btn, .icon-btn):disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@media (forced-colors: active) {
+  :is(.primary, .secondary, .danger-confirm, .danger-btn, .icon-btn):focus-visible {
+    outline-color: Highlight;
+  }
 }
 .empty {
   text-align: center;
@@ -195,20 +248,18 @@ button {
   .section-head h2 {
     font-size: 18px;
   }
-  .icon-btn {
-    padding: 5px;
-  }
   .empty {
     padding: 28px 16px;
   }
 }
 .search-box {
+  min-height: var(--control-height);
   display: flex;
   align-items: center;
   gap: 10px;
   margin-bottom: 12px;
   padding: 10px 14px;
-  color: #9aa1a4;
+  color: var(--text-secondary);
 }
 .search-box input {
   flex: 1;
@@ -216,17 +267,11 @@ button {
   background: transparent;
   border: 0;
   outline: 0;
-  color: inherit;
-  font-size: 12px;
-}
-html[data-theme='light'] .search-box input {
   color: var(--text-primary);
+  font-size: 12px;
 }
 html[data-theme='light'] .modal-backdrop {
   background: #0007;
-}
-html[data-theme='light'] .icon-btn {
-  color: #697264;
 }
 .brand-logo {
   width: 40px;
@@ -250,19 +295,6 @@ html[data-theme='light'] .bar i {
     width: 34px;
     height: 34px;
   }
-}
-
-.primary:hover,
-.secondary:hover {
-  background: var(--brand-lime-hover) !important;
-  border-color: var(--brand-lime-hover) !important;
-  color: #101010 !important;
-}
-
-.primary:disabled,
-.secondary:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 
 html[data-theme='light'] .card-top svg,

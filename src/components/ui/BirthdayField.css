@@ -27,12 +27,6 @@
 .birthday-parts .field-dropdown-menu {
   padding: 4px;
 }
-.birthday-parts .field-dropdown-trigger span.is-placeholder {
-  color: #aab1b3;
-}
-html[data-theme='light'] .birthday-parts .field-dropdown-trigger span.is-placeholder {
-  color: #596458;
-}
 .birthday-field small {
   display: block;
   line-height: 1.5;

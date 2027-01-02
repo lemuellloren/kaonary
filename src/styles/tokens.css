@@ -36,6 +36,9 @@
   --border-control: #879580;
   --progress-track: var(--export-progress-track);
   --focus-ring: var(--brand-lime);
+  --danger-ink: #101010;
+  --control-height: 44px;
+  --control-radius: 10px;
   --card-radius: 16px;
   --tile-radius: 10px;
 }
@@ -48,6 +51,7 @@ html[data-theme='light'] {
   --hydration-accent: #2c7235;
   --status-success: #075830;
   --status-danger: #b32c34;
+  --danger-ink: #fff;
   --status-empty: #647062;
   --text-primary: #171a14;
   --text-secondary: #596458;
