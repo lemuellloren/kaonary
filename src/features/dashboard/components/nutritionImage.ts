@@ -232,9 +232,22 @@ export async function nutritionImage(
       250,
       700,
     );
-    box(x + 25, macroY + 144, 250, 13, 7, track);
+    const y = macroY + 150;
+    const start = x + 25;
     const width = 250 * clamp(ratio(totals[key], targets[key]));
-    if (width > 0) box(x + 25, macroY + 144, width, 13, 7, color);
+    box(start, y - 5, 250, 10, 5, track);
+    if (width > 0) {
+      box(start, y - 5, width, 10, 5, color);
+      ctx.save();
+      for (const r of [17.5, 10, 5]) {
+        ctx.beginPath();
+        ctx.arc(start + width, y, r, 0, 2 * Math.PI);
+        ctx.globalAlpha = r === 17.5 ? 0.2 : 1;
+        ctx.fillStyle = r === 5 ? token('surface-card') : color;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
   }
 
   const hydrationY = story ? 1354 : 993;

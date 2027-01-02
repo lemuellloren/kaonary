@@ -159,7 +159,9 @@ export function NutritionSummary({
               <small>{targets[key] > 0 ? `/ ${fmtDecimal(targets[key])}g` : 'g'}</small>
             </div>
             <div className="nutrition-macro-track" aria-hidden="true">
-              <i style={{ width: `${progressFor(totals[key], targets[key])}%` }} />
+              {targets[key] > 0 && totals[key] > 0 && (
+                <i style={{ width: `${progressFor(totals[key], targets[key])}%` }} />
+              )}
             </div>
           </div>
         ))}

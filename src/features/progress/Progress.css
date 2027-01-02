@@ -145,6 +145,7 @@
   --chart-track: var(--progress-track);
   --chart-muted: var(--text-secondary);
   --chart-focus: var(--focus-ring);
+  --chart-below: color-mix(in srgb, var(--nutrition-protein) 75%, var(--chart-track));
 }
 
 .balance-key {
@@ -179,7 +180,8 @@
   border-radius: 6px;
   background: transparent;
   color: var(--chart-muted);
-  font-size: 10px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 
 .weekly-bars button:focus-visible {
@@ -188,7 +190,7 @@
 }
 
 .weekly-bars button[aria-pressed='true'] {
-  color: var(--chart-focus);
+  color: var(--nutrition-calories);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -198,15 +200,19 @@
   display: flex;
   align-items: flex-end;
   height: 100%;
-  width: min(65%, 32px);
-  background: var(--chart-track);
-  border-radius: 6px;
+  width: min(60%, 28px);
+  background: color-mix(in srgb, var(--chart-track) 55%, var(--surface-card));
+  border-radius: 999px;
 }
 
 .weekly-bar-track i {
   width: 100%;
   min-height: 3px;
   border-radius: inherit;
+  background: var(--chart-below);
+}
+
+.weekly-bars button[aria-pressed='true'] .weekly-bar-track.below i {
   background: var(--nutrition-calories);
 }
 
@@ -220,6 +226,11 @@
 
 .weekly-bar-track.empty i {
   background: var(--status-empty);
+}
+
+.weekly-bars button[aria-pressed='true'] .weekly-bar-track:not(.below) {
+  outline: 1px solid var(--nutrition-calories);
+  outline-offset: 2px;
 }
 
 .weekly-bars button:disabled {
@@ -242,7 +253,8 @@
   position: absolute;
   width: 100%;
   left: 0;
-  border-top: 1px dashed currentColor;
+  border-top: 1px dashed var(--chart-muted);
+  opacity: 0.65;
 }
 
 .balance-legend {
@@ -269,7 +281,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--nutrition-calories);
+  background: var(--chart-below);
 }
 
 .balance-legend .at::before {
