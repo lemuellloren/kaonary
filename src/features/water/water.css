@@ -67,26 +67,10 @@
 }
 
 .water-capsules {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  justify-items: center;
-  gap: 2%;
-}
-
-.water-capsules > span {
-  display: flex;
-  align-items: flex-end;
-  width: min(100%, 24px);
-  height: 38px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--progress-track);
-}
-
-.water-capsules i {
+  shape-rendering: crispEdges;
+  display: block;
   width: 100%;
-  background: var(--hydration-accent);
+  height: 20px;
 }
 
 .water-progress-footer {

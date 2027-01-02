@@ -158,20 +158,8 @@
 }
 
 .nutrition-macro-label {
-  display: flex;
-  align-items: center;
-  gap: 5px;
   color: var(--tracking-muted);
   font-size: 11px;
-}
-
-.nutrition-macro-label::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--macro-color);
 }
 
 .nutrition-macro-values {
@@ -196,42 +184,17 @@
 
 .nutrition-macro-track {
   height: 4px;
-  margin: 3px 7px;
+  margin-block: 3px;
   border-radius: 10px;
   background: var(--tracking-track);
 }
 
 .nutrition-macro-track i {
-  position: relative;
   display: block;
   height: 100%;
   border-radius: inherit;
   background: var(--macro-color);
   transition: width 0.2s ease;
-}
-
-.nutrition-macro-track i::before,
-.nutrition-macro-track i::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 100%;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-}
-
-.nutrition-macro-track i::before {
-  width: 14px;
-  height: 14px;
-  background: var(--macro-color);
-  opacity: 0.2;
-}
-
-.nutrition-macro-track i::after {
-  width: 8px;
-  height: 8px;
-  border: 2px solid var(--macro-color);
-  background: var(--surface-card);
 }
 
 @media (max-width: 640px) {

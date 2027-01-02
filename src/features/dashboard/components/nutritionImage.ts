@@ -236,18 +236,7 @@ export async function nutritionImage(
     const start = x + 25;
     const width = 250 * clamp(ratio(totals[key], targets[key]));
     box(start, y - 5, 250, 10, 5, track);
-    if (width > 0) {
-      box(start, y - 5, width, 10, 5, color);
-      ctx.save();
-      for (const r of [17.5, 10, 5]) {
-        ctx.beginPath();
-        ctx.arc(start + width, y, r, 0, 2 * Math.PI);
-        ctx.globalAlpha = r === 17.5 ? 0.2 : 1;
-        ctx.fillStyle = r === 5 ? token('surface-card') : color;
-        ctx.fill();
-      }
-      ctx.restore();
-    }
+    if (width > 0) box(start, y - 5, width, 10, 5, color);
   }
 
   const hydrationY = story ? 1354 : 993;
@@ -265,19 +254,20 @@ export async function nutritionImage(
     'right',
   );
   text(fmt(water) + ' / ' + fmt(waterGoal) + ' mL', 106, hydrationY + 132, 35, white, 404, 700);
-  const capsuleHeight = 70;
-  for (let i = 0; i < 8; i++) {
-    const x = 538 + i * 56;
-    const y = hydrationY + 95;
-    const fill = capsuleHeight * clamp(hydration * 8 - i);
+  const segmentCount = 50;
+  const segmentHeight = 44;
+  for (let i = 0; i < segmentCount; i++) {
+    const x = 538 + Math.round((i * 432) / (segmentCount - 1));
+    const y = hydrationY + 108;
+    const fill = segmentHeight * clamp(hydration * segmentCount - i);
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(x, y, 44, capsuleHeight, 22);
+    ctx.roundRect(x, y, 4, segmentHeight, 2);
     ctx.fillStyle = track;
     ctx.fill();
     ctx.clip();
     ctx.fillStyle = hydrationColor;
-    ctx.fillRect(x, y + capsuleHeight - fill, 44, fill);
+    ctx.fillRect(x, y + segmentHeight - fill, 4, fill);
     ctx.restore();
   }
   const footer = story ? 1625 : 1262;

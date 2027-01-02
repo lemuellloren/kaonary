@@ -38,60 +38,41 @@
   font-size: 12px;
 }
 
-.hydration-status .text-action {
-  margin: 0;
-  font-size: 11px;
+.water-summary-undo {
+  width: 44px;
+  height: 44px;
+  color: var(--text-secondary);
+}
+
+.water-summary-undo:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .water-summary-actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin-top: auto;
 }
 
 .water-summary-actions button {
-  flex: 1;
-  min-height: 36px;
-  min-width: 0;
-  padding: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border-radius: 9px;
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-elevated);
-  color: var(--text-primary);
-  font-size: 12px;
-  font-weight: 600;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease;
+  min-height: 44px;
 }
 
-.water-summary-actions button:enabled:hover {
-  background: var(--surface-accent);
-  border-color: var(--border-control);
-}
-
-.water-summary-actions .water-summary-undo {
-  flex: 0 0 36px;
-  height: 36px;
-  padding: 0;
-}
-
-.water-summary-actions button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.water-summary-actions .secondary {
+  background: transparent !important;
+  border-color: currentColor !important;
+  color: inherit !important;
 }
 
 @media (max-width: 360px) {
   .water-summary-actions button {
-    padding-inline: 2px;
-    gap: 3px;
+    padding-inline: 6px;
   }
 }
 
+.water-summary-undo:focus-visible,
 .water-summary-actions button:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;

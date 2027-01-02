@@ -43,27 +43,24 @@ export function WaterSummary({ goal, entries, onAdd, onUndo, onOpen }: Props) {
         <span role="status">
           {ratio >= 1 ? 'Daily goal reached!' : `${fmt(remaining)} mL remaining`}
         </span>
-        <button className="text-action" onClick={onOpen}>
-          Full tracker <ArrowRight size={14} />
-        </button>
-      </div>
-
-      <div className="water-summary-actions">
-        <button onClick={() => onAdd(250)}>
-          <Plus size={15} /> 250 mL
-        </button>
-        <button onClick={() => onAdd(500)}>
-          <Plus size={15} /> 500 mL
-        </button>
         <button
           type="button"
-          className="water-summary-undo"
+          className="icon-btn water-summary-undo"
           onClick={onUndo}
           disabled={!entries.length}
           aria-label="Undo last water intake"
           title="Undo last water intake"
         >
           <Undo2 size={16} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="water-summary-actions">
+        <button type="button" className="secondary" onClick={onOpen}>
+          <ArrowRight size={16} aria-hidden="true" /> Full tracker
+        </button>
+        <button type="button" className="primary" onClick={() => onAdd(250)}>
+          <Plus size={16} aria-hidden="true" /> 250 mL
         </button>
       </div>
     </section>
